@@ -15,6 +15,7 @@ from .settings import Settings
 from .store import Tap
 
 DOUBLE_TAP = timedelta(seconds=3)
+BOTTLES = 4
 UNDO_LIMIT = timedelta(minutes=10)
 
 
@@ -50,13 +51,13 @@ class Journal:
     def log(self, kind: str, preset: int | None = None, **values: Any) -> Entry | None:
         """Enregistrer maintenant. Un double appui involontaire est ignoré.
 
-        `preset` désigne une des quatre quantités de biberon des réglages.
+        `preset` désigne une quantité de biberon ou un médicament des réglages.
         """
         now = self.tap.now
         if _type(kind).timed:
             raise ActionError("use_timer")
-        if preset is not None and kind == "bottle":
-            values["value"] = getattr(self.settings, f"bottle_{preset}")
+        if preset is not None:
+            values |= self._preset(kind, preset)
         entry = self._new(kind, now, now, **values)
         return None if self._is_repeated(entry) else self.tap.add(entry)
 
@@ -90,6 +91,27 @@ class Journal:
             return None
         self._check_overlap(entry)
         return self.tap.add(entry)
+
+    def _preset(self, kind: str, position: int) -> dict[str, Any]:
+        """Lire ce qu'enregistre un bouton des réglages."""
+        if kind == "bottle" and position <= BOTTLES:
+            return {"value": getattr(self.settings, f"bottle_{position}")}
+        if kind == "medicine" and position <= len(self.settings.medicines):
+            return {"details": dict(self.settings.medicines[position - 1])}
+        raise ActionError("unknown_preset")
+
+    def adjust(self, amount: float, entry_id: str | None = None) -> Entry:
+        """Corriger la quantité bue, au dernier biberon par défaut.
+
+        L'écart est relatif : deux appuis rapides comptent tous les deux.
+        """
+        last = self.tap.latest(self.baby_id, "bottle")
+        entry = self._mine(entry_id or (last.id if last else ""))
+        if entry.type != "bottle" or entry.value is None:
+            raise ActionError("not_a_bottle")
+        if (value := entry.value + amount) <= 0:
+            raise ActionError("nothing_drunk")
+        return self.tap.update(entry.id, value=value)
 
     # Chronos. Tout le monde peut faire avancer un chrono lancé par quelqu'un d'autre.
 
@@ -302,8 +324,13 @@ class Journal:
         return any(
             other.created_at > since
             and abs(other.started_at - entry.started_at) < DOUBLE_TAP
-            and (other.type, other.subtype, other.value)
-            == (entry.type, entry.subtype, entry.value)
+            and all(
+                getattr(other, name) == getattr(entry, name)
+                for name in ("type", "subtype", "value")
+            )
+            # Deux médicaments ou deux notes de suite sont deux saisies.
+            and (entry.type != "note" or other.note == entry.note)
+            and other.details.get("name") == entry.details.get("name")
             for other in self.tap.recent(entry.author_id, since)
         )
 

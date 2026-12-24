@@ -63,6 +63,18 @@ def test_upgrade_keeps_everything(
     old.close()
 
 
+def test_database_of_first_release(filled: Entry, path: Path) -> None:
+    """Une base de Gouzi 1.0 s'ouvre avec toutes ses saisies, après une copie."""
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("DROP INDEX entries_by_creation")
+        db.execute("PRAGMA user_version = 1")
+    reopened = GouziStore(path)
+    assert reopened.get(filled.id) == filled
+    reopened.close()
+    assert _version(path) == len(MIGRATIONS)
+    assert len(_backups(path)) == 1
+
+
 def test_failed_upgrade_changes_nothing(
     filled: Entry, path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

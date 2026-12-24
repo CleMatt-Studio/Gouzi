@@ -80,3 +80,18 @@ async def test_templates_work(hass: HomeAssistant, act: Any) -> None:
     await act("enregistrer", type="vitamin_d")
     await act("enregistrer", type="diaper", subtype="mixed")
     assert "sein gauche" in render()
+
+    # Une nuit, un favori déjà donné, de la fièvre et un biberon à corriger.
+    await act("abandonner", type="breastfeeding")
+    await act("enregistrer", type="bottle", value=60)
+    await act("enregistrer", type="temperature", value=38.4)
+    await act("enregistrer", "mum", type="bath")
+    favorites = [{"name": "Sirop test", "dose": "1 dose"}]
+    await hass.services.async_call(
+        "gouzi", "medicaments_favoris", {"favorites": favorites}, blocking=True
+    )
+    await act("enregistrer", type="medicine", preset=1)
+    text = render()
+    assert "60 ml bus à 13:00" in text
+    assert "1 dose, dernière prise : 13:00" in text
+    assert "38.4 °C" in text

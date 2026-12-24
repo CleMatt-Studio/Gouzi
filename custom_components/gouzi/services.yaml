@@ -4,23 +4,39 @@ enregistrer:
       required: true
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
     preset:
       selector:
         number:
           min: 1
-          max: 4
+          max: 6
           mode: box
     subtype:
       selector:
         select:
-          options: [pee, poop, mixed, change, night, nap]
+          options: [pee, poop, mixed, change, night, nap, cord_care, cord_fallen]
     value:
       selector:
         number:
-          min: 1
-          max: 500
-          unit_of_measurement: mL
+          min: 0
+          max: 30000
+          step: any
+          mode: box
     details:
       example: "{\"color\": \"yellow\"}"
       selector:
@@ -43,7 +59,22 @@ enregistrer_apres_coup:
       required: true
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
     started_at:
       required: true
       selector:
@@ -72,13 +103,14 @@ enregistrer_apres_coup:
     subtype:
       selector:
         select:
-          options: [pee, poop, mixed, change, night, nap]
+          options: [pee, poop, mixed, change, night, nap, cord_care, cord_fallen]
     value:
       selector:
         number:
-          min: 1
-          max: 500
-          unit_of_measurement: mL
+          min: 0
+          max: 30000
+          step: any
+          mode: box
     details:
       example: "{\"color\": \"yellow\"}"
       selector:
@@ -101,7 +133,22 @@ demarrer:
       required: true
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
     side:
       selector:
         select:
@@ -116,21 +163,66 @@ pause:
     type:
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
 
 reprendre:
   fields:
     type:
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
 
 changer_cote:
   fields:
     type:
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
     side:
       selector:
         select:
@@ -142,7 +234,22 @@ terminer:
       required: true
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
     ended_at:
       selector:
         datetime:
@@ -153,7 +260,22 @@ abandonner:
       required: true
       selector:
         select:
-          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+          options:
+            - breastfeeding
+            - bottle
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
 
 modifier:
   fields:
@@ -188,13 +310,14 @@ modifier:
     subtype:
       selector:
         select:
-          options: [pee, poop, mixed, change, night, nap]
+          options: [pee, poop, mixed, change, night, nap, cord_care, cord_fallen]
     value:
       selector:
         number:
-          min: 1
-          max: 500
-          unit_of_measurement: mL
+          min: 0
+          max: 30000
+          step: any
+          mode: box
     details:
       example: "{\"color\": \"yellow\"}"
       selector:
@@ -206,6 +329,19 @@ modifier:
     starred:
       selector:
         boolean:
+
+ajuster:
+  fields:
+    amount:
+      required: true
+      selector:
+        number:
+          min: -500
+          max: 500
+          unit_of_measurement: mL
+    entry_id:
+      selector:
+        text:
 
 supprimer:
   fields:
@@ -235,6 +371,14 @@ identite:
     mum_user:
       selector:
         text:
+
+medicaments_favoris:
+  fields:
+    favorites:
+      required: true
+      example: "[{\"name\": \"Parac\u00e9tamol\", \"dose\": \"1 dose\"}]"
+      selector:
+        object:
 
 exporter:
 

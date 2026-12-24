@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .catalog import CATALOG
+from .display import is_fever
 from .entity import GouziEntity
 from .figures import DayFigures
 from .models import Entry
@@ -110,6 +111,81 @@ def _minutes(seconds: int) -> int:
     return round(seconds / 60)
 
 
+def _medicine_attributes(gouzi: Gouzi) -> Attributes:
+    """Donner les favoris, chacun avec sa dernière prise."""
+    taken = {
+        str(entry.details["name"]).casefold(): entry for entry in gouzi.data.medicines
+    }
+    return {
+        "favorites": [
+            {
+                "name": medicine["name"],
+                "dose": medicine.get("dose"),
+                "last": gouzi.row(taken.get(medicine["name"].casefold())),
+            }
+            for medicine in gouzi.settings.medicines
+        ]
+    }
+
+
+def _measure(kind: str) -> Callable[[Gouzi], float | None]:
+    """Donner la dernière valeur d'une mesure."""
+
+    def value(gouzi: Gouzi) -> float | None:
+        entry = gouzi.data.measures.get(kind)
+        return entry.value if entry else None
+
+    return value
+
+
+def _measure_attributes(kind: str) -> Callable[[Gouzi], Attributes]:
+    """Décrire la dernière mesure, avec le repère « fièvre »."""
+
+    def attributes(gouzi: Gouzi) -> Attributes:
+        entry = gouzi.data.measures.get(kind)
+        if entry is None:
+            return {}
+        shown = {"text": gouzi.display.value(entry)}
+        fever = {"fever": is_fever(entry)} if kind == "temperature" else {}
+        return gouzi.row(entry) | shown | fever
+
+    return attributes
+
+
+def _night_attributes(gouzi: Gouzi) -> Attributes:
+    """Donner le résumé de la dernière nuit finie."""
+    night = gouzi.data.night
+    return {
+        "started_at": night.start.isoformat(),
+        "ended_at": night.end.isoformat(),
+        "breastfeedings": night.noted.breastfeedings,
+        "breast_minutes": _minutes(night.noted.breast_seconds),
+        "bottles": night.noted.bottles,
+        "bottle_ml": round(night.noted.bottle_ml),
+        "diapers": night.noted.diapers,
+        "longest_sleep": _minutes(night.longest_seconds),
+        "wakings": night.wakings,
+        "empty": night.is_empty,
+        # De la fin de la nuit jusqu'à midi.
+        "morning": gouzi.data.morning,
+    }
+
+
+def _relay(gouzi: Gouzi) -> Attributes:
+    """Dire à chacun ce que les autres ont noté depuis sa dernière saisie.
+
+    Bubble Card connaît la personne par le nom de son compte.
+    """
+    relay = {}
+    for user_id in gouzi.display.people:
+        if unseen := gouzi.data.unseen(user_id):
+            relay[gouzi.display.users[user_id]] = {
+                "count": len(unseen),
+                "text": gouzi.display.relay(unseen),
+            }
+    return relay
+
+
 SENSORS = (
     GouziSensorDescription(
         key="age",
@@ -201,6 +277,51 @@ SENSORS = (
         native_unit_of_measurement=UnitOfTime.MINUTES,
     ),
     GouziSensorDescription(
+        key="last_bath",
+        translation_key="last_bath",
+        object_id="dernier_bain",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value=_last("last_bath"),
+        attributes=_last_attributes("last_bath"),
+    ),
+    GouziSensorDescription(
+        key="medicines",
+        translation_key="medicines",
+        object_id="medicaments",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value=lambda gouzi: next(
+            (entry.started_at for entry in gouzi.data.medicines), None
+        ),
+        attributes=_medicine_attributes,
+    ),
+    *(
+        GouziSensorDescription(
+            key=kind,
+            translation_key=kind,
+            object_id=object_id,
+            device_class=device_class,
+            native_unit_of_measurement=CATALOG[kind].unit,
+            suggested_unit_of_measurement=CATALOG[kind].unit,
+            value=_measure(kind),
+            attributes=_measure_attributes(kind),
+        )
+        for kind, object_id, device_class in (
+            ("temperature", "temperature", SensorDeviceClass.TEMPERATURE),
+            ("weight", "poids", SensorDeviceClass.WEIGHT),
+            ("height", "taille", SensorDeviceClass.DISTANCE),
+            ("head", "perimetre_cranien", SensorDeviceClass.DISTANCE),
+        )
+    ),
+    GouziSensorDescription(
+        key="last_night",
+        translation_key="last_night",
+        object_id="resume_nuit",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        value=lambda gouzi: _minutes(gouzi.data.night.sleep_seconds),
+        attributes=_night_attributes,
+    ),
+    GouziSensorDescription(
         key="journal",
         translation_key="journal",
         object_id="journal",
@@ -216,7 +337,8 @@ SENSORS = (
             (entry.subtype or entry.type for entry in gouzi.data.journal), None
         ),
         attributes=lambda gouzi: {
-            "entries": [gouzi.row(entry) for entry in gouzi.data.journal]
+            "entries": [gouzi.row(entry) for entry in gouzi.data.journal],
+            "relay": _relay(gouzi),
         },
     ),
 )
@@ -239,7 +361,17 @@ class GouziSensor(GouziEntity, SensorEntity):
     entity_description: GouziSensorDescription
     # Prénoms et textes : visibles sur le dashboard, absents de l'historique.
     _unrecorded_attributes = frozenset(
-        {"baby_name", "birth_date", "parents", "author", "summary", "title", "entries"}
+        {
+            "author",
+            "baby_name",
+            "birth_date",
+            "entries",
+            "favorites",
+            "parents",
+            "relay",
+            "summary",
+            "title",
+        }
     )
 
     def __init__(self, gouzi: Gouzi, description: GouziSensorDescription) -> None:

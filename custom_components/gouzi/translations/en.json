@@ -59,6 +59,9 @@
           },
           "since": {
             "name": "Since"
+          },
+          "value": {
+            "name": "Value"
           }
         }
       },
@@ -95,6 +98,84 @@
           },
           "entry_id": {
             "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          }
+        }
+      },
+      "cord": {
+        "name": "Umbilical cord",
+        "state": {
+          "on": "Attached",
+          "off": "Fallen off"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          }
+        }
+      },
+      "tummy_time": {
+        "name": "Tummy time",
+        "state": {
+          "on": "In progress",
+          "off": "Stopped"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          },
+          "today": {
+            "name": "Minutes today"
           }
         }
       }
@@ -102,6 +183,18 @@
     "calendar": {
       "journal": {
         "name": "Journal"
+      },
+      "meals": {
+        "name": "Meals"
+      },
+      "diapers": {
+        "name": "Diapers"
+      },
+      "sleep": {
+        "name": "Sleep"
+      },
+      "care": {
+        "name": "Care"
       }
     },
     "number": {
@@ -172,6 +265,9 @@
               "left": "Left",
               "right": "Right"
             }
+          },
+          "value": {
+            "name": "Value"
           }
         }
       },
@@ -208,6 +304,9 @@
           },
           "entry_id": {
             "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
           }
         }
       },
@@ -237,6 +336,9 @@
           },
           "entry_id": {
             "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
           }
         }
       },
@@ -303,6 +405,227 @@
           }
         }
       },
+      "last_bath": {
+        "name": "Latest bath",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          }
+        }
+      },
+      "medicines": {
+        "name": "Medicines",
+        "state_attributes": {
+          "favorites": {
+            "name": "Favourites"
+          }
+        }
+      },
+      "temperature": {
+        "name": "Temperature",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          },
+          "text": {
+            "name": "Shown value"
+          },
+          "fever": {
+            "name": "Fever"
+          }
+        }
+      },
+      "weight": {
+        "name": "Weight",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          },
+          "text": {
+            "name": "Shown value"
+          }
+        }
+      },
+      "height": {
+        "name": "Height",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          },
+          "text": {
+            "name": "Shown value"
+          }
+        }
+      },
+      "head": {
+        "name": "Head size",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "value": {
+            "name": "Value"
+          },
+          "text": {
+            "name": "Shown value"
+          }
+        }
+      },
+      "last_night": {
+        "name": "Night summary",
+        "state_attributes": {
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "breastfeedings": {
+            "name": "Feedings"
+          },
+          "breast_minutes": {
+            "name": "Minutes at the breast"
+          },
+          "bottles": {
+            "name": "Bottles"
+          },
+          "bottle_ml": {
+            "name": "Bottles (ml)"
+          },
+          "diapers": {
+            "name": "Diapers"
+          },
+          "longest_sleep": {
+            "name": "Longest sleep (min)"
+          },
+          "wakings": {
+            "name": "Wakings"
+          },
+          "empty": {
+            "name": "Nothing logged"
+          },
+          "morning": {
+            "name": "Morning"
+          }
+        }
+      },
       "journal": {
         "name": "Journal",
         "state": {
@@ -314,7 +637,18 @@
           "change": "Change",
           "night": "Night",
           "nap": "Nap",
-          "vitamin_d": "Vitamin D"
+          "vitamin_d": "Vitamin D",
+          "medicine": "Medicine",
+          "vaccine": "Vaccine",
+          "bath": "Bath",
+          "cord_care": "Cord care",
+          "cord_fallen": "Cord fell off",
+          "tummy_time": "Tummy time",
+          "temperature": "Temperature",
+          "weight": "Weight",
+          "height": "Height",
+          "head": "Head size",
+          "note": "Note"
         },
         "state_attributes": {
           "summary": {
@@ -346,7 +680,8 @@
               "restored": "restored",
               "started": "timer started",
               "timer_updated": "timer changed",
-              "finished": "timer finished"
+              "finished": "timer finished",
+              "fever": "fever"
             }
           },
           "started_at": {
@@ -365,7 +700,7 @@
             "name": "Right (min)"
           },
           "value": {
-            "name": "Amount (ml)"
+            "name": "Value"
           },
           "details": {
             "name": "Details"
@@ -378,6 +713,12 @@
           },
           "entry_id": {
             "name": "Identifier"
+          },
+          "unit": {
+            "name": "Unit"
+          },
+          "starred": {
+            "name": "Special moment"
           }
         }
       }
@@ -406,6 +747,30 @@
       },
       "show_summary": {
         "name": "Show summary"
+      },
+      "show_bath": {
+        "name": "Show baths"
+      },
+      "show_tummy_time": {
+        "name": "Show tummy time"
+      },
+      "show_medicine": {
+        "name": "Show medicines"
+      },
+      "show_measure": {
+        "name": "Show measurements"
+      },
+      "show_note": {
+        "name": "Show notes"
+      },
+      "show_care": {
+        "name": "Show the care view"
+      },
+      "show_relay": {
+        "name": "Show the handover"
+      },
+      "show_night": {
+        "name": "Show the night summary"
       }
     },
     "time": {
@@ -452,7 +817,7 @@
       "message": "This entry type does not exist."
     },
     "use_timer": {
-      "message": "Log a feeding or a sleep with the timer, or as a past entry."
+      "message": "Log a feeding, a sleep or a tummy time with the timer, or as a past entry."
     },
     "duration_required": {
       "message": "Enter a duration."
@@ -495,6 +860,24 @@
     },
     "export_failed": {
       "message": "Export failed. Check the disk space."
+    },
+    "name_required": {
+      "message": "Enter the name of the medicine."
+    },
+    "note_required": {
+      "message": "Write the text of the note."
+    },
+    "out_of_range": {
+      "message": "Unlikely value. Gouzi expects {low} to {high} {unit}."
+    },
+    "unknown_preset": {
+      "message": "This button is not set up."
+    },
+    "not_a_bottle": {
+      "message": "This entry is not a bottle."
+    },
+    "nothing_drunk": {
+      "message": "The amount drunk cannot go down to zero. Delete the entry instead."
     }
   },
   "selector": {
@@ -520,7 +903,7 @@
         "end_forgotten": "Ended at (if you forgot)",
         "left": "Left (min)",
         "right": "Right (min)",
-        "amount": "Amount (ml)",
+        "amount": "Amount drunk (ml)",
         "note": "Note",
         "color": "Colour",
         "consistency": "Consistency",
@@ -547,7 +930,25 @@
         "birth_date": "Birth date",
         "dad": "Dad",
         "mum": "Mum",
-        "nobody": "Nobody"
+        "nobody": "Nobody",
+        "open_measure": "Add a measurement",
+        "open_medicine": "Other medicine or vaccine",
+        "open_note": "Write a note",
+        "open_favorites": "Favourite medicines",
+        "open_relay": "Handover",
+        "cord": "Umbilical cord",
+        "name": "Name",
+        "dose": "Dose",
+        "temperature": "Temperature (°C)",
+        "weight": "Weight (kg)",
+        "height": "Height (cm)",
+        "head": "Head size (cm)",
+        "starred": "Special moment ⭐",
+        "less": "10 ml less",
+        "more": "10 ml more",
+        "favorites_hint": "Up to six. Clear a name to remove it. Doses already logged do not change.",
+        "relay_hint": "Logged by others since your latest entry, over 24 hours at most.",
+        "empty_relay": "Nothing new since your latest entry."
       }
     }
   },
@@ -561,20 +962,20 @@
           "description": "Entry type."
         },
         "preset": {
-          "name": "Preset amount",
-          "description": "One of the four bottle amounts in the settings, 1 to 4."
+          "name": "Preset button",
+          "description": "One of the four bottle amounts, or one of the six favourite medicines."
         },
         "subtype": {
           "name": "Subtype",
-          "description": "For a diaper: pee, poop, mixed or change. For a sleep: night or nap."
+          "description": "Diaper: pee, poop, mixed or change. Sleep: night or nap. Cord: cord_care or cord_fallen."
         },
         "value": {
-          "name": "Amount",
-          "description": "Amount in the bottle."
+          "name": "Value",
+          "description": "Bottle in ml, temperature in °C, weight in kg, height and head size in cm."
         },
         "details": {
           "name": "Details",
-          "description": "Optional details. Diaper: color, consistency, pee_amount, irritation."
+          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name."
         },
         "note": {
           "name": "Note",
@@ -608,7 +1009,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "Length of a sleep, instead of its end."
+          "description": "Length of a sleep or a tummy time, instead of its end."
         },
         "left_minutes": {
           "name": "Left side",
@@ -620,15 +1021,15 @@
         },
         "subtype": {
           "name": "Subtype",
-          "description": "For a diaper: pee, poop, mixed or change. For a sleep: night or nap."
+          "description": "Diaper: pee, poop, mixed or change. Sleep: night or nap. Cord: cord_care or cord_fallen."
         },
         "value": {
-          "name": "Amount",
-          "description": "Amount in the bottle."
+          "name": "Value",
+          "description": "Bottle in ml, temperature in °C, weight in kg, height and head size in cm."
         },
         "details": {
           "name": "Details",
-          "description": "Optional details. Diaper: color, consistency, pee_amount, irritation."
+          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name."
         },
         "note": {
           "name": "Note",
@@ -646,7 +1047,7 @@
     },
     "demarrer": {
       "name": "Start",
-      "description": "Starts the timer of a feeding or a sleep.",
+      "description": "Starts the timer of a feeding, a sleep or a tummy time.",
       "fields": {
         "type": {
           "name": "Type",
@@ -738,7 +1139,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "Length of a sleep, instead of its end."
+          "description": "Length of a sleep or a tummy time, instead of its end."
         },
         "left_minutes": {
           "name": "Left side",
@@ -750,15 +1151,15 @@
         },
         "subtype": {
           "name": "Subtype",
-          "description": "For a diaper: pee, poop, mixed or change. For a sleep: night or nap."
+          "description": "Diaper: pee, poop, mixed or change. Sleep: night or nap. Cord: cord_care or cord_fallen."
         },
         "value": {
-          "name": "Amount",
-          "description": "Amount in the bottle."
+          "name": "Value",
+          "description": "Bottle in ml, temperature in °C, weight in kg, height and head size in cm."
         },
         "details": {
           "name": "Details",
-          "description": "Optional details. Diaper: color, consistency, pee_amount, irritation."
+          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name."
         },
         "note": {
           "name": "Note",
@@ -767,6 +1168,20 @@
         "starred": {
           "name": "Special moment",
           "description": "Mark with a star."
+        }
+      }
+    },
+    "ajuster": {
+      "name": "Adjust a bottle",
+      "description": "Adds or removes ml on the latest bottle.",
+      "fields": {
+        "amount": {
+          "name": "Difference",
+          "description": "What to add to the amount drunk, or remove with a minus sign."
+        },
+        "entry_id": {
+          "name": "Entry",
+          "description": "Entry identifier."
         }
       }
     },
@@ -809,6 +1224,16 @@
         "mum_user": {
           "name": "Mum's account",
           "description": "Home Assistant account identifier."
+        }
+      }
+    },
+    "medicaments_favoris": {
+      "name": "Favourite medicines",
+      "description": "Sets the medicines offered in one tap.",
+      "fields": {
+        "favorites": {
+          "name": "Favourites",
+          "description": "Up to six medicines, with name and dose. The list replaces the previous one."
         }
       }
     },

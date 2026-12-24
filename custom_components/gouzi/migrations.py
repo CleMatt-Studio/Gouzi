@@ -82,7 +82,11 @@ _V1: Migration = (
     """,
 )
 
-MIGRATIONS: tuple[Migration, ...] = (_V1,)
+# Pour le relais, qui cherche ce qui a été noté depuis une heure donnée. Cette
+# évolution empêche aussi un Gouzi 1.0 d'ouvrir une base qui contient des soins.
+_V2: Migration = ("CREATE INDEX entries_by_creation ON entries (baby_id, created_at)",)
+
+MIGRATIONS: tuple[Migration, ...] = (_V1, _V2)
 
 
 class DatabaseError(Exception):

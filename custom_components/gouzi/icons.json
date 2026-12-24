@@ -9,11 +9,29 @@
       },
       "vitamin_d": {
         "default": "mdi:pill"
+      },
+      "cord": {
+        "default": "mdi:bandage"
+      },
+      "tummy_time": {
+        "default": "mdi:baby"
       }
     },
     "calendar": {
       "journal": {
         "default": "mdi:calendar-month"
+      },
+      "meals": {
+        "default": "mdi:mother-nurse"
+      },
+      "diapers": {
+        "default": "mdi:human-baby-changing-table"
+      },
+      "sleep": {
+        "default": "mdi:sleep"
+      },
+      "care": {
+        "default": "mdi:heart-outline"
       }
     },
     "number": {
@@ -63,6 +81,27 @@
       },
       "journal": {
         "default": "mdi:notebook-outline"
+      },
+      "last_bath": {
+        "default": "mdi:bathtub-outline"
+      },
+      "medicines": {
+        "default": "mdi:medication-outline"
+      },
+      "temperature": {
+        "default": "mdi:thermometer"
+      },
+      "weight": {
+        "default": "mdi:scale-bathroom"
+      },
+      "height": {
+        "default": "mdi:human-male-height"
+      },
+      "head": {
+        "default": "mdi:tape-measure"
+      },
+      "last_night": {
+        "default": "mdi:weather-night"
       }
     },
     "switch": {
@@ -89,6 +128,30 @@
       },
       "show_summary": {
         "default": "mdi:chart-box-outline"
+      },
+      "show_bath": {
+        "default": "mdi:bathtub-outline"
+      },
+      "show_tummy_time": {
+        "default": "mdi:baby"
+      },
+      "show_medicine": {
+        "default": "mdi:medication-outline"
+      },
+      "show_measure": {
+        "default": "mdi:scale-bathroom"
+      },
+      "show_note": {
+        "default": "mdi:note-text-outline"
+      },
+      "show_care": {
+        "default": "mdi:heart-outline"
+      },
+      "show_relay": {
+        "default": "mdi:account-switch-outline"
+      },
+      "show_night": {
+        "default": "mdi:weather-night"
       }
     },
     "time": {
@@ -142,6 +205,12 @@
     },
     "exporter": {
       "service": "mdi:export"
+    },
+    "ajuster": {
+      "service": "mdi:plus-minus-variant"
+    },
+    "medicaments_favoris": {
+      "service": "mdi:medication-outline"
     }
   }
 }

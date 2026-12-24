@@ -17,8 +17,16 @@ SWITCHES = {
     "show_diaper": "afficher_couches",
     "show_sleep": "afficher_sommeil",
     "show_vitamin_d": "afficher_vitamine_d",
+    "show_bath": "afficher_bain",
+    "show_tummy_time": "afficher_tummy_time",
+    "show_medicine": "afficher_medicaments",
+    "show_measure": "afficher_mesures",
+    "show_note": "afficher_notes",
+    "show_care": "afficher_soins",
     "show_journal": "afficher_journal",
     "show_summary": "afficher_synthese",
+    "show_relay": "afficher_relais",
+    "show_night": "afficher_resume_nuit",
 }
 
 

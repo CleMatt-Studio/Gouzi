@@ -202,19 +202,30 @@ class GouziStore:
         with self._lock:
             return _between(self._db, baby_id, start, end)
 
-    def latest(self, baby_id: str, kind: str) -> Entry | None:
-        """Trouver la dernière saisie d'un type."""
+    def latest(
+        self, baby_id: str, kind: str, subtype: str | None = None
+    ) -> Entry | None:
+        """Trouver la dernière saisie d'un type, ou d'un sous-type."""
         with self._lock:
-            return _latest(self._db, baby_id, kind)
+            return _latest(self._db, baby_id, kind, subtype)
 
-    def newest(self, baby_id: str, limit: int) -> list[Entry]:
+    def created_since(self, baby_id: str, since: datetime) -> list[Entry]:
+        """Lister ce qui a été noté depuis une heure, même après coup."""
+        with self._lock:
+            return _select(
+                self._db,
+                "baby_id = ? AND created_at > ? AND deleted_at IS NULL",
+                (baby_id, _to_text(since)),
+            )
+
+    def newest(self, baby_id: str, limit: int, kind: str | None = None) -> list[Entry]:
         """Lister les dernières saisies, la plus récente d'abord."""
         with self._lock:
             return _select(
                 self._db,
-                "baby_id = ? AND deleted_at IS NULL",
-                (baby_id,),
-                f"started_at DESC, id DESC LIMIT {limit:d}",
+                "baby_id = ? AND type = coalesce(?, type) AND deleted_at IS NULL",
+                (baby_id, kind),
+                f"started_at DESC, rowid DESC LIMIT {limit:d}",
             )
 
     def everything(self, baby_id: str) -> list[Entry]:
@@ -318,9 +329,11 @@ class Tap:
 
     def undo(self, since: datetime, tap_id: str | None = None) -> None:
         """Défaire un appui récent de la même personne, le dernier par défaut."""
+        # À heure égale, `rowid` garde l'ordre des appuis. Les identifiants non :
+        # leur fin est tirée au hasard.
         row = self._db.execute(
             "SELECT id, at FROM taps WHERE user_id IS ? AND at >= ? "
-            "AND id = coalesce(?, id) ORDER BY at DESC, id DESC LIMIT 1",
+            "AND id = coalesce(?, id) ORDER BY at DESC, rowid DESC LIMIT 1",
             (self._user_id, _to_text(since), tap_id),
         ).fetchone()
         if row is None:
@@ -402,7 +415,7 @@ def _select(
     db: sqlite3.Connection,
     where: str,
     values: tuple[str | None, ...],
-    order: str = "started_at, id",
+    order: str = "started_at, rowid",
 ) -> list[Entry]:
     """Lister des saisies, dans l'ordre chronologique par défaut."""
     rows = db.execute(
@@ -418,13 +431,16 @@ def _running(db: sqlite3.Connection, baby_id: str) -> list[Entry]:
     )
 
 
-def _latest(db: sqlite3.Connection, baby_id: str, kind: str) -> Entry | None:
+def _latest(
+    db: sqlite3.Connection, baby_id: str, kind: str, subtype: str | None = None
+) -> Entry | None:
     """Trouver la dernière saisie d'un type."""
     found = _select(
         db,
-        "baby_id = ? AND type = ? AND deleted_at IS NULL",
-        (baby_id, kind),
-        "started_at DESC, id DESC LIMIT 1",
+        "baby_id = ? AND type = ? AND subtype IS coalesce(?, subtype) "
+        "AND deleted_at IS NULL",
+        (baby_id, kind, subtype),
+        "started_at DESC, rowid DESC LIMIT 1",
     )
     return found[0] if found else None
 

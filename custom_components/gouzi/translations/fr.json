@@ -59,6 +59,9 @@
           },
           "since": {
             "name": "Depuis"
+          },
+          "value": {
+            "name": "Valeur"
           }
         }
       },
@@ -95,6 +98,84 @@
           },
           "entry_id": {
             "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          }
+        }
+      },
+      "cord": {
+        "name": "Cordon",
+        "state": {
+          "on": "En place",
+          "off": "Tombé"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          }
+        }
+      },
+      "tummy_time": {
+        "name": "Tummy time",
+        "state": {
+          "on": "En cours",
+          "off": "Arrêté"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          },
+          "today": {
+            "name": "Minutes du jour"
           }
         }
       }
@@ -102,6 +183,18 @@
     "calendar": {
       "journal": {
         "name": "Journal"
+      },
+      "meals": {
+        "name": "Repas"
+      },
+      "diapers": {
+        "name": "Couches"
+      },
+      "sleep": {
+        "name": "Sommeil"
+      },
+      "care": {
+        "name": "Suivi"
       }
     },
     "number": {
@@ -172,6 +265,9 @@
               "left": "À gauche",
               "right": "À droite"
             }
+          },
+          "value": {
+            "name": "Valeur"
           }
         }
       },
@@ -208,6 +304,9 @@
           },
           "entry_id": {
             "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
           }
         }
       },
@@ -237,6 +336,9 @@
           },
           "entry_id": {
             "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
           }
         }
       },
@@ -303,6 +405,227 @@
           }
         }
       },
+      "last_bath": {
+        "name": "Dernier bain",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          }
+        }
+      },
+      "medicines": {
+        "name": "Médicaments",
+        "state_attributes": {
+          "favorites": {
+            "name": "Favoris"
+          }
+        }
+      },
+      "temperature": {
+        "name": "Température",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          },
+          "text": {
+            "name": "Valeur affichée"
+          },
+          "fever": {
+            "name": "Fièvre"
+          }
+        }
+      },
+      "weight": {
+        "name": "Poids",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          },
+          "text": {
+            "name": "Valeur affichée"
+          }
+        }
+      },
+      "height": {
+        "name": "Taille",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          },
+          "text": {
+            "name": "Valeur affichée"
+          }
+        }
+      },
+      "head": {
+        "name": "Périmètre crânien",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "value": {
+            "name": "Valeur"
+          },
+          "text": {
+            "name": "Valeur affichée"
+          }
+        }
+      },
+      "last_night": {
+        "name": "Résumé de la nuit",
+        "state_attributes": {
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "breastfeedings": {
+            "name": "Tétées"
+          },
+          "breast_minutes": {
+            "name": "Minutes au sein"
+          },
+          "bottles": {
+            "name": "Biberons"
+          },
+          "bottle_ml": {
+            "name": "Biberons (ml)"
+          },
+          "diapers": {
+            "name": "Couches"
+          },
+          "longest_sleep": {
+            "name": "Plus long sommeil (min)"
+          },
+          "wakings": {
+            "name": "Réveils"
+          },
+          "empty": {
+            "name": "Rien de noté"
+          },
+          "morning": {
+            "name": "Matin"
+          }
+        }
+      },
       "journal": {
         "name": "Journal",
         "state": {
@@ -314,7 +637,18 @@
           "change": "Change",
           "night": "Nuit",
           "nap": "Sieste",
-          "vitamin_d": "Vitamine D"
+          "vitamin_d": "Vitamine D",
+          "medicine": "Médicament",
+          "vaccine": "Vaccin",
+          "bath": "Bain",
+          "cord_care": "Soin du cordon",
+          "cord_fallen": "Cordon tombé",
+          "tummy_time": "Tummy time",
+          "temperature": "Température",
+          "weight": "Poids",
+          "height": "Taille",
+          "head": "Périmètre crânien",
+          "note": "Note"
         },
         "state_attributes": {
           "summary": {
@@ -346,7 +680,8 @@
               "restored": "saisie récupérée",
               "started": "chrono démarré",
               "timer_updated": "chrono modifié",
-              "finished": "chrono terminé"
+              "finished": "chrono terminé",
+              "fever": "fièvre"
             }
           },
           "started_at": {
@@ -365,7 +700,7 @@
             "name": "Droite (min)"
           },
           "value": {
-            "name": "Quantité (ml)"
+            "name": "Valeur"
           },
           "details": {
             "name": "Détails"
@@ -378,6 +713,12 @@
           },
           "entry_id": {
             "name": "Identifiant"
+          },
+          "unit": {
+            "name": "Unité"
+          },
+          "starred": {
+            "name": "Moment important"
           }
         }
       }
@@ -406,6 +747,30 @@
       },
       "show_summary": {
         "name": "Afficher la synthèse"
+      },
+      "show_bath": {
+        "name": "Afficher le bain"
+      },
+      "show_tummy_time": {
+        "name": "Afficher le tummy time"
+      },
+      "show_medicine": {
+        "name": "Afficher les médicaments"
+      },
+      "show_measure": {
+        "name": "Afficher les mesures"
+      },
+      "show_note": {
+        "name": "Afficher les notes"
+      },
+      "show_care": {
+        "name": "Afficher la vue Soins"
+      },
+      "show_relay": {
+        "name": "Afficher le relais"
+      },
+      "show_night": {
+        "name": "Afficher le résumé de la nuit"
       }
     },
     "time": {
@@ -452,7 +817,7 @@
       "message": "Ce type de saisie n'existe pas."
     },
     "use_timer": {
-      "message": "Une tétée ou un sommeil se saisit avec le chrono, ou après coup."
+      "message": "Une tétée, un sommeil ou un tummy time se saisit avec le chrono, ou après coup."
     },
     "duration_required": {
       "message": "Indiquez une durée."
@@ -495,6 +860,24 @@
     },
     "export_failed": {
       "message": "Export impossible. Vérifiez l'espace disque."
+    },
+    "name_required": {
+      "message": "Indiquez le nom du médicament."
+    },
+    "note_required": {
+      "message": "Écrivez le texte de la note."
+    },
+    "out_of_range": {
+      "message": "Valeur étonnante. Gouzi attend entre {low} et {high} {unit}."
+    },
+    "unknown_preset": {
+      "message": "Ce bouton n'est pas réglé."
+    },
+    "not_a_bottle": {
+      "message": "Cette saisie n'est pas un biberon."
+    },
+    "nothing_drunk": {
+      "message": "La quantité bue ne peut pas descendre à zéro. Supprimez plutôt la saisie."
     }
   },
   "selector": {
@@ -520,7 +903,7 @@
         "end_forgotten": "Terminé à (si vous avez oublié)",
         "left": "Gauche (min)",
         "right": "Droite (min)",
-        "amount": "Quantité (ml)",
+        "amount": "Quantité bue (ml)",
         "note": "Note",
         "color": "Couleur",
         "consistency": "Consistance",
@@ -547,7 +930,25 @@
         "birth_date": "Date de naissance",
         "dad": "Papa",
         "mum": "Maman",
-        "nobody": "Personne"
+        "nobody": "Personne",
+        "open_measure": "Ajouter une mesure",
+        "open_medicine": "Autre médicament ou vaccin",
+        "open_note": "Écrire une note",
+        "open_favorites": "Médicaments favoris",
+        "open_relay": "Relais",
+        "cord": "Cordon",
+        "name": "Nom",
+        "dose": "Dose",
+        "temperature": "Température (°C)",
+        "weight": "Poids (kg)",
+        "height": "Taille (cm)",
+        "head": "Périmètre crânien (cm)",
+        "starred": "Moment important ⭐",
+        "less": "Moins 10 ml",
+        "more": "Plus 10 ml",
+        "favorites_hint": "Six au plus. Videz un nom pour le retirer. Les prises déjà notées ne changent pas.",
+        "relay_hint": "Noté par les autres depuis votre dernière saisie, sur 24 heures au plus.",
+        "empty_relay": "Rien de nouveau depuis votre dernière saisie."
       }
     }
   },
@@ -561,20 +962,20 @@
           "description": "Type de saisie."
         },
         "preset": {
-          "name": "Quantité réglée",
-          "description": "Une des quatre quantités de biberon des réglages, de 1 à 4."
+          "name": "Bouton réglé",
+          "description": "Une des quatre quantités de biberon, ou un des six médicaments favoris."
         },
         "subtype": {
           "name": "Sous-type",
-          "description": "Pour une couche : pee, poop, mixed ou change. Pour un sommeil : night ou nap."
+          "description": "Couche : pee, poop, mixed ou change. Sommeil : night ou nap. Cordon : cord_care ou cord_fallen."
         },
         "value": {
-          "name": "Quantité",
-          "description": "Quantité du biberon."
+          "name": "Valeur",
+          "description": "Biberon en ml, température en °C, poids en kg, taille et périmètre crânien en cm."
         },
         "details": {
           "name": "Détails",
-          "description": "Détails facultatifs. Couche : color, consistency, pee_amount, irritation."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name."
         },
         "note": {
           "name": "Note",
@@ -608,7 +1009,7 @@
         },
         "duration": {
           "name": "Durée",
-          "description": "Durée d'un sommeil, à la place de la fin."
+          "description": "Durée d'un sommeil ou d'un tummy time, à la place de la fin."
         },
         "left_minutes": {
           "name": "Côté gauche",
@@ -620,15 +1021,15 @@
         },
         "subtype": {
           "name": "Sous-type",
-          "description": "Pour une couche : pee, poop, mixed ou change. Pour un sommeil : night ou nap."
+          "description": "Couche : pee, poop, mixed ou change. Sommeil : night ou nap. Cordon : cord_care ou cord_fallen."
         },
         "value": {
-          "name": "Quantité",
-          "description": "Quantité du biberon."
+          "name": "Valeur",
+          "description": "Biberon en ml, température en °C, poids en kg, taille et périmètre crânien en cm."
         },
         "details": {
           "name": "Détails",
-          "description": "Détails facultatifs. Couche : color, consistency, pee_amount, irritation."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name."
         },
         "note": {
           "name": "Note",
@@ -646,7 +1047,7 @@
     },
     "demarrer": {
       "name": "Démarrer",
-      "description": "Démarre le chrono d'une tétée ou d'un sommeil.",
+      "description": "Démarre le chrono d'une tétée, d'un sommeil ou d'un tummy time.",
       "fields": {
         "type": {
           "name": "Type",
@@ -738,7 +1139,7 @@
         },
         "duration": {
           "name": "Durée",
-          "description": "Durée d'un sommeil, à la place de la fin."
+          "description": "Durée d'un sommeil ou d'un tummy time, à la place de la fin."
         },
         "left_minutes": {
           "name": "Côté gauche",
@@ -750,15 +1151,15 @@
         },
         "subtype": {
           "name": "Sous-type",
-          "description": "Pour une couche : pee, poop, mixed ou change. Pour un sommeil : night ou nap."
+          "description": "Couche : pee, poop, mixed ou change. Sommeil : night ou nap. Cordon : cord_care ou cord_fallen."
         },
         "value": {
-          "name": "Quantité",
-          "description": "Quantité du biberon."
+          "name": "Valeur",
+          "description": "Biberon en ml, température en °C, poids en kg, taille et périmètre crânien en cm."
         },
         "details": {
           "name": "Détails",
-          "description": "Détails facultatifs. Couche : color, consistency, pee_amount, irritation."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name."
         },
         "note": {
           "name": "Note",
@@ -767,6 +1168,20 @@
         "starred": {
           "name": "Moment important",
           "description": "Marquer d'une étoile."
+        }
+      }
+    },
+    "ajuster": {
+      "name": "Ajuster un biberon",
+      "description": "Ajoute ou retire des ml au dernier biberon.",
+      "fields": {
+        "amount": {
+          "name": "Écart",
+          "description": "Ce qu'il faut ajouter à la quantité bue, ou retirer avec un signe moins."
+        },
+        "entry_id": {
+          "name": "Saisie",
+          "description": "Identifiant de la saisie."
         }
       }
     },
@@ -809,6 +1224,16 @@
         "mum_user": {
           "name": "Compte de Maman",
           "description": "Identifiant du compte Home Assistant."
+        }
+      }
+    },
+    "medicaments_favoris": {
+      "name": "Médicaments favoris",
+      "description": "Choisit les médicaments proposés en un appui.",
+      "fields": {
+        "favorites": {
+          "name": "Favoris",
+          "description": "Six médicaments au plus, avec name et dose. La liste remplace l'ancienne."
         }
       }
     },

@@ -1,6 +1,7 @@
 """Textes courts montrés par le dashboard : titre, résumé, auteur."""
 
-from collections.abc import Mapping, Sequence
+from collections import Counter
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -8,7 +9,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.translation import async_get_translations
 
-from .catalog import CATALOG, needs_check
+from .catalog import CATALOG, FEVER, needs_check
 from .const import DOMAIN
 from .models import Entry, Side, Source
 from .settings import Settings, is_parent
@@ -25,6 +26,17 @@ _ICONS = {
     "night": "mdi:weather-night",
     "nap": "mdi:sleep",
     "vitamin_d": "mdi:pill",
+    "medicine": "mdi:medication-outline",
+    "vaccine": "mdi:needle",
+    "bath": "mdi:bathtub-outline",
+    "cord_care": "mdi:bandage",
+    "cord_fallen": "mdi:party-popper",
+    "tummy_time": "mdi:baby",
+    "temperature": "mdi:thermometer",
+    "weight": "mdi:scale-bathroom",
+    "height": "mdi:human-male-height",
+    "head": "mdi:tape-measure",
+    "note": "mdi:note-text-outline",
 }
 
 
@@ -34,13 +46,22 @@ class Display:
 
     texts: Mapping[str, str]
     settings: Settings
+    language: str
     # Contient des prénoms : ne va ni dans les journaux ni dans l'historique.
     users: Mapping[str, str] = field(repr=False)
     parents: Sequence[str] = field(repr=False)
+    # Comptes des personnes, sans ceux de HA lui-même.
+    people: Sequence[str] = field(repr=False)
+
+    def kind(self, entry: Entry) -> str:
+        """Nommer un type : « Pipi », « Tétée », « Médicament »."""
+        return self.texts[f"{_JOURNAL}.state.{entry.subtype or entry.type}"]
 
     def title(self, entry: Entry) -> str:
-        """Nommer une saisie : « Pipi », « Tétée », « Sieste »."""
-        return self.texts[f"{_JOURNAL}.state.{entry.subtype or entry.type}"]
+        """Nommer une saisie, par son nom pour un médicament."""
+        named = entry.type == "medicine"
+        title = str(entry.details["name"]) if named else self.kind(entry)
+        return f"⭐ {title}" if entry.starred else title
 
     def author(self, entry: Entry) -> str:
         """Nommer l'auteur : « Papa », « Maman », un compte ou « Bouton »."""
@@ -71,21 +92,46 @@ class Display:
             seconds = (entry.ended_at - entry.started_at).total_seconds()
             parts.append(duration(seconds))
         if entry.value is not None:
-            parts.append(f"{entry.value:g} ml")
-        if details := self.details(entry):
+            parts.append(self.value(entry))
+        if is_fever(entry):
+            parts.append(self._word("fever"))
+        # Le nom d'un médicament est déjà dans le titre.
+        shown = {"dose"} if entry.type == "medicine" else entry.details.keys()
+        if details := self.details(entry, shown):
             parts.append(details)
-        if entry.note:
+        if entry.note and entry.type != "note":
             parts.append(self._word("note"))
         if needs_check(entry, now):
             parts.append(self._word("needs_check"))
         return ", ".join(parts)
 
-    def details(self, entry: Entry) -> str:
+    def number(self, value: float) -> str:
+        """Écrire un nombre, avec une virgule en français."""
+        text = f"{value:g}"
+        return text.replace(".", ",") if self.language == "fr" else text
+
+    def value(self, entry: Entry) -> str:
+        """Écrire une valeur et son unité : « 38,4 °C »."""
+        unit = "ml" if entry.unit == "mL" else entry.unit
+        return f"{self.number(entry.value or 0)} {unit}"
+
+    def details(self, entry: Entry, shown: Collection[str]) -> str:
         """Nommer les détails : « jaune, liquide »."""
+        texts = CATALOG[entry.type].texts
         return ", ".join(
-            self._word(name if value is True else str(value))
+            str(value)
+            if name in texts
+            else self._word(name if value is True else str(value))
             for name, value in entry.details.items()
-            if name != "checked" and value
+            if name in shown and name != "checked" and value
+        )
+
+    def relay(self, entries: Sequence[Entry]) -> str:
+        """Résumer ce que les autres ont noté : « Pipi × 2, Tétée »."""
+        titles = Counter(self.title(entry) for entry in entries)
+        return ", ".join(
+            title if count == 1 else f"{title} × {count}"
+            for title, count in titles.items()
         )
 
     def column(self, name: str) -> str:
@@ -104,6 +150,7 @@ class Display:
             "started_at": entry.started_at.isoformat(),
             "ended_at": entry.ended_at.isoformat() if entry.ended_at else None,
             "needs_check": needs_check(entry, now),
+            "value": entry.value,
         }
 
     def change(self, change: Change) -> str:
@@ -129,13 +176,24 @@ async def async_load_display(hass: HomeAssistant, settings: Settings) -> Display
             hass, hass.config.language, "entity", [DOMAIN]
         ),
         settings=settings,
+        language=hass.config.language,
         users={user.id: user.name for user in users if user.name},
         parents=sorted(
             user.name
             for user in users
             if user.name and not user.system_generated and is_parent(user, settings)
         ),
+        people=[
+            user.id
+            for user in users
+            if user.name and user.is_active and not user.system_generated
+        ],
     )
+
+
+def is_fever(entry: Entry) -> bool:
+    """Repérer une température d'au moins 38 °C."""
+    return entry.type == "temperature" and (entry.value or 0) >= FEVER
 
 
 def duration(seconds: float) -> str:

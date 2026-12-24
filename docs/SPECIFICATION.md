@@ -36,7 +36,7 @@ Chaque saisie garde son auteur et son origine : dashboard, bouton physique ou au
 | Domaine | En un appui | Détails facultatifs | Livraison |
 | --- | --- | --- | --- |
 | **Tétée** | Démarrer du côté proposé, changer de côté, pause, reprise, fin | Durées par côté, note | 1.0 |
-| **Biberon** | Quatre quantités réglables (60, 90, 120, 150 ml par défaut) | Autre quantité, note | 1.0 |
+| **Biberon** | Quatre quantités réglables (60, 90, 120, 150 ml par défaut), puis − et + 10 ml pour noter la quantité bue (1.1) | Autre quantité, note | 1.0 |
 | **Couches** | Pipi, Caca, Mixte, Change | Couleur et consistance, quantité de pipi, irritation, note | 1.0 |
 | **Sommeil** | Dodo, Réveil | Correction nuit ou sieste, note | 1.0 |
 | **Médicament** | Donnée aujourd’hui | Note | 1.0 |
@@ -60,6 +60,8 @@ Le côté proposé est l’inverse du côté de fin de la dernière tétée. La 
 | Dodo en cours | Classé provisoirement selon l’heure de début, puis définitivement au réveil. |
 | Sommeil à cheval sur minuit | La durée est répartie entre les deux jours. |
 | Tétée à cheval sur minuit | Elle compte pour le jour où elle commence. |
+| Biberon pas fini | Seule la quantité bue est gardée. On la corrige avec − et + pendant 3 heures, puis dans le journal. |
+| Cordon tombé | Le bouton du cordon disparaît. Supprimer la saisie, depuis les réglages, le ramène. |
 | Couche « Mixte » | Une couche, un pipi, un caca. |
 | Couche « Change » | Une couche, sans pipi ni caca. |
 | Tétée puis biberon de complément | Deux repas. ◇ |
@@ -73,7 +75,8 @@ Les calculs par jour et par nuit restent justes aux changements d’heure de mar
 Le dashboard « Bébé » est en Bubble Card.
 
 - **Saisir :** derniers états, tétée, biberon, couches, sommeil, vitamine D. Le relais entre parents s’y ajoute en 1.1.
-- **Soins :** à partir de la 1.1.
+- **Soins :** bain, cordon, tummy time, médicaments, mesures et notes.
+- **Retour à l’accueil :** la petite maison ouvre le dashboard par défaut de chaque compte.
 - **Journal :** les dernières saisies, puis les jours plus anciens dans un calendrier en lecture seule.
 - **Synthèse :** chiffres du jour en 1.0, résumé de la nuit en 1.1, le reste en 1.2.
 - **Réglages :** ouverts par la roue dentée.
@@ -86,8 +89,8 @@ Le dashboard « Bébé » est en Bubble Card.
 | Synthèse | Contenu | Livraison |
 | --- | --- | --- |
 | Chiffres du jour | Repas, temps au sein, ml, couches, sommeil, comparés à hier | 1.0 |
-| Relais entre parents | Ce que les autres ont noté depuis ta dernière saisie | 1.1 |
-| Résumé de la nuit | Tétées, biberons, couches, plus long sommeil, réveils | 1.1 |
+| Relais entre parents | Ce que les autres ont noté depuis ta dernière saisie, sur 24 heures au plus | 1.1 |
+| Résumé de la nuit | Tétées, biberons, couches, plus long sommeil, réveils. En haut de Saisir jusqu’à midi, toute la journée dans Synthèse | 1.1 |
 | Frise 24 h | Sommeils, tétées et couches sur une ligne de temps | 1.2 |
 | Graphiques | Au toucher de chaque donnée chiffrée | 1.2 |
 | Semaine et mois | Totaux et moyennes | 1.2 |
@@ -104,7 +107,7 @@ La vue Réglages modifie les valeurs, et Gouzi les garde. Elles valent pour tout
 - **Biberon :** les quatre quantités.
 - **Nuit :** début et fin de la plage.
 - **Tétée pendant un dodo :** terminer le dodo ou non.
-- **Médicaments favoris :** nom et dose (1.1).
+- **Médicaments favoris :** six au plus, nom et dose.
 - **Diversification :** ajoute « Repas solide » (1.2).
 - **Vues et données affichées :** un interrupteur pour chacune. Masquer retire les boutons et les chiffres, jamais les saisies passées. Saisir reste toujours visible.
 
@@ -143,9 +146,9 @@ Un catalogue unique décrit chaque type : nom, icône, champs, chrono ou non. Aj
 Les noms exacts seront figés dans `docs/ENTITIES.md` pendant le développement. Ensuite, ils ne changent plus.
 
 - **Entités :** peu nombreuses, seulement ce que le dashboard ou une automatisation utilise. Préfixe `gouzi_`.
-- **Actions :** `enregistrer`, `enregistrer_apres_coup`, `modifier`, `supprimer`, `restaurer`, `annuler`, `exporter`, et pour les chronos `demarrer`, `pause`, `reprendre`, `changer_cote`, `terminer`, `abandonner`.
+- **Actions :** `enregistrer`, `enregistrer_apres_coup`, `modifier`, `ajuster`, `supprimer`, `restaurer`, `annuler`, `exporter`, et pour les chronos `demarrer`, `pause`, `reprendre`, `changer_cote`, `terminer`, `abandonner`.
 - **Événement :** `gouzi_change` à chaque création, modification ou suppression, sans le texte des notes.
-- **Bouton physique (1.1) :** une automatisation HA. À définir ultérieurement
+- **Bouton physique :** une automatisation HA, dans une version ultérieure.
 
 ## Qualité et installation
 
@@ -160,7 +163,7 @@ Les noms exacts seront figés dans `docs/ENTITIES.md` pendant le développement.
 | Livraison | Objectif | Prête quand |
 | --- | --- | --- |
 | **1.0 : l’essentiel** | Remplacer les saisies de tous les jours | Quelques jours d’essai sans perte, et une restauration réussie |
-| **1.1 : le suivi** | Soins, médicaments, mesures, notes, relais, résumé de la nuit, bouton | Gouzi suffit pour tout le suivi quotidien |
+| **1.1 : le suivi** | Soins, médicaments, mesures, notes, relais, résumé de la nuit, quantité bue | Gouzi suffit pour tout le suivi quotidien |
 | **1.2 : le recul** | Frise, graphiques, semaines et mois, diversification | Chaque chiffre du dashboard ouvre son graphique |
 
 **v2, selon les envies :** veilleuse pendant les tétées de nuit, résumé de deux semaines pour le pédiatre, courbes de croissance OMS.
