@@ -15,6 +15,10 @@
  *   #gouzi-medicament, #gouzi-note, #gouzi-favoris, #gouzi-relais
  *   #gouzi-apres-coup, #gouzi-ancien, #gouzi-corbeille, #gouzi-identite
  *
+ * Deux cartes n'ouvrent rien elles-mêmes. `relay: true` montre le relais, et
+ * disparaît quand il n'y a rien à lire. `home: true` ramène au dashboard par
+ * défaut du compte : c'est l'onglet en forme de maison.
+ *
  * Ce qui est tapé reste sur ce téléphone jusqu'à « Enregistrer ». Les droits et
  * les contrôles sont dans l'intégration ; la carte ne fait que les demander.
  */
@@ -77,6 +81,13 @@ const STYLE = `
     padding: 8px 20px 8px 8px; border-radius: 28px; text-align: left; font-size: 18px;
     font-weight: 700; background: var(--ha-card-background, var(--card-background-color));
     color: var(--primary-text-color);
+  }
+  .relay { padding-block: 0; }
+  .relay .disc { background: var(--gouzi-prune, var(--primary-color)); color: var(--gouzi-on-prune, #fff); }
+  .relay .lines { min-width: 0; line-height: 1.25; }
+  .relay .titles {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 14px; font-weight: 400; color: var(--secondary-text-color);
   }
   .disc {
     flex: none; display: grid; place-items: center; width: 40px; height: 40px;
@@ -180,10 +191,14 @@ class GouziCard extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._onLocation = () => this._followHash();
+    // Sans quoi HA retire la carte cachée, qui ne reviendrait plus.
+    this.connectedWhileHidden = true;
   }
 
   setConfig(config) {
-    const buttons = config.buttons ?? ["past"];
+    this._relay = config.relay === true;
+    this._home = config.home === true;
+    const buttons = config.buttons ?? (this._relay || this._home ? [] : ["past"]);
     if (!Array.isArray(buttons) || buttons.some((name) => !BUTTONS[name])) {
       throw new Error(`buttons: ${Object.keys(BUTTONS).join(", ")}`);
     }
@@ -197,6 +212,20 @@ class GouziCard extends HTMLElement {
     const language = this._hass?.language;
     this._hass = hass;
     if (!this._drawn || language !== hass.language) this._draw();
+    if (this._relay) this._updateRelay();
+  }
+
+  /** Montrer ce que les autres ont noté, ou cacher la carte s'il n'y a rien. */
+  _updateRelay() {
+    const relay = this._attribute("sensor.gouzi_journal", "relay")?.[this._hass.user.name];
+    if (relay && this._localize) {
+      this.shadowRoot.querySelector(".relay .name").textContent =
+        `${this._t("open_relay")} : ${relay.count} ${this._t("to_read")}`;
+      this.shadowRoot.querySelector(".relay .titles").textContent = relay.text;
+    }
+    if (this.hidden === !relay) return;
+    this.hidden = !relay;
+    this.dispatchEvent(new Event("card-visibility-changed", { bubbles: true, composed: true }));
   }
 
   getCardSize() {
@@ -212,6 +241,14 @@ class GouziCard extends HTMLElement {
   }
 
   connectedCallback() {
+    if (this._home) {
+      // Remplacer l'adresse : « Retour » ramène à Gouzi, pas à cet onglet.
+      history.replaceState(null, "", "/");
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
+      return;
+    }
+    // Le relais peut se cacher : il laisse les formulaires aux autres cartes.
+    if (this._relay) return;
     cards.add(this);
     window.addEventListener("location-changed", this._onLocation);
     window.addEventListener("popstate", this._onLocation);
@@ -232,6 +269,15 @@ class GouziCard extends HTMLElement {
     this._drawn = true;
     const [localize] = await loadTexts(this._hass);
     this._localize = localize;
+    if (this._relay) {
+      const name = h("div", { className: "name" });
+      const lines = h("div", { className: "lines" }, name, h("div", { className: "titles" }));
+      const disc = h("span", { className: "disc" }, icon("mdi:account-switch-outline"));
+      const open = { className: "open relay", type: "button", onclick: () => this._go(`${PREFIX}relais`) };
+      this.shadowRoot.replaceChildren(h("style", { textContent: STYLE }), h("button", open, disc, lines));
+      this._updateRelay();
+      return;
+    }
     this._dialog = h("dialog");
     this._dialog.addEventListener("cancel", (event) => {
       event.preventDefault();

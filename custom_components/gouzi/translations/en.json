@@ -947,6 +947,7 @@
         "less": "10 ml less",
         "more": "10 ml more",
         "favorites_hint": "Up to six. Clear a name to remove it. Doses already logged do not change.",
+        "to_read": "to read",
         "relay_hint": "Logged by others since your latest entry, over 24 hours at most.",
         "empty_relay": "Nothing new since your latest entry."
       }

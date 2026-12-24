@@ -947,6 +947,7 @@
         "less": "Moins 10 ml",
         "more": "Plus 10 ml",
         "favorites_hint": "Six au plus. Videz un nom pour le retirer. Les prises déjà notées ne changent pas.",
+        "to_read": "à lire",
         "relay_hint": "Noté par les autres depuis votre dernière saisie, sur 24 heures au plus.",
         "empty_relay": "Rien de nouveau depuis votre dernière saisie."
       }

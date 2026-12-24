@@ -238,7 +238,8 @@ def heading(name: str, **more: Any) -> Card:
 
 def forms(*buttons: str, **more: Any) -> Card:
     """La carte des formulaires. Il en faut une par vue pour ouvrir ce qu'on touche."""
-    return {"type": "custom:gouzi-card", "buttons": list(buttons), **more}
+    shown_buttons = {"buttons": list(buttons)} if buttons else {}
+    return {"type": "custom:gouzi-card", **shown_buttons, **more}
 
 
 def tile(entity: str, delay: str, text: str, domain: str, setting: str | None) -> Card:
@@ -343,15 +344,6 @@ def saisir() -> list[Card]:
         "icon": "mdi:baby-face-outline",
         "sub_button": [
             sub(age, show_background=False),
-            # L'adresse racine ouvre le dashboard par défaut de chaque compte.
-            sub(
-                "Accueil",
-                "mdi:home-outline",
-                go("/"),
-                show_background=False,
-                css_class="accueil",
-            )
-            | {"show_name": False},
             sub(
                 "Réglages",
                 "mdi:cog-outline",
@@ -368,8 +360,8 @@ def saisir() -> list[Card]:
 .bubble-line {{ background: transparent; }}
 .bubble-sub-button {{ font-size: 14px; color: var(--gouzi-encre-douce); }}
 .bubble-sub-button-container {{ gap: 0 !important; }}
-.accueil, .reglages {{ width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }}
-.accueil .bubble-sub-button-icon, .reglages .bubble-sub-button-icon {{ display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }}
+.reglages {{ width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }}
+.reglages .bubble-sub-button-icon {{ display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }}
 {{% if user not in ({attr(AGE, "parents")} or []) %}}.reglages {{ display: none !important; }}{{% endif %}}
 """
         ),
@@ -546,19 +538,8 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-
 .bubble-name, .bubble-state {{ color: var(--gouzi-on-prune); }}{{% endif %}}
 """,
     )
-    relay = f"{{% set r = (({attr(JOURNAL, 'relay')} or {{}}).get(user)) %}}"
-    # Toujours là, même sans nouveauté : les boutons ne bougent pas après un appui.
-    handover = button(
-        relay + "Relais{% if r %} : {{ r.count }} à lire{% endif %}",
-        "mdi:account-switch-outline",
-        entity=JOURNAL,
-        text=relay + "{{ r.text if r else 'rien depuis votre dernière saisie' }}",
-        tap=go("#gouzi-relais"),
-        visibility=[shown("relais")],
-        styles="""\
-.bubble-state { overflow: hidden; text-overflow: ellipsis; white-space: nowrap !important; }
-""",
-    )
+    # Les autres boutons remontent quand elle se cache, faute de nouveauté.
+    handover = forms(relay=True, visibility=[shown("relais")])
     morning = night(
         visibility=[
             shown("resume_nuit"),
@@ -1165,6 +1146,12 @@ def build() -> str:
         "title": "Bébé",
         "views": [
             view("Bébé", "saisir", saisir(), icon="mdi:baby-face-outline"),
+            view(
+                "Accueil",
+                "accueil",
+                [forms(home=True)],
+                icon="mdi:home-outline",
+            ),
             view("Soins", "soins", soins(), **hidden),
             view("Journal", "journal", journal(), **hidden),
             view("Synthèse", "synthese", synthese(), **hidden),
