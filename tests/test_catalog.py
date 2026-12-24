@@ -52,7 +52,7 @@ HOUR = timedelta(hours=1)
         ("vaccine", {"details": {"name": "x" * 101}}),
         ("note", {"note": None}),
         ("temperature", {"value": 384}),
-        ("weight", {"value": 3.4}),
+        ("weight", {"value": 3400}),
         ("diaper", {"segments": (Segment(started_at=NOW),)}),
         ("breastfeeding", {"segments": (Segment(started_at=NOW),)}),
         ("sleep", {"segments": (Segment(started_at=NOW, side=Side.LEFT),)}),

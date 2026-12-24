@@ -593,10 +593,10 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-
         handover,
         timer,
         start,
-        bottle,
-        diapers,
         sleep,
         wake,
+        bottle,
+        diapers,
         vitamin,
         forms("past"),
         undo(),
@@ -1123,21 +1123,6 @@ def secours() -> list[Card]:
             feeding,
             columns=12,
         ),
-        *(
-            press(
-                f"Biberon {i}",
-                "mdi:baby-bottle-outline",
-                act("enregistrer", type="bottle", preset=i),
-                columns=3,
-            )
-            for i in range(1, 5)
-        ),
-        *(
-            press(
-                name, icon, act("enregistrer", type="diaper", subtype=kind), columns=3
-            )
-            for name, icon, kind in DIAPERS
-        ),
         state(ASLEEP, "Sommeil"),
         press(
             "Dodo",
@@ -1152,6 +1137,21 @@ def secours() -> list[Card]:
             act("terminer", type="sleep"),
             when(ASLEEP, "on"),
             columns=12,
+        ),
+        *(
+            press(
+                f"Biberon {i}",
+                "mdi:baby-bottle-outline",
+                act("enregistrer", type="bottle", preset=i),
+                columns=3,
+            )
+            for i in range(1, 5)
+        ),
+        *(
+            press(
+                name, icon, act("enregistrer", type="diaper", subtype=kind), columns=3
+            )
+            for name, icon, kind in DIAPERS
         ),
         press("Vitamine D", "mdi:pill", act("enregistrer", type="vitamin_d")),
         press("Annuler", "mdi:undo", act("annuler")),

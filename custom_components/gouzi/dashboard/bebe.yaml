@@ -325,6 +325,84 @@ views:
       card_type: button
       card_layout: large
       button_type: state
+      entity: binary_sensor.gouzi_dort
+      name: Dodo
+      icon: mdi:sleep
+      state_content: '{{ "toucher quand bébé s''endort" }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.demarrer
+          data:
+            type: sleep
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.demarrer
+        data:
+          type: sleep
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_sommeil
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.gouzi_dort
+        state: 'off'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
+        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: binary_sensor.gouzi_dort
+      name: Réveil
+      icon: mdi:sleep
+      state_content: dort depuis {% set t = (state_attr('binary_sensor.gouzi_dort', 'since'))|as_datetime(none) %}{% if t %}{% set m = ((now() - t).total_seconds() / 60)|int(0) %}{{ m ~ ' min' if m < 60 else m // 60 ~ ' h ' ~ '%02d' % (m % 60) }}{% else %}–{% endif %}
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.terminer
+          data:
+            type: sleep
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.terminer
+        data:
+          type: sleep
+      grid_options:
+        columns: 12
+        rows: 1
+      hold_action:
+        action: navigate
+        navigation_path: '#gouzi-dodo'
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_sommeil
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.gouzi_dort
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
+        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-button-icon-background-color: var(--gouzi-on-sommeil); }
+        .bubble-icon { color: var(--gouzi-sommeil) !important; }
+        .bubble-name, .bubble-state { color: var(--gouzi-on-sommeil); }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
       entity: sensor.gouzi_dernier_repas
       name: Biberon
       icon: mdi:baby-bottle-outline
@@ -481,84 +559,6 @@ views:
         .bubble-sub-button-bottom-container { margin: 0; width: 100%; }
         .bubble-sub-button { font-size: 18px; font-weight: 700; gap: 4px; }
         .bubble-sub-button-icon { --mdc-icon-size: 28px; color: var(--gouzi-couches-encre); }
-    - type: custom:bubble-card
-      card_type: button
-      card_layout: large
-      button_type: state
-      entity: binary_sensor.gouzi_dort
-      name: Dodo
-      icon: mdi:sleep
-      state_content: '{{ "toucher quand bébé s''endort" }}'
-      scrolling_effect: false
-      button_action:
-        tap_action:
-          action: perform-action
-          perform_action: gouzi.demarrer
-          data:
-            type: sleep
-      tap_action:
-        action: perform-action
-        perform_action: gouzi.demarrer
-        data:
-          type: sleep
-      grid_options:
-        columns: 12
-        rows: 1
-      visibility:
-      - condition: state
-        entity: switch.gouzi_afficher_sommeil
-        state: 'on'
-      - condition: state
-        entity: binary_sensor.gouzi_dort
-        state: 'off'
-      styles: |
-        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
-        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
-        .bubble-name { font-size: 18px; font-weight: 700; }
-        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
-        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
-    - type: custom:bubble-card
-      card_type: button
-      card_layout: large
-      button_type: state
-      entity: binary_sensor.gouzi_dort
-      name: Réveil
-      icon: mdi:sleep
-      state_content: dort depuis {% set t = (state_attr('binary_sensor.gouzi_dort', 'since'))|as_datetime(none) %}{% if t %}{% set m = ((now() - t).total_seconds() / 60)|int(0) %}{{ m ~ ' min' if m < 60 else m // 60 ~ ' h ' ~ '%02d' % (m % 60) }}{% else %}–{% endif %}
-      scrolling_effect: false
-      button_action:
-        tap_action:
-          action: perform-action
-          perform_action: gouzi.terminer
-          data:
-            type: sleep
-      tap_action:
-        action: perform-action
-        perform_action: gouzi.terminer
-        data:
-          type: sleep
-      grid_options:
-        columns: 12
-        rows: 1
-      hold_action:
-        action: navigate
-        navigation_path: '#gouzi-dodo'
-      visibility:
-      - condition: state
-        entity: switch.gouzi_afficher_sommeil
-        state: 'on'
-      - condition: state
-        entity: binary_sensor.gouzi_dort
-        state: 'on'
-      styles: |
-        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
-        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
-        .bubble-name { font-size: 18px; font-weight: 700; }
-        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
-        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
-        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-button-icon-background-color: var(--gouzi-on-sommeil); }
-        .bubble-icon { color: var(--gouzi-sommeil) !important; }
-        .bubble-name, .bubble-state { color: var(--gouzi-on-sommeil); }
     - type: custom:bubble-card
       card_type: button
       card_layout: large
@@ -2700,6 +2700,42 @@ views:
       - condition: state
         entity: sensor.gouzi_chrono
         state_not: none
+    - type: tile
+      entity: binary_sensor.gouzi_dort
+      name: Sommeil
+      grid_options:
+        columns: 12
+        rows: 1
+    - type: button
+      name: Dodo
+      icon: mdi:sleep
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.demarrer
+        data:
+          type: sleep
+      grid_options:
+        columns: 12
+        rows: 2
+      visibility:
+      - condition: state
+        entity: binary_sensor.gouzi_dort
+        state: 'off'
+    - type: button
+      name: Réveil
+      icon: mdi:weather-sunny
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.terminer
+        data:
+          type: sleep
+      grid_options:
+        columns: 12
+        rows: 2
+      visibility:
+      - condition: state
+        entity: binary_sensor.gouzi_dort
+        state: 'on'
     - type: button
       name: Biberon 1
       icon: mdi:baby-bottle-outline
@@ -2804,42 +2840,6 @@ views:
         columns: 3
         rows: 2
       visibility: []
-    - type: tile
-      entity: binary_sensor.gouzi_dort
-      name: Sommeil
-      grid_options:
-        columns: 12
-        rows: 1
-    - type: button
-      name: Dodo
-      icon: mdi:sleep
-      tap_action:
-        action: perform-action
-        perform_action: gouzi.demarrer
-        data:
-          type: sleep
-      grid_options:
-        columns: 12
-        rows: 2
-      visibility:
-      - condition: state
-        entity: binary_sensor.gouzi_dort
-        state: 'off'
-    - type: button
-      name: Réveil
-      icon: mdi:weather-sunny
-      tap_action:
-        action: perform-action
-        perform_action: gouzi.terminer
-        data:
-          type: sleep
-      grid_options:
-        columns: 12
-        rows: 2
-      visibility:
-      - condition: state
-        entity: binary_sensor.gouzi_dort
-        state: 'on'
     - type: button
       name: Vitamine D
       icon: mdi:pill

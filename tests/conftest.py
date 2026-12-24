@@ -38,7 +38,7 @@ def make_entry(kind: str = "diaper", **changes: Any) -> Entry:
         "cord": {"subtype": "cord_care"},
         "tummy_time": {"ended_at": None},
         "temperature": {"value": 37.2, "unit": "°C"},
-        "weight": {"value": 3400, "unit": "g"},
+        "weight": {"value": 3.4, "unit": "kg"},
         "height": {"value": 50, "unit": "cm"},
         "head": {"value": 35, "unit": "cm"},
         "note": {"note": "Une note"},

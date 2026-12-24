@@ -21,7 +21,7 @@ Aucune entité n'est exposée aux assistants (Alexa, Google, conversation), sauf
 | `sensor.gouzi_dernier_bain` | Heure du dernier bain | saisie* |
 | `sensor.gouzi_medicaments` | Heure de la dernière prise, tous médicaments confondus | `favorites` : pour chaque favori, `name`, `dose` et `last`, sa dernière prise* |
 | `sensor.gouzi_temperature` | Dernière température, en °C | saisie*, `text`, `fever` à partir de 38 °C |
-| `sensor.gouzi_poids` | Dernier poids, en g | saisie*, `text` |
+| `sensor.gouzi_poids` | Dernier poids, en kg | saisie*, `text` |
 | `sensor.gouzi_taille` | Dernière taille, en cm | saisie*, `text` |
 | `sensor.gouzi_perimetre_cranien` | Dernier périmètre crânien, en cm | saisie*, `text` |
 | `sensor.gouzi_resume_nuit` | Minutes de sommeil de la dernière nuit finie | `started_at`, `ended_at`, `breastfeedings`, `breast_minutes`, `bottles`, `bottle_ml`, `diapers`, `longest_sleep`, `wakings`, `empty`, `morning` |

@@ -123,9 +123,9 @@ async def test_medicine_names_stay_out_of_history(
 async def test_measures(hass: HomeAssistant, act: Act) -> None:
     """La dernière mesure s'affiche, avec le repère « fièvre » dès 38 °C."""
     hass.config.language = "fr"
-    await act("enregistrer", type="weight", value=3450)
+    await act("enregistrer", type="weight", value=3.45)
     await act("enregistrer", type="temperature", value=37.9)
-    assert _state(hass, "sensor.gouzi_poids").attributes["text"] == "3450 g"
+    assert _state(hass, "sensor.gouzi_poids").attributes["text"] == "3,45 kg"
     assert not _state(hass, "sensor.gouzi_temperature").attributes["fever"]
     await act("enregistrer", type="temperature", value=38)
     state = _state(hass, "sensor.gouzi_temperature")
@@ -136,11 +136,11 @@ async def test_measures(hass: HomeAssistant, act: Act) -> None:
     await act(
         "enregistrer_apres_coup",
         type="weight",
-        value=3200,
+        value=3.2,
         started_at="2026-01-10 09:00",
     )
-    assert _state(hass, "sensor.gouzi_poids").state == "3450.0"
-    await refused("out_of_range", act("enregistrer", type="weight", value=3.45))
+    assert _state(hass, "sensor.gouzi_poids").state == "3.45"
+    await refused("out_of_range", act("enregistrer", type="weight", value=3450))
 
 
 async def test_cord(hass: HomeAssistant, act: Act) -> None:
@@ -341,7 +341,7 @@ async def test_export_of_care(hass: HomeAssistant, act: Act) -> None:
     """L'export garde le nom, la dose, l'unité et l'étoile."""
     details = {"name": "=Sirop", "dose": "1 dose"}
     await act("enregistrer", type="medicine", details=details)
-    await act("enregistrer", type="weight", value=3450)
+    await act("enregistrer", type="weight", value=3.45)
     await act("enregistrer", type="note", note="Sourire", starred=True)
     files = (await act("exporter"))["files"]
     texts = [
@@ -352,5 +352,5 @@ async def test_export_of_care(hass: HomeAssistant, act: Act) -> None:
     ]
     assert json.loads(texts[0])["entries"][0]["details"] == details
     assert "'=Sirop, 1 dose" in texts[1]
-    assert ";3450;g;" in texts[1]
+    assert ";3.45;kg;" in texts[1]
     assert "⭐" in texts[1]

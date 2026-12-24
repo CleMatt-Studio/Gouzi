@@ -940,7 +940,7 @@
         "name": "Nom",
         "dose": "Dose",
         "temperature": "Température (°C)",
-        "weight": "Poids (g)",
+        "weight": "Poids (kg)",
         "height": "Taille (cm)",
         "head": "Périmètre crânien (cm)",
         "starred": "Moment important ⭐",
@@ -971,7 +971,7 @@
         },
         "value": {
           "name": "Valeur",
-          "description": "Biberon en ml, température en °C, poids en g, taille et périmètre crânien en cm."
+          "description": "Biberon en ml, température en °C, poids en kg, taille et périmètre crânien en cm."
         },
         "details": {
           "name": "Détails",
@@ -1025,7 +1025,7 @@
         },
         "value": {
           "name": "Valeur",
-          "description": "Biberon en ml, température en °C, poids en g, taille et périmètre crânien en cm."
+          "description": "Biberon en ml, température en °C, poids en kg, taille et périmètre crânien en cm."
         },
         "details": {
           "name": "Détails",
@@ -1155,7 +1155,7 @@
         },
         "value": {
           "name": "Valeur",
-          "description": "Biberon en ml, température en °C, poids en g, taille et périmètre crânien en cm."
+          "description": "Biberon en ml, température en °C, poids en kg, taille et périmètre crânien en cm."
         },
         "details": {
           "name": "Détails",

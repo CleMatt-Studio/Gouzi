@@ -670,7 +670,7 @@ class GouziCard extends HTMLElement {
     const field = this._input(this._t(bottle ? "amount" : type), {
       type: "number",
       inputMode: "decimal",
-      min: 1,
+      min: bottle ? 1 : 0,
       max: bottle ? 500 : 30000,
       step: "any",
       required: true,

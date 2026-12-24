@@ -33,7 +33,7 @@ enregistrer:
     value:
       selector:
         number:
-          min: 1
+          min: 0
           max: 30000
           step: any
           mode: box
@@ -107,7 +107,7 @@ enregistrer_apres_coup:
     value:
       selector:
         number:
-          min: 1
+          min: 0
           max: 30000
           step: any
           mode: box
@@ -314,7 +314,7 @@ modifier:
     value:
       selector:
         number:
-          min: 1
+          min: 0
           max: 30000
           step: any
           mode: box

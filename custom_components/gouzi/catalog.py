@@ -83,7 +83,7 @@ CATALOG: Mapping[str, EntryType] = {
         timed=True, usual_limit=timedelta(hours=1), details={"checked": None}
     ),
     "temperature": EntryType(unit="°C", limits=(30, 45)),
-    "weight": EntryType(unit="g", limits=(300, 30000)),
+    "weight": EntryType(unit="kg", limits=(0.3, 30)),
     "height": EntryType(unit="cm", limits=(20, 130)),
     "head": EntryType(unit="cm", limits=(15, 70)),
     "note": EntryType(required="note"),

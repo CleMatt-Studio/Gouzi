@@ -940,7 +940,7 @@
         "name": "Name",
         "dose": "Dose",
         "temperature": "Temperature (°C)",
-        "weight": "Weight (g)",
+        "weight": "Weight (kg)",
         "height": "Height (cm)",
         "head": "Head size (cm)",
         "starred": "Special moment ⭐",
@@ -971,7 +971,7 @@
         },
         "value": {
           "name": "Value",
-          "description": "Bottle in ml, temperature in °C, weight in g, height and head size in cm."
+          "description": "Bottle in ml, temperature in °C, weight in kg, height and head size in cm."
         },
         "details": {
           "name": "Details",
@@ -1025,7 +1025,7 @@
         },
         "value": {
           "name": "Value",
-          "description": "Bottle in ml, temperature in °C, weight in g, height and head size in cm."
+          "description": "Bottle in ml, temperature in °C, weight in kg, height and head size in cm."
         },
         "details": {
           "name": "Details",
@@ -1155,7 +1155,7 @@
         },
         "value": {
           "name": "Value",
-          "description": "Bottle in ml, temperature in °C, weight in g, height and head size in cm."
+          "description": "Bottle in ml, temperature in °C, weight in kg, height and head size in cm."
         },
         "details": {
           "name": "Details",
