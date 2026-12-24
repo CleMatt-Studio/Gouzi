@@ -76,7 +76,7 @@ Le dashboard « Bébé » est en Bubble Card.
 
 - **Saisir :** derniers états, tétée, biberon, couches, sommeil, vitamine D. Le relais entre parents s’y ajoute en 1.1.
 - **Soins :** bain, cordon, tummy time, médicaments, mesures et notes.
-- **Retour à l’accueil :** la petite maison ouvre le dashboard par défaut de chaque compte.
+- **Retour à l’accueil :** la petite maison, dans la barre du haut, ouvre le dashboard par défaut de chaque compte.
 - **Journal :** les dernières saisies, puis les jours plus anciens dans un calendrier en lecture seule.
 - **Synthèse :** chiffres du jour en 1.0, résumé de la nuit en 1.1, le reste en 1.2.
 - **Réglages :** ouverts par la roue dentée.
@@ -89,7 +89,7 @@ Le dashboard « Bébé » est en Bubble Card.
 | Synthèse | Contenu | Livraison |
 | --- | --- | --- |
 | Chiffres du jour | Repas, temps au sein, ml, couches, sommeil, comparés à hier | 1.0 |
-| Relais entre parents | Ce que les autres ont noté depuis ta dernière saisie, sur 24 heures au plus | 1.1 |
+| Relais entre parents | Ce que les autres ont noté depuis ta dernière saisie, sur 24 heures au plus. La carte est cachée quand il n’y a rien | 1.1 |
 | Résumé de la nuit | Tétées, biberons, couches, plus long sommeil, réveils. En haut de Saisir jusqu’à midi, toute la journée dans Synthèse | 1.1 |
 | Frise 24 h | Sommeils, tétées et couches sur une ligne de temps | 1.2 |
 | Graphiques | Au toucher de chaque donnée chiffrée | 1.2 |

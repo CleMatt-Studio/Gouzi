@@ -24,8 +24,8 @@ views:
         .bubble-line { background: transparent; }
         .bubble-sub-button { font-size: 14px; color: var(--gouzi-encre-douce); }
         .bubble-sub-button-container { gap: 0 !important; }
-        .accueil, .reglages { width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }
-        .accueil .bubble-sub-button-icon, .reglages .bubble-sub-button-icon { display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }
+        .reglages { width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }
+        .reglages .bubble-sub-button-icon { display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }
         {% if user not in (state_attr('sensor.gouzi_age', 'parents') or []) %}.reglages { display: none !important; }{% endif %}
       sub_button:
       - name: '{% set d = states(''sensor.gouzi_age'')|int(-1) %}{% if d >= 0 %}{{ d ~ ('' jour'' if d < 2 else '' jours'') if d < 14 else d // 7 ~ '' sem.'' if d < 61 else (d / 30.44)|int ~ '' mois'' }}{% endif %}'
@@ -34,15 +34,6 @@ views:
         show_background: false
         tap_action:
           action: none
-      - name: Accueil
-        show_name: false
-        show_icon: true
-        icon: mdi:home-outline
-        show_background: false
-        css_class: accueil
-        tap_action:
-          action: navigate
-          navigation_path: /
       - name: Réglages
         show_name: false
         show_icon: true
@@ -173,36 +164,12 @@ views:
         .bubble-name-container { margin: 0 !important; align-items: center; text-align: center; }
         .bubble-name { color: var(--gouzi-sommeil-encre); }
         .bubble-name, .bubble-state { width: 100%; text-align: center; }
-    - type: custom:bubble-card
-      card_type: button
-      card_layout: large
-      button_type: state
-      entity: sensor.gouzi_journal
-      name: '{% set r = ((state_attr(''sensor.gouzi_journal'', ''relay'') or {}).get(user)) %}Relais{% if r %} : {{ r.count }} à lire{% endif %}'
-      icon: mdi:account-switch-outline
-      state_content: '{% set r = ((state_attr(''sensor.gouzi_journal'', ''relay'') or {}).get(user)) %}{{ r.text if r else ''rien depuis votre dernière saisie'' }}'
-      scrolling_effect: false
-      button_action:
-        tap_action:
-          action: navigate
-          navigation_path: '#gouzi-relais'
-      tap_action:
-        action: navigate
-        navigation_path: '#gouzi-relais'
-      grid_options:
-        columns: 12
-        rows: 1
+    - type: custom:gouzi-card
+      relay: true
       visibility:
       - condition: state
         entity: switch.gouzi_afficher_relais
         state: 'on'
-      styles: |
-        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
-        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
-        .bubble-name { font-size: 18px; font-weight: 700; }
-        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
-        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
-        .bubble-state { overflow: hidden; text-overflow: ellipsis; white-space: nowrap !important; }
     - type: custom:bubble-card
       card_type: button
       card_layout: large
@@ -695,6 +662,17 @@ views:
         .bubble-sub-button-bottom-container { margin: 0 4px 4px; width: calc(100% - 8px); }
         .bubble-sub-button { font-size: 14px; font-weight: 500; color: var(--gouzi-encre-douce); }
         .actif { background: var(--gouzi-prune) !important; color: var(--gouzi-on-prune) !important; }
+- title: Accueil
+  path: accueil
+  type: sections
+  theme: Gouzi
+  max_columns: 1
+  icon: mdi:home-outline
+  sections:
+  - type: grid
+    cards:
+    - type: custom:gouzi-card
+      home: true
 - title: Soins
   path: soins
   type: sections
