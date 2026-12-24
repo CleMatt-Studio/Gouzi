@@ -415,7 +415,7 @@ def _select(
     db: sqlite3.Connection,
     where: str,
     values: tuple[str | None, ...],
-    order: str = "started_at, id",
+    order: str = "started_at, rowid",
 ) -> list[Entry]:
     """Lister des saisies, dans l'ordre chronologique par défaut."""
     rows = db.execute(
