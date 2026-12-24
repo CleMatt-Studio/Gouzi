@@ -1251,6 +1251,16 @@
           "description": "Tap to undo. Without it, your latest tap."
         }
       }
+    },
+    "retablir_dashboard": {
+      "name": "Restore the dashboard",
+      "description": "Puts back the \"Bébé\" dashboard shipped with Gouzi. Your changes are replaced, after a copy is saved in the gouzi_exports folder."
+    }
+  },
+  "issues": {
+    "new_dashboard": {
+      "title": "A new version of the \"Bébé\" dashboard is available",
+      "description": "You changed the \"Bébé\" dashboard, so Gouzi left it alone.\n\nTo get the new version, a parent runs the action \"Gouzi: Restore the dashboard\" in **Tools > Actions**. A copy of your version is kept in the `gouzi_exports` folder.\n\nTo keep yours, ignore this message."
     }
   }
 }

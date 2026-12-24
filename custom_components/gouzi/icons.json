@@ -206,6 +206,9 @@
     "exporter": {
       "service": "mdi:export"
     },
+    "retablir_dashboard": {
+      "service": "mdi:view-dashboard-edit"
+    },
     "ajuster": {
       "service": "mdi:plus-minus-variant"
     },

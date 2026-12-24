@@ -1251,6 +1251,16 @@
           "description": "Identifiant de l'appui à annuler. Sans lui, c'est votre dernier appui."
         }
       }
+    },
+    "retablir_dashboard": {
+      "name": "Rétablir le dashboard",
+      "description": "Remet le dashboard « Bébé » livré avec Gouzi. Vos modifications sont remplacées, après une copie dans le dossier gouzi_exports."
+    }
+  },
+  "issues": {
+    "new_dashboard": {
+      "title": "Une nouvelle version du dashboard « Bébé » est disponible",
+      "description": "Vous avez modifié le dashboard « Bébé », donc Gouzi n'y a pas touché.\n\nPour prendre la nouvelle version, un parent lance l'action « Gouzi : Rétablir le dashboard » dans **Outils > Actions**. Une copie de votre version est gardée dans le dossier `gouzi_exports`.\n\nPour garder la vôtre, ignorez ce message."
     }
   }
 }

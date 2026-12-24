@@ -80,6 +80,7 @@ Le dashboard « Bébé » est en Bubble Card.
 - **Journal :** les dernières saisies, puis les jours plus anciens dans un calendrier en lecture seule.
 - **Synthèse :** chiffres du jour en 1.0, résumé de la nuit en 1.1, le reste en 1.2.
 - **Réglages :** ouverts par la roue dentée.
+- **Modifiable :** c’est un dashboard ordinaire de HA. Une mise à jour de Gouzi n’écrase jamais une modification.
 - **Secours :** une vue simple en cartes natives, au cas où une mise à jour casserait Bubble Card. ◇
 
 **Une seule carte sur mesure**, livrée avec l’intégration, sert aux formulaires : Détails, Modifier, Saisie après coup, note et mesure. Chaque téléphone y garde sa propre saisie jusqu’à la validation.
@@ -146,7 +147,7 @@ Un catalogue unique décrit chaque type : nom, icône, champs, chrono ou non. Aj
 Les noms exacts seront figés dans `docs/ENTITIES.md` pendant le développement. Ensuite, ils ne changent plus.
 
 - **Entités :** peu nombreuses, seulement ce que le dashboard ou une automatisation utilise. Préfixe `gouzi_`.
-- **Actions :** `enregistrer`, `enregistrer_apres_coup`, `modifier`, `ajuster`, `supprimer`, `restaurer`, `annuler`, `exporter`, et pour les chronos `demarrer`, `pause`, `reprendre`, `changer_cote`, `terminer`, `abandonner`.
+- **Actions :** `enregistrer`, `enregistrer_apres_coup`, `modifier`, `ajuster`, `supprimer`, `restaurer`, `annuler`, `exporter`, `retablir_dashboard`, et pour les chronos `demarrer`, `pause`, `reprendre`, `changer_cote`, `terminer`, `abandonner`.
 - **Événement :** `gouzi_change` à chaque création, modification ou suppression, sans le texte des notes.
 - **Bouton physique :** une automatisation HA, dans une version ultérieure.
 

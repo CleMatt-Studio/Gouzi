@@ -382,6 +382,8 @@ medicaments_favoris:
 
 exporter:
 
+retablir_dashboard:
+
 annuler:
   fields:
     tap_id:

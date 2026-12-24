@@ -192,6 +192,10 @@ class Gouzi(DataUpdateCoordinator[Snapshot]):
             self.baby = baby
         await self.async_change_settings(context, **parents)
 
+    async def async_check_parent(self, context: Context) -> None:
+        """Refuser une action réservée aux parents."""
+        await self._async_require_parent(context)
+
     async def async_export(self, context: Context) -> list[str]:
         """Exporter toutes les saisies. Renvoie les noms des fichiers."""
         await self._async_require_parent(context)
