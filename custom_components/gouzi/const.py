@@ -7,6 +7,7 @@ EVENT_CHANGE: Final = "gouzi_change"
 
 CONF_BABY_NAME: Final = "baby_name"
 CONF_BIRTH_DATE: Final = "birth_date"
+CONF_DASHBOARD: Final = "dashboard"
 CONF_DAD_USER: Final = "dad_user"
 CONF_MUM_USER: Final = "mum_user"
 

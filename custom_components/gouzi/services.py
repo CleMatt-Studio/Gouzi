@@ -24,6 +24,7 @@ from .const import (
     CONF_MUM_USER,
     DOMAIN,
 )
+from .install import async_reset_dashboard
 from .journal import Journal
 from .models import Entry, Side, Source
 from .runtime import find_gouzi
@@ -190,6 +191,21 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         "exporter",
         export,
+        schema=probatio.Schema({}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+    async def reset_dashboard(call: ServiceCall) -> ServiceResponse:
+        """Remettre le dashboard livré avec Gouzi."""
+        gouzi = find_gouzi(hass)
+        await gouzi.async_check_parent(call.context)
+        copy = await async_reset_dashboard(hass, gouzi.config_entry)
+        return {"copy": copy} if call.return_response else None
+
+    hass.services.async_register(
+        DOMAIN,
+        "retablir_dashboard",
+        reset_dashboard,
         schema=probatio.Schema({}),
         supports_response=SupportsResponse.OPTIONAL,
     )

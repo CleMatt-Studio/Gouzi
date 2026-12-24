@@ -10,6 +10,9 @@
 - Résumé de la nuit, en haut de « Saisir » jusqu'à midi et toute la journée dans « Synthèse ».
 - Une petite maison, dans la barre du haut, ouvre le dashboard d'accueil de chaque compte.
 - Dans « Tout le journal », chaque point a la couleur de son domaine.
+- Le dashboard « Bébé » se modifie dans Home Assistant, avec le crayon ou l'éditeur YAML.
+- Une mise à jour de Gouzi n'écrase jamais un dashboard modifié. Elle signale la nouvelle version dans les réparations.
+- Nouvelle action « Rétablir le dashboard », réservée aux parents. Elle garde une copie de la version remplacée.
 - Une copie de la base est faite avant la mise à jour. Une fois en 1.1, la base ne s'ouvre plus avec Gouzi 1.0.
 
 ## 1.0.1

@@ -215,16 +215,27 @@ class GouziCard extends HTMLElement {
     if (this._relay) this._updateRelay();
   }
 
+  /** HA le dit quand le dashboard est en cours de modification. */
+  set preview(preview) {
+    const finished = this._preview && !preview;
+    this._preview = preview;
+    if (this._home && finished && this.isConnected) this._goHome();
+    if (this._relay && this._hass) this._updateRelay();
+  }
+
   /** Montrer ce que les autres ont noté, ou cacher la carte s'il n'y a rien. */
   _updateRelay() {
     const relay = this._attribute("sensor.gouzi_journal", "relay")?.[this._hass.user.name];
-    if (relay && this._localize) {
-      this.shadowRoot.querySelector(".relay .name").textContent =
-        `${this._t("open_relay")} : ${relay.count} ${this._t("to_read")}`;
-      this.shadowRoot.querySelector(".relay .titles").textContent = relay.text;
+    const name = this.shadowRoot.querySelector(".relay .name");
+    if (name) {
+      const count = relay ? ` : ${relay.count} ${this._t("to_read")}` : "";
+      name.textContent = this._t("open_relay") + count;
+      name.nextSibling.textContent = relay?.text ?? this._t("empty_relay");
     }
-    if (this.hidden === !relay) return;
-    this.hidden = !relay;
+    // Toujours visible pendant une modification, sinon on ne pourrait pas la déplacer.
+    const hidden = !relay && !this._preview;
+    if (this.hidden === hidden) return;
+    this.hidden = hidden;
     this.dispatchEvent(new Event("card-visibility-changed", { bubbles: true, composed: true }));
   }
 
@@ -242,9 +253,9 @@ class GouziCard extends HTMLElement {
 
   connectedCallback() {
     if (this._home) {
-      // Remplacer l'adresse : « Retour » ramène à Gouzi, pas à cet onglet.
-      history.replaceState(null, "", "/");
-      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
+      // Pendant une modification, rester sur l'onglet pour pouvoir le régler.
+      if (this._preview || new URLSearchParams(location.search).has("edit")) return;
+      this._goHome();
       return;
     }
     // Le relais peut se cacher : il laisse les formulaires aux autres cartes.
@@ -254,6 +265,12 @@ class GouziCard extends HTMLElement {
     window.addEventListener("popstate", this._onLocation);
     window.addEventListener("hashchange", this._onLocation);
     if (this._hass) this._followHash();
+  }
+
+  _goHome() {
+    // Remplacer l'adresse : « Retour » ramène à Gouzi, pas à cet onglet.
+    history.replaceState(null, "", "/");
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
   }
 
   disconnectedCallback() {

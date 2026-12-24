@@ -11,10 +11,28 @@ from homeassistant.components.lovelace import LOVELACE_DATA
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EVENT_THEMES_UPDATED
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.util.yaml import load_yaml_dict
 
 from custom_components.gouzi.install import URL_PATH
 
 from .conftest import install
+
+MINE = {"views": [{"title": "À moi", "cards": []}]}
+NEW = {"views": [{"title": "Nouveau", "cards": []}]}
+
+
+def _dashboard(hass: HomeAssistant) -> Any:
+    """Le dashboard « Bébé » dans HA."""
+    return hass.data[LOVELACE_DATA].dashboards[URL_PATH]
+
+
+async def _restart(hass: HomeAssistant) -> None:
+    """Recharger Gouzi."""
+    [entry] = hass.config_entries.async_entries("gouzi")
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
 
 
 async def test_dashboard_is_installed(
@@ -51,35 +69,93 @@ async def test_theme_survives_a_reload(hass: HomeAssistant, gouzi: Any) -> None:
     assert frontend.async_get_theme_names(hass) == ["Autre", "Gouzi"]
 
 
-async def test_removed_and_reinstalled_with_the_integration(
-    hass: HomeAssistant,
-) -> None:
-    """Rien ne reste après l'arrêt, et tout revient au redémarrage."""
+async def test_theme_follows_the_integration(hass: HomeAssistant) -> None:
+    """Le thème part à l'arrêt et revient. Le dashboard, lui, reste."""
     entry = await install(hass)
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
-    assert not frontend.async_panel_exists(hass, URL_PATH)
-    assert URL_PATH not in hass.data[LOVELACE_DATA].dashboards
     assert frontend.async_get_theme_names(hass) == []
+    assert frontend.async_panel_exists(hass, URL_PATH)
 
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert frontend.async_panel_exists(hass, URL_PATH)
     assert frontend.async_get_theme_names(hass) == ["Gouzi"]
 
 
-async def test_existing_dashboard_is_left_alone(
-    hass: HomeAssistant, gouzi: Any, caplog: pytest.LogCaptureFixture
+async def test_dashboard_can_be_edited(
+    hass: HomeAssistant, gouzi: Any, hass_ws_client: Any
 ) -> None:
-    """Un dashboard de l'utilisateur à la même adresse n'est jamais remplacé."""
-    [entry] = hass.config_entries.async_entries("gouzi")
-    await hass.config_entries.async_unload(entry.entry_id)
-    mine: Any = object()
-    hass.data[LOVELACE_DATA].dashboards[URL_PATH] = mine
-    await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    assert hass.data[LOVELACE_DATA].dashboards.pop(URL_PATH) is mine
-    assert "existe déjà" in caplog.text
+    """L'éditeur de HA l'enregistre, et un redémarrage garde la modification."""
+    client = await hass_ws_client(hass)
+    assert hass.data[frontend.DATA_PANELS][URL_PATH].config == {"mode": "storage"}
+    for message in (
+        {"type": "lovelace/config/save", "url_path": URL_PATH, "config": MINE},
+        {
+            "type": "lovelace/dashboards/update",
+            "dashboard_id": _dashboard(hass).config["id"],
+            "title": "Mon titre",
+        },
+    ):
+        await client.send_json_auto_id(message)
+        assert (await client.receive_json())["success"]
+    await _restart(hass)
+    assert await _dashboard(hass).async_load(False) == MINE
+    assert hass.data[frontend.DATA_PANELS][URL_PATH].sidebar_title == "Mon titre"
+
+
+async def test_update_replaces_an_untouched_dashboard(
+    hass: HomeAssistant, gouzi: Any
+) -> None:
+    """Sans modification, la nouvelle version est prise."""
+    with patch("custom_components.gouzi.install._read_dashboard", return_value=NEW):
+        await _restart(hass)
+    assert await _dashboard(hass).async_load(False) == NEW
+    assert not ir.async_get(hass).issues
+
+
+async def test_update_keeps_an_edited_dashboard(hass: HomeAssistant, act: Any) -> None:
+    """Modifié, il est gardé et signalé. Un parent peut prendre le nouveau."""
+    await _dashboard(hass).async_save(MINE)
+    with patch("custom_components.gouzi.install._read_dashboard", return_value=NEW):
+        await _restart(hass)
+        assert await _dashboard(hass).async_load(False) == MINE
+        assert ir.async_get(hass).async_get_issue("gouzi", "new_dashboard")
+
+        with pytest.raises(ServiceValidationError):
+            await act("retablir_dashboard", "nanny")
+        assert await _dashboard(hass).async_load(False) == MINE
+
+        copy = (await act("retablir_dashboard"))["copy"]
+        assert await _dashboard(hass).async_load(False) == NEW
+        assert not ir.async_get(hass).async_get_issue("gouzi", "new_dashboard")
+    assert load_yaml_dict(hass.config.path(copy)) == MINE
+
+
+async def test_deleted_dashboard_stays_deleted(
+    hass: HomeAssistant, act: Any, hass_ws_client: Any
+) -> None:
+    """Supprimé volontairement, il ne revient que si un parent le demande."""
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {
+            "type": "lovelace/dashboards/delete",
+            "dashboard_id": _dashboard(hass).config["id"],
+        }
+    )
+    assert (await client.receive_json())["success"]
+    await _restart(hass)
+    assert not frontend.async_panel_exists(hass, URL_PATH)
+    assert (await act("retablir_dashboard"))["copy"] is None
+    assert frontend.async_panel_exists(hass, URL_PATH)
+
+
+async def test_dashboard_of_someone_else_is_left_alone(hass: HomeAssistant) -> None:
+    """Un dashboard déjà présent à cette adresse n'est jamais remplacé."""
+    entry = await install(hass)
+    await _dashboard(hass).async_save(MINE)
+    await hass.config_entries.async_remove(entry.entry_id)
+    await install(hass)
+    assert await _dashboard(hass).async_load(False) == MINE
 
 
 async def test_failure_never_blocks_entries(
