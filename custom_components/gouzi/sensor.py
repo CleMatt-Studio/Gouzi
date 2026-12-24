@@ -1,0 +1,259 @@
+"""Capteurs : chrono, dernières saisies, chiffres du jour et journal."""
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, override
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+)
+from homeassistant.const import UnitOfTime, UnitOfVolume
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
+
+from .catalog import CATALOG
+from .entity import GouziEntity
+from .figures import DayFigures
+from .models import Entry
+from .runtime import Gouzi, GouziConfigEntry
+
+type Attributes = dict[str, Any]
+
+
+@dataclass(frozen=True, kw_only=True)
+class GouziSensorDescription(SensorEntityDescription):
+    """Comment calculer un capteur."""
+
+    object_id: str
+    value: Callable[[Gouzi], str | int | float | datetime | None]
+    attributes: Callable[[Gouzi], Attributes] = lambda gouzi: {}
+
+
+def _age(gouzi: Gouzi) -> int | None:
+    """Compter les jours depuis la naissance."""
+    born = dt_util.parse_date(gouzi.baby.birth_date or "")
+    return max((gouzi.data.day - born).days, 0) if born else None
+
+
+def _timer(gouzi: Gouzi) -> str:
+    """Dire où en est la tétée."""
+    feeding = gouzi.data.feeding
+    if feeding is None:
+        return "none"
+    side = feeding.segments[-1].side
+    return "paused" if feeding.is_paused or side is None else side.value
+
+
+def _timer_attributes(gouzi: Gouzi) -> Attributes:
+    """Donner de quoi afficher le chrono sans le relire chaque seconde."""
+    feeding = gouzi.data.feeding
+    if feeding is None:
+        return {}
+    done = sum(
+        (segment.ended_at - segment.started_at).total_seconds()
+        for segment in feeding.segments
+        if segment.ended_at
+    )
+    current = feeding.segments[-1]
+    return {
+        **gouzi.row(feeding),
+        "side": current.side,
+        # Durée affichée : elapsed_seconds, plus le temps écoulé depuis running_since.
+        "elapsed_seconds": round(done),
+        "running_since": None if current.ended_at else current.started_at.isoformat(),
+    }
+
+
+def _last(name: str) -> Callable[[Gouzi], datetime | None]:
+    """Donner l'heure d'une dernière saisie."""
+
+    def value(gouzi: Gouzi) -> datetime | None:
+        entry: Entry | None = getattr(gouzi.data, name)
+        return entry.started_at if entry else None
+
+    return value
+
+
+def _last_attributes(name: str) -> Callable[[Gouzi], Attributes]:
+    """Décrire une dernière saisie."""
+    return lambda gouzi: gouzi.row(getattr(gouzi.data, name))
+
+
+def _day(
+    key: str,
+    object_id: str,
+    value: Callable[[DayFigures], float],
+    details: Mapping[str, Callable[[DayFigures], float]] | None = None,
+    **kwargs: Any,
+) -> GouziSensorDescription:
+    """Décrire un chiffre du jour, comparé à la veille."""
+    shown = details or {}
+    return GouziSensorDescription(
+        key=key,
+        translation_key=key,
+        object_id=object_id,
+        value=lambda gouzi: value(gouzi.data.today),
+        attributes=lambda gouzi: (
+            {"yesterday": value(gouzi.data.yesterday)}
+            | {name: detail(gouzi.data.today) for name, detail in shown.items()}
+        ),
+        **kwargs,
+    )
+
+
+def _minutes(seconds: int) -> int:
+    """Arrondir à la minute."""
+    return round(seconds / 60)
+
+
+SENSORS = (
+    GouziSensorDescription(
+        key="age",
+        translation_key="age",
+        object_id="age",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        value=_age,
+        attributes=lambda gouzi: {
+            "baby_name": gouzi.baby.name,
+            "birth_date": gouzi.baby.birth_date,
+            # Comptes qui voient les réglages.
+            "parents": gouzi.display.parents,
+        },
+    ),
+    GouziSensorDescription(
+        key="feeding_timer",
+        translation_key="feeding_timer",
+        object_id="chrono",
+        device_class=SensorDeviceClass.ENUM,
+        options=["none", "left", "right", "paused"],
+        value=_timer,
+        attributes=_timer_attributes,
+    ),
+    GouziSensorDescription(
+        key="next_side",
+        translation_key="next_side",
+        object_id="cote_propose",
+        device_class=SensorDeviceClass.ENUM,
+        options=["left", "right"],
+        value=lambda gouzi: gouzi.data.next_side.value,
+    ),
+    GouziSensorDescription(
+        key="last_meal",
+        translation_key="last_meal",
+        object_id="dernier_repas",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value=_last("last_meal"),
+        attributes=_last_attributes("last_meal"),
+    ),
+    GouziSensorDescription(
+        key="last_diaper",
+        translation_key="last_diaper",
+        object_id="derniere_couche",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value=_last("last_diaper"),
+        attributes=_last_attributes("last_diaper"),
+    ),
+    _day(
+        "meals_today",
+        "repas_jour",
+        lambda day: day.meals,
+        {
+            "breastfeedings": lambda day: day.breastfeedings,
+            "bottles": lambda day: day.bottles,
+            "to_check": lambda day: day.to_check,
+        },
+    ),
+    _day(
+        "breast_today",
+        "sein_jour",
+        lambda day: _minutes(day.breast_seconds),
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+    ),
+    _day(
+        "bottle_today",
+        "biberon_jour",
+        lambda day: day.bottle_ml,
+        device_class=SensorDeviceClass.VOLUME,
+        native_unit_of_measurement=UnitOfVolume.MILLILITERS,
+        suggested_display_precision=0,
+    ),
+    _day(
+        "diapers_today",
+        "couches_jour",
+        lambda day: day.diapers,
+        {"pees": lambda day: day.pees, "poops": lambda day: day.poops},
+    ),
+    _day(
+        "sleep_today",
+        "sommeil_jour",
+        lambda day: _minutes(day.sleep_seconds),
+        {
+            "night": lambda day: _minutes(day.night_seconds),
+            "nap": lambda day: _minutes(day.nap_seconds),
+        },
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+    ),
+    GouziSensorDescription(
+        key="journal",
+        translation_key="journal",
+        object_id="journal",
+        device_class=SensorDeviceClass.ENUM,
+        options=sorted(
+            {
+                name
+                for kind, rules in CATALOG.items()
+                for name in rules.subtypes or {kind}
+            }
+        ),
+        value=lambda gouzi: next(
+            (entry.subtype or entry.type for entry in gouzi.data.journal), None
+        ),
+        attributes=lambda gouzi: {
+            "entries": [gouzi.row(entry) for entry in gouzi.data.journal]
+        },
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: GouziConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Ajouter les capteurs."""
+    async_add_entities(
+        GouziSensor(entry.runtime_data, description) for description in SENSORS
+    )
+
+
+class GouziSensor(GouziEntity, SensorEntity):
+    """Un capteur de Gouzi."""
+
+    entity_description: GouziSensorDescription
+    # Prénoms et textes : visibles sur le dashboard, absents de l'historique.
+    _unrecorded_attributes = frozenset(
+        {"baby_name", "birth_date", "parents", "author", "summary", "title", "entries"}
+    )
+
+    def __init__(self, gouzi: Gouzi, description: GouziSensorDescription) -> None:
+        """Préparer le capteur."""
+        super().__init__(gouzi, "sensor", description, description.object_id)
+
+    @property
+    @override
+    def native_value(self) -> str | int | float | datetime | None:
+        """Donner la valeur."""
+        return self.entity_description.value(self.coordinator)
+
+    @property
+    @override
+    def extra_state_attributes(self) -> Attributes:
+        """Donner les détails."""
+        return self.entity_description.attributes(self.coordinator)

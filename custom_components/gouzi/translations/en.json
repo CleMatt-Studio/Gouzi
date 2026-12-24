@@ -1,0 +1,830 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Welcome to Gouzi",
+        "description": "Everything stays in your home. You can change these answers later.",
+        "data": {
+          "baby_name": "Baby's name or nickname",
+          "birth_date": "Date of birth",
+          "dad_user": "Dad's account",
+          "mum_user": "Mum's account"
+        },
+        "data_description": {
+          "baby_name": "Shown at the top of the dashboard.",
+          "birth_date": "Used to show the age. Leave empty if the baby is not born yet.",
+          "dad_user": "The Home Assistant account used on his phone.",
+          "mum_user": "The Home Assistant account used on her phone."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name or nickname.",
+      "birth_date_in_future": "This date is in the future. Leave the field empty until the birth.",
+      "same_account": "Dad and Mum cannot use the same account."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "asleep": {
+        "name": "Asleep",
+        "state": {
+          "on": "Asleep",
+          "off": "Awake"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "since": {
+            "name": "Since"
+          }
+        }
+      },
+      "can_undo": {
+        "name": "Undo available"
+      },
+      "vitamin_d": {
+        "name": "Vitamin D",
+        "state": {
+          "on": "Given",
+          "off": "Not given yet"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          }
+        }
+      }
+    },
+    "calendar": {
+      "journal": {
+        "name": "Journal"
+      }
+    },
+    "number": {
+      "bottle_1": {
+        "name": "Bottle 1"
+      },
+      "bottle_2": {
+        "name": "Bottle 2"
+      },
+      "bottle_3": {
+        "name": "Bottle 3"
+      },
+      "bottle_4": {
+        "name": "Bottle 4"
+      }
+    },
+    "sensor": {
+      "age": {
+        "name": "Age",
+        "state_attributes": {
+          "baby_name": {
+            "name": "Name"
+          },
+          "birth_date": {
+            "name": "Birth date"
+          },
+          "parents": {
+            "name": "Parents"
+          }
+        }
+      },
+      "feeding_timer": {
+        "name": "Current feeding",
+        "state": {
+          "none": "None",
+          "left": "Left",
+          "right": "Right",
+          "paused": "Paused"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          },
+          "side": {
+            "name": "Side",
+            "state": {
+              "left": "Left",
+              "right": "Right"
+            }
+          }
+        }
+      },
+      "next_side": {
+        "name": "Suggested side",
+        "state": {
+          "left": "Left",
+          "right": "Right"
+        }
+      },
+      "last_meal": {
+        "name": "Last meal",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          }
+        }
+      },
+      "last_diaper": {
+        "name": "Last diaper",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Title"
+          },
+          "summary": {
+            "name": "Summary"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "needs_check": {
+            "name": "Needs checking"
+          },
+          "entry_id": {
+            "name": "Entry"
+          }
+        }
+      },
+      "meals_today": {
+        "name": "Meals today",
+        "unit_of_measurement": "meals",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Yesterday"
+          },
+          "breastfeedings": {
+            "name": "Feedings"
+          },
+          "bottles": {
+            "name": "Bottles"
+          },
+          "to_check": {
+            "name": "Needs checking"
+          }
+        }
+      },
+      "breast_today": {
+        "name": "Breastfeeding time today",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Yesterday"
+          }
+        }
+      },
+      "bottle_today": {
+        "name": "Bottle amount today",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Yesterday"
+          }
+        }
+      },
+      "diapers_today": {
+        "name": "Diapers today",
+        "unit_of_measurement": "diapers",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Yesterday"
+          },
+          "pees": {
+            "name": "Pees"
+          },
+          "poops": {
+            "name": "Poops"
+          }
+        }
+      },
+      "sleep_today": {
+        "name": "Sleep today",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Yesterday"
+          },
+          "night": {
+            "name": "Night"
+          },
+          "nap": {
+            "name": "Naps"
+          }
+        }
+      },
+      "journal": {
+        "name": "Journal",
+        "state": {
+          "breastfeeding": "Feeding",
+          "bottle": "Bottle",
+          "pee": "Pee",
+          "poop": "Poop",
+          "mixed": "Mixed",
+          "change": "Change",
+          "night": "Night",
+          "nap": "Nap",
+          "vitamin_d": "Vitamin D"
+        },
+        "state_attributes": {
+          "summary": {
+            "name": "Summary",
+            "state": {
+              "left": "L",
+              "right": "R",
+              "yellow": "yellow",
+              "green": "green",
+              "brown": "brown",
+              "liquid": "liquid",
+              "soft": "soft",
+              "hard": "hard",
+              "little": "little pee",
+              "normal": "normal pee",
+              "lot": "a lot of pee",
+              "irritation": "irritation",
+              "note": "note",
+              "running": "in progress",
+              "needs_check": "needs checking",
+              "dad": "Dad",
+              "mum": "Mum",
+              "button": "Button",
+              "automation": "Automation",
+              "former": "Former account",
+              "created": "logged",
+              "updated": "edited",
+              "deleted": "deleted",
+              "restored": "restored",
+              "started": "timer started",
+              "timer_updated": "timer changed",
+              "finished": "timer finished"
+            }
+          },
+          "started_at": {
+            "name": "Start"
+          },
+          "ended_at": {
+            "name": "End"
+          },
+          "title": {
+            "name": "Entry"
+          },
+          "left_minutes": {
+            "name": "Left (min)"
+          },
+          "right_minutes": {
+            "name": "Right (min)"
+          },
+          "value": {
+            "name": "Amount (ml)"
+          },
+          "details": {
+            "name": "Details"
+          },
+          "note": {
+            "name": "Note"
+          },
+          "author": {
+            "name": "Author"
+          },
+          "entry_id": {
+            "name": "Identifier"
+          }
+        }
+      }
+    },
+    "switch": {
+      "feeding_ends_sleep": {
+        "name": "Feeding ends sleep"
+      },
+      "show_breastfeeding": {
+        "name": "Show feeding"
+      },
+      "show_bottle": {
+        "name": "Show bottle"
+      },
+      "show_diaper": {
+        "name": "Show diapers"
+      },
+      "show_sleep": {
+        "name": "Show sleep"
+      },
+      "show_vitamin_d": {
+        "name": "Show vitamin D"
+      },
+      "show_journal": {
+        "name": "Show journal"
+      },
+      "show_summary": {
+        "name": "Show summary"
+      }
+    },
+    "time": {
+      "night_start": {
+        "name": "Night start"
+      },
+      "night_end": {
+        "name": "Night end"
+      }
+    }
+  },
+  "exceptions": {
+    "database_too_new": {
+      "message": "The database comes from a newer version of Gouzi. Update Gouzi. Nothing was changed."
+    },
+    "database_damaged": {
+      "message": "The gouzi.db file is damaged. Gouzi left it untouched. Restore it from a Home Assistant backup."
+    },
+    "migration_failed": {
+      "message": "The database update failed. Your data is intact. Go back to the previous version of Gouzi."
+    },
+    "database_unavailable": {
+      "message": "The database is not available right now. Home Assistant will try again."
+    },
+    "not_loaded": {
+      "message": "Gouzi is not running."
+    },
+    "entry_not_found": {
+      "message": "This entry is no longer there."
+    },
+    "timer_running": {
+      "message": "A timer of this type is running. Finish it first."
+    },
+    "nothing_to_undo": {
+      "message": "Nothing to undo: your latest tap is more than 10 minutes old. Use the journal."
+    },
+    "changed_since": {
+      "message": "This entry has changed since. Use the journal."
+    },
+    "invalid_entry": {
+      "message": "Entry refused: {reason}."
+    },
+    "unknown_type": {
+      "message": "This entry type does not exist."
+    },
+    "use_timer": {
+      "message": "Log a feeding or a sleep with the timer, or as a past entry."
+    },
+    "duration_required": {
+      "message": "Enter a duration."
+    },
+    "no_duration": {
+      "message": "This entry type has no duration."
+    },
+    "sides_required": {
+      "message": "For a feeding, enter the time on each side."
+    },
+    "in_future": {
+      "message": "This time is in the future."
+    },
+    "end_before_start": {
+      "message": "The end is before the start."
+    },
+    "overlap": {
+      "message": "Another entry of the same type already covers this time."
+    },
+    "not_yours": {
+      "message": "Only the parents can change someone else's entry."
+    },
+    "parents_only": {
+      "message": "This action is for the parents only."
+    },
+    "no_timer": {
+      "message": "This entry type has no timer."
+    },
+    "no_side": {
+      "message": "This entry type has no side."
+    },
+    "no_timer_running": {
+      "message": "No timer of this type is running."
+    },
+    "unknown_user": {
+      "message": "This account does not exist in Home Assistant."
+    },
+    "same_person": {
+      "message": "Dad and Mum must be two different accounts."
+    },
+    "export_failed": {
+      "message": "Export failed. Check the disk space."
+    }
+  },
+  "selector": {
+    "form": {
+      "options": {
+        "open_past": "Add a past entry",
+        "open_older": "Earlier days",
+        "open_trash": "Trash",
+        "open_identity": "Baby and parents",
+        "close": "Close",
+        "save": "Save",
+        "delete": "Delete",
+        "abandon": "Discard the timer",
+        "restore": "Restore",
+        "nothing": "Nothing to show",
+        "nothing_here": "This entry is no longer here. Look for it in the journal.",
+        "problem": "Something went wrong",
+        "not_yours": "Only the parents can change someone else's entry.",
+        "what": "What happened?",
+        "kind": "Type",
+        "start": "Start",
+        "end": "End",
+        "end_forgotten": "Ended at (if you forgot)",
+        "left": "Left (min)",
+        "right": "Right (min)",
+        "amount": "Amount (ml)",
+        "note": "Note",
+        "color": "Colour",
+        "consistency": "Consistency",
+        "pee_amount": "Amount of pee",
+        "irritation": "Irritation",
+        "yellow": "Yellow",
+        "green": "Green",
+        "brown": "Brown",
+        "liquid": "Liquid",
+        "soft": "Soft",
+        "hard": "Hard",
+        "little": "A little",
+        "normal": "Normal",
+        "lot": "A lot",
+        "checked": "The duration is right",
+        "diaper": "Diaper",
+        "sleep": "Sleep",
+        "all_hidden": "All data is hidden in the settings.",
+        "day": "Day",
+        "empty_day": "No entry on this day.",
+        "trash_hint": "A deleted entry stays here for 10 days. Tap it to restore it.",
+        "empty_trash": "The trash is empty.",
+        "baby_name": "Name or nickname",
+        "birth_date": "Birth date",
+        "dad": "Dad",
+        "mum": "Mum",
+        "nobody": "Nobody"
+      }
+    }
+  },
+  "services": {
+    "enregistrer": {
+      "name": "Log",
+      "description": "Logs an entry now.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        },
+        "preset": {
+          "name": "Preset amount",
+          "description": "One of the four bottle amounts in the settings, 1 to 4."
+        },
+        "subtype": {
+          "name": "Subtype",
+          "description": "For a diaper: pee, poop, mixed or change. For a sleep: night or nap."
+        },
+        "value": {
+          "name": "Amount",
+          "description": "Amount in the bottle."
+        },
+        "details": {
+          "name": "Details",
+          "description": "Optional details. Diaper: color, consistency, pee_amount, irritation."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text."
+        },
+        "starred": {
+          "name": "Special moment",
+          "description": "Mark with a star."
+        },
+        "source": {
+          "name": "Source",
+          "description": "Where the entry comes from. Set it for a physical button."
+        }
+      }
+    },
+    "enregistrer_apres_coup": {
+      "name": "Log a past entry",
+      "description": "Logs an entry from the past.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        },
+        "started_at": {
+          "name": "Start",
+          "description": "Start time."
+        },
+        "ended_at": {
+          "name": "End",
+          "description": "End time."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Length of a sleep, instead of its end."
+        },
+        "left_minutes": {
+          "name": "Left side",
+          "description": "Feeding time on the left."
+        },
+        "right_minutes": {
+          "name": "Right side",
+          "description": "Feeding time on the right."
+        },
+        "subtype": {
+          "name": "Subtype",
+          "description": "For a diaper: pee, poop, mixed or change. For a sleep: night or nap."
+        },
+        "value": {
+          "name": "Amount",
+          "description": "Amount in the bottle."
+        },
+        "details": {
+          "name": "Details",
+          "description": "Optional details. Diaper: color, consistency, pee_amount, irritation."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text."
+        },
+        "starred": {
+          "name": "Special moment",
+          "description": "Mark with a star."
+        },
+        "source": {
+          "name": "Source",
+          "description": "Where the entry comes from. Set it for a physical button."
+        }
+      }
+    },
+    "demarrer": {
+      "name": "Start",
+      "description": "Starts the timer of a feeding or a sleep.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        },
+        "side": {
+          "name": "Side",
+          "description": "Left or right. Without it, Gouzi picks the other side."
+        },
+        "source": {
+          "name": "Source",
+          "description": "Where the entry comes from. Set it for a physical button."
+        }
+      }
+    },
+    "pause": {
+      "name": "Pause",
+      "description": "Pauses the feeding.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        }
+      }
+    },
+    "reprendre": {
+      "name": "Resume",
+      "description": "Resumes the feeding on the same side.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        }
+      }
+    },
+    "changer_cote": {
+      "name": "Switch side",
+      "description": "Continues the feeding on the other side.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        },
+        "side": {
+          "name": "Side",
+          "description": "Left or right. Without it, Gouzi picks the other side."
+        }
+      }
+    },
+    "terminer": {
+      "name": "Finish",
+      "description": "Finishes a timer, now or at the given time.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        },
+        "ended_at": {
+          "name": "End",
+          "description": "End time."
+        }
+      }
+    },
+    "abandonner": {
+      "name": "Abandon",
+      "description": "Moves a timer started by mistake to the trash.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Entry type."
+        }
+      }
+    },
+    "modifier": {
+      "name": "Edit",
+      "description": "Corrects an entry. Anything left out stays the same.",
+      "fields": {
+        "entry_id": {
+          "name": "Entry",
+          "description": "Entry identifier."
+        },
+        "started_at": {
+          "name": "Start",
+          "description": "Start time."
+        },
+        "ended_at": {
+          "name": "End",
+          "description": "End time."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Length of a sleep, instead of its end."
+        },
+        "left_minutes": {
+          "name": "Left side",
+          "description": "Feeding time on the left."
+        },
+        "right_minutes": {
+          "name": "Right side",
+          "description": "Feeding time on the right."
+        },
+        "subtype": {
+          "name": "Subtype",
+          "description": "For a diaper: pee, poop, mixed or change. For a sleep: night or nap."
+        },
+        "value": {
+          "name": "Amount",
+          "description": "Amount in the bottle."
+        },
+        "details": {
+          "name": "Details",
+          "description": "Optional details. Diaper: color, consistency, pee_amount, irritation."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Free text."
+        },
+        "starred": {
+          "name": "Special moment",
+          "description": "Mark with a star."
+        }
+      }
+    },
+    "supprimer": {
+      "name": "Delete",
+      "description": "Moves an entry to the trash for 10 days.",
+      "fields": {
+        "entry_id": {
+          "name": "Entry",
+          "description": "Entry identifier."
+        }
+      }
+    },
+    "restaurer": {
+      "name": "Restore",
+      "description": "Takes an entry out of the trash.",
+      "fields": {
+        "entry_id": {
+          "name": "Entry",
+          "description": "Entry identifier."
+        }
+      }
+    },
+    "identite": {
+      "name": "Baby and parents",
+      "description": "Changes the name, the birth date or the parents' accounts.",
+      "fields": {
+        "baby_name": {
+          "name": "Name or nickname",
+          "description": "Name shown on the dashboard."
+        },
+        "birth_date": {
+          "name": "Birth date",
+          "description": "Used to work out the age."
+        },
+        "dad_user": {
+          "name": "Dad's account",
+          "description": "Home Assistant account identifier."
+        },
+        "mum_user": {
+          "name": "Mum's account",
+          "description": "Home Assistant account identifier."
+        }
+      }
+    },
+    "exporter": {
+      "name": "Export",
+      "description": "Writes every entry as JSON and CSV in the gouzi_exports folder, next to gouzi.db."
+    },
+    "annuler": {
+      "name": "Undo",
+      "description": "Undoes your latest tap if it is less than 10 minutes old.",
+      "fields": {
+        "tap_id": {
+          "name": "Tap",
+          "description": "Tap to undo. Without it, your latest tap."
+        }
+      }
+    }
+  }
+}

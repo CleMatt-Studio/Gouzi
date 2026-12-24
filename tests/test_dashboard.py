@@ -1,0 +1,82 @@
+"""Tests du dashboard livré : à jour, et relié à ce qui existe vraiment."""
+
+import importlib.util
+import re
+from collections.abc import Iterator
+from typing import Any
+
+import probatio
+import yaml
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.template import Template
+
+from .test_package import ROOT
+
+DASHBOARD = ROOT / "custom_components" / "gouzi" / "dashboard" / "bebe.yaml"
+
+
+def _walk(node: Any) -> Iterator[Any]:
+    """Parcourir tout le dashboard."""
+    yield node
+    children = node.values() if isinstance(node, dict) else node
+    if isinstance(node, dict | list):
+        for child in children:
+            yield from _walk(child)
+
+
+def _nodes() -> list[Any]:
+    """Lire le dashboard."""
+    return list(_walk(yaml.safe_load(DASHBOARD.read_text("utf-8"))))
+
+
+def test_dashboard_is_up_to_date() -> None:
+    """`bebe.yaml` correspond à son générateur."""
+    spec = importlib.util.spec_from_file_location(
+        "generer", ROOT / "dashboard" / "generer.py"
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.build() == DASHBOARD.read_text("utf-8")
+
+
+async def test_entities_exist(hass: HomeAssistant, gouzi: Any) -> None:
+    """Chaque entité citée est livrée par Gouzi."""
+    text = DASHBOARD.read_text("utf-8")
+    domains = "sensor|binary_sensor|switch|number|time|calendar"
+    used = set(re.findall(rf"\b(?:{domains})\.gouzi_\w+", text))
+    assert used - set(hass.states.async_entity_ids()) == set()
+
+
+async def test_actions_are_accepted(hass: HomeAssistant, gouzi: Any) -> None:
+    """Chaque bouton appelle une action qui existe, avec des champs valables."""
+    services = hass.services.async_services()["gouzi"]
+    calls = [
+        node for node in _nodes() if isinstance(node, dict) and "perform_action" in node
+    ]
+    assert len(calls) > 20
+    for call in calls:
+        name = call["perform_action"].removeprefix("gouzi.")
+        schema = services[name].schema
+        assert isinstance(schema, probatio.Schema)
+        schema(call.get("data", {}))
+
+
+async def test_templates_work(hass: HomeAssistant, act: Any) -> None:
+    """Les textes s'affichent sans erreur, base vide ou remplie."""
+    templates = {node for node in _nodes() if isinstance(node, str) and "{" in node}
+    templates = {text for text in templates if "{{" in text or "{%" in text}
+
+    def render() -> str:
+        return "\n".join(
+            str(Template(text, hass).async_render({"user": "Papa"}, strict=True))
+            for text in templates
+        )
+
+    render()
+    await act("demarrer", type="breastfeeding")
+    await act("demarrer", type="sleep")
+    await act("enregistrer", type="vitamin_d")
+    await act("enregistrer", type="diaper", subtype="mixed")
+    assert "sein gauche" in render()

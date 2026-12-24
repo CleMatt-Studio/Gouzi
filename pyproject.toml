@@ -1,0 +1,49 @@
+[project]
+name = "gouzi"
+version = "1.0.0"
+description = "Intégration Home Assistant pour suivre un nouveau-né"
+requires-python = ">=3.14.2"
+
+[dependency-groups]
+dev = [
+  "home-assistant-frontend==20261125.7",
+  "mypy",
+  "pytest-cov",
+  # Même version que HA. L'extra bluetooth fixe les versions attendues par ses outils de test.
+  "pytest-homeassistant[bluetooth]==2026.12.3",
+  "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# HA doit installer son alias httpx avant l'import de respx.
+addopts = "-p no:respx"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "SIM", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+# Règles CSS et modèles, plus lisibles sur une ligne.
+"dashboard/generer.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components", "tests"]
+section-order = ["future", "standard-library", "third-party", "homeassistant", "first-party", "local-folder"]
+
+[tool.ruff.lint.isort.sections]
+homeassistant = ["homeassistant", "pytest_homeassistant"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["custom_components"]
+explicit_package_bases = true
