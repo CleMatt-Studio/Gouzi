@@ -225,7 +225,7 @@ class GouziStore:
                 self._db,
                 "baby_id = ? AND type = coalesce(?, type) AND deleted_at IS NULL",
                 (baby_id, kind),
-                f"started_at DESC, id DESC LIMIT {limit:d}",
+                f"started_at DESC, rowid DESC LIMIT {limit:d}",
             )
 
     def everything(self, baby_id: str) -> list[Entry]:
@@ -329,9 +329,11 @@ class Tap:
 
     def undo(self, since: datetime, tap_id: str | None = None) -> None:
         """Défaire un appui récent de la même personne, le dernier par défaut."""
+        # À heure égale, `rowid` garde l'ordre des appuis. Les identifiants non :
+        # leur fin est tirée au hasard.
         row = self._db.execute(
             "SELECT id, at FROM taps WHERE user_id IS ? AND at >= ? "
-            "AND id = coalesce(?, id) ORDER BY at DESC, id DESC LIMIT 1",
+            "AND id = coalesce(?, id) ORDER BY at DESC, rowid DESC LIMIT 1",
             (self._user_id, _to_text(since), tap_id),
         ).fetchone()
         if row is None:
@@ -438,7 +440,7 @@ def _latest(
         "baby_id = ? AND type = ? AND subtype IS coalesce(?, subtype) "
         "AND deleted_at IS NULL",
         (baby_id, kind, subtype),
-        "started_at DESC, id DESC LIMIT 1",
+        "started_at DESC, rowid DESC LIMIT 1",
     )
     return found[0] if found else None
 

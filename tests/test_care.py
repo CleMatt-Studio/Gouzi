@@ -4,6 +4,7 @@ import json
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -54,6 +55,17 @@ async def test_drunk_amount(act: Act, live: GouziStore) -> None:
     pee = await act("enregistrer", type="diaper", subtype="pee")
     call = act("ajuster", amount=5, entry_id=pee["entry_id"])
     await refused("not_a_bottle", call)
+
+
+async def test_undo_order_ignores_ids(act: Act, live: GouziStore) -> None:
+    """Deux appuis au même instant s'annulent dans l'ordre, quel que soit leur id."""
+    entry_id = (await act("enregistrer", type="bottle", preset=1))["entry_id"]
+    ids = ("7ZZZZZZZZZZZZZZZZZZZZZZZZZ", "00000000000000000000000000")
+    with patch("custom_components.gouzi.store.ulid_now", side_effect=ids):
+        await act("ajuster", amount=-10)
+        await act("ajuster", amount=-10)
+    await act("annuler")
+    assert live.get(entry_id).value == 50
 
 
 async def test_no_bottle_to_adjust(act: Act) -> None:
