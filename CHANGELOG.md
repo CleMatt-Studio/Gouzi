@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.1
+
+- Le guide d'installation décrit les étapes exactes dans le Marketplace. Le fonctionnement de Gouzi ne change pas.
+
 ## 1.0.0
 
 - Gouzi s'installe depuis l'interface de Home Assistant : nom, date de naissance, comptes de Papa et de Maman.
