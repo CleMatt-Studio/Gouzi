@@ -1,0 +1,245 @@
+enregistrer:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+    preset:
+      selector:
+        number:
+          min: 1
+          max: 4
+          mode: box
+    subtype:
+      selector:
+        select:
+          options: [pee, poop, mixed, change, night, nap]
+    value:
+      selector:
+        number:
+          min: 1
+          max: 500
+          unit_of_measurement: mL
+    details:
+      example: "{\"color\": \"yellow\"}"
+      selector:
+        object:
+    note:
+      selector:
+        text:
+          multiline: true
+    starred:
+      selector:
+        boolean:
+    source:
+      selector:
+        select:
+          options: [dashboard, button, automation]
+
+enregistrer_apres_coup:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+    started_at:
+      required: true
+      selector:
+        datetime:
+    ended_at:
+      selector:
+        datetime:
+    duration:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+    left_minutes:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+    right_minutes:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+    subtype:
+      selector:
+        select:
+          options: [pee, poop, mixed, change, night, nap]
+    value:
+      selector:
+        number:
+          min: 1
+          max: 500
+          unit_of_measurement: mL
+    details:
+      example: "{\"color\": \"yellow\"}"
+      selector:
+        object:
+    note:
+      selector:
+        text:
+          multiline: true
+    starred:
+      selector:
+        boolean:
+    source:
+      selector:
+        select:
+          options: [dashboard, button, automation]
+
+demarrer:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+    side:
+      selector:
+        select:
+          options: [left, right]
+    source:
+      selector:
+        select:
+          options: [dashboard, button, automation]
+
+pause:
+  fields:
+    type:
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+
+reprendre:
+  fields:
+    type:
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+
+changer_cote:
+  fields:
+    type:
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+    side:
+      selector:
+        select:
+          options: [left, right]
+
+terminer:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+    ended_at:
+      selector:
+        datetime:
+
+abandonner:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          options: [breastfeeding, bottle, diaper, sleep, vitamin_d]
+
+modifier:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+    started_at:
+      selector:
+        datetime:
+    ended_at:
+      selector:
+        datetime:
+    duration:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+    left_minutes:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+    right_minutes:
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+    subtype:
+      selector:
+        select:
+          options: [pee, poop, mixed, change, night, nap]
+    value:
+      selector:
+        number:
+          min: 1
+          max: 500
+          unit_of_measurement: mL
+    details:
+      example: "{\"color\": \"yellow\"}"
+      selector:
+        object:
+    note:
+      selector:
+        text:
+          multiline: true
+    starred:
+      selector:
+        boolean:
+
+supprimer:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+
+restaurer:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+
+identite:
+  fields:
+    baby_name:
+      selector:
+        text:
+    birth_date:
+      selector:
+        date:
+    dad_user:
+      selector:
+        text:
+    mum_user:
+      selector:
+        text:
+
+exporter:
+
+annuler:
+  fields:
+    tap_id:
+      selector:
+        text:

@@ -1,0 +1,830 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bienvenue dans Gouzi",
+        "description": "Tout reste chez vous. Ces réponses pourront être modifiées plus tard.",
+        "data": {
+          "baby_name": "Nom ou surnom de bébé",
+          "birth_date": "Date de naissance",
+          "dad_user": "Compte de Papa",
+          "mum_user": "Compte de Maman"
+        },
+        "data_description": {
+          "baby_name": "Affiché en haut du dashboard.",
+          "birth_date": "Sert à afficher l'âge. Laisser vide si bébé n'est pas encore né.",
+          "dad_user": "Le compte Home Assistant utilisé sur son téléphone.",
+          "mum_user": "Le compte Home Assistant utilisé sur son téléphone."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Indiquez un nom ou un surnom.",
+      "birth_date_in_future": "Cette date est dans le futur. Laissez le champ vide en attendant la naissance.",
+      "same_account": "Papa et Maman ne peuvent pas avoir le même compte."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "asleep": {
+        "name": "Dort",
+        "state": {
+          "on": "Dort",
+          "off": "Éveillé"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "since": {
+            "name": "Depuis"
+          }
+        }
+      },
+      "can_undo": {
+        "name": "Annulation possible"
+      },
+      "vitamin_d": {
+        "name": "Vitamine D",
+        "state": {
+          "on": "Donnée",
+          "off": "Pas encore donnée"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          }
+        }
+      }
+    },
+    "calendar": {
+      "journal": {
+        "name": "Journal"
+      }
+    },
+    "number": {
+      "bottle_1": {
+        "name": "Biberon 1"
+      },
+      "bottle_2": {
+        "name": "Biberon 2"
+      },
+      "bottle_3": {
+        "name": "Biberon 3"
+      },
+      "bottle_4": {
+        "name": "Biberon 4"
+      }
+    },
+    "sensor": {
+      "age": {
+        "name": "Âge",
+        "state_attributes": {
+          "baby_name": {
+            "name": "Nom"
+          },
+          "birth_date": {
+            "name": "Date de naissance"
+          },
+          "parents": {
+            "name": "Parents"
+          }
+        }
+      },
+      "feeding_timer": {
+        "name": "Tétée en cours",
+        "state": {
+          "none": "Aucune",
+          "left": "À gauche",
+          "right": "À droite",
+          "paused": "En pause"
+        },
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          },
+          "side": {
+            "name": "Côté",
+            "state": {
+              "left": "À gauche",
+              "right": "À droite"
+            }
+          }
+        }
+      },
+      "next_side": {
+        "name": "Côté proposé",
+        "state": {
+          "left": "À gauche",
+          "right": "À droite"
+        }
+      },
+      "last_meal": {
+        "name": "Dernier repas",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          }
+        }
+      },
+      "last_diaper": {
+        "name": "Dernière couche",
+        "state_attributes": {
+          "type": {
+            "name": "Type"
+          },
+          "title": {
+            "name": "Titre"
+          },
+          "summary": {
+            "name": "Résumé"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "needs_check": {
+            "name": "À vérifier"
+          },
+          "entry_id": {
+            "name": "Saisie"
+          }
+        }
+      },
+      "meals_today": {
+        "name": "Repas du jour",
+        "unit_of_measurement": "repas",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Hier"
+          },
+          "breastfeedings": {
+            "name": "Tétées"
+          },
+          "bottles": {
+            "name": "Biberons"
+          },
+          "to_check": {
+            "name": "À vérifier"
+          }
+        }
+      },
+      "breast_today": {
+        "name": "Temps au sein du jour",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Hier"
+          }
+        }
+      },
+      "bottle_today": {
+        "name": "Biberon du jour",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Hier"
+          }
+        }
+      },
+      "diapers_today": {
+        "name": "Couches du jour",
+        "unit_of_measurement": "couches",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Hier"
+          },
+          "pees": {
+            "name": "Pipis"
+          },
+          "poops": {
+            "name": "Cacas"
+          }
+        }
+      },
+      "sleep_today": {
+        "name": "Sommeil du jour",
+        "state_attributes": {
+          "yesterday": {
+            "name": "Hier"
+          },
+          "night": {
+            "name": "Nuit"
+          },
+          "nap": {
+            "name": "Siestes"
+          }
+        }
+      },
+      "journal": {
+        "name": "Journal",
+        "state": {
+          "breastfeeding": "Tétée",
+          "bottle": "Biberon",
+          "pee": "Pipi",
+          "poop": "Caca",
+          "mixed": "Mixte",
+          "change": "Change",
+          "night": "Nuit",
+          "nap": "Sieste",
+          "vitamin_d": "Vitamine D"
+        },
+        "state_attributes": {
+          "summary": {
+            "name": "Résumé",
+            "state": {
+              "left": "G",
+              "right": "D",
+              "yellow": "jaune",
+              "green": "vert",
+              "brown": "marron",
+              "liquid": "liquide",
+              "soft": "mou",
+              "hard": "dur",
+              "little": "peu de pipi",
+              "normal": "pipi normal",
+              "lot": "beaucoup de pipi",
+              "irritation": "irritation",
+              "note": "note",
+              "running": "en cours",
+              "needs_check": "à vérifier",
+              "dad": "Papa",
+              "mum": "Maman",
+              "button": "Bouton",
+              "automation": "Automatisation",
+              "former": "Ancien compte",
+              "created": "saisie enregistrée",
+              "updated": "saisie modifiée",
+              "deleted": "saisie supprimée",
+              "restored": "saisie récupérée",
+              "started": "chrono démarré",
+              "timer_updated": "chrono modifié",
+              "finished": "chrono terminé"
+            }
+          },
+          "started_at": {
+            "name": "Début"
+          },
+          "ended_at": {
+            "name": "Fin"
+          },
+          "title": {
+            "name": "Saisie"
+          },
+          "left_minutes": {
+            "name": "Gauche (min)"
+          },
+          "right_minutes": {
+            "name": "Droite (min)"
+          },
+          "value": {
+            "name": "Quantité (ml)"
+          },
+          "details": {
+            "name": "Détails"
+          },
+          "note": {
+            "name": "Note"
+          },
+          "author": {
+            "name": "Auteur"
+          },
+          "entry_id": {
+            "name": "Identifiant"
+          }
+        }
+      }
+    },
+    "switch": {
+      "feeding_ends_sleep": {
+        "name": "Une tétée termine le dodo"
+      },
+      "show_breastfeeding": {
+        "name": "Afficher la tétée"
+      },
+      "show_bottle": {
+        "name": "Afficher le biberon"
+      },
+      "show_diaper": {
+        "name": "Afficher les couches"
+      },
+      "show_sleep": {
+        "name": "Afficher le sommeil"
+      },
+      "show_vitamin_d": {
+        "name": "Afficher la vitamine D"
+      },
+      "show_journal": {
+        "name": "Afficher le journal"
+      },
+      "show_summary": {
+        "name": "Afficher la synthèse"
+      }
+    },
+    "time": {
+      "night_start": {
+        "name": "Début de la nuit"
+      },
+      "night_end": {
+        "name": "Fin de la nuit"
+      }
+    }
+  },
+  "exceptions": {
+    "database_too_new": {
+      "message": "La base de données vient d'une version plus récente de Gouzi. Mettez Gouzi à jour. Rien n'a été modifié."
+    },
+    "database_damaged": {
+      "message": "Le fichier gouzi.db est abîmé. Gouzi n'y a pas touché. Restaurez-le depuis une sauvegarde de Home Assistant."
+    },
+    "migration_failed": {
+      "message": "La mise à jour de la base de données a échoué. Vos données sont intactes. Revenez à la version précédente de Gouzi."
+    },
+    "database_unavailable": {
+      "message": "La base de données est indisponible pour le moment. Home Assistant va réessayer."
+    },
+    "not_loaded": {
+      "message": "Gouzi n'est pas démarré."
+    },
+    "entry_not_found": {
+      "message": "Cette saisie n'existe plus à cet endroit."
+    },
+    "timer_running": {
+      "message": "Un chrono de ce type est en cours. Terminez-le d'abord."
+    },
+    "nothing_to_undo": {
+      "message": "Rien à annuler : votre dernier appui a plus de 10 minutes. Passez par le journal."
+    },
+    "changed_since": {
+      "message": "Cette saisie a été modifiée depuis. Passez par le journal."
+    },
+    "invalid_entry": {
+      "message": "Saisie refusée : {reason}."
+    },
+    "unknown_type": {
+      "message": "Ce type de saisie n'existe pas."
+    },
+    "use_timer": {
+      "message": "Une tétée ou un sommeil se saisit avec le chrono, ou après coup."
+    },
+    "duration_required": {
+      "message": "Indiquez une durée."
+    },
+    "no_duration": {
+      "message": "Ce type de saisie n'a pas de durée."
+    },
+    "sides_required": {
+      "message": "Pour une tétée, indiquez la durée de chaque côté."
+    },
+    "in_future": {
+      "message": "Cette heure est dans le futur."
+    },
+    "end_before_start": {
+      "message": "La fin est avant le début."
+    },
+    "overlap": {
+      "message": "Une autre saisie du même type occupe déjà ce moment."
+    },
+    "not_yours": {
+      "message": "Seuls les parents peuvent changer la saisie d'une autre personne."
+    },
+    "parents_only": {
+      "message": "Cette action est réservée aux parents."
+    },
+    "no_timer": {
+      "message": "Ce type de saisie n'a pas de chrono."
+    },
+    "no_side": {
+      "message": "Ce type de saisie n'a pas de côté."
+    },
+    "no_timer_running": {
+      "message": "Aucun chrono de ce type n'est en cours."
+    },
+    "unknown_user": {
+      "message": "Ce compte n'existe pas dans Home Assistant."
+    },
+    "same_person": {
+      "message": "Papa et Maman doivent être deux comptes différents."
+    },
+    "export_failed": {
+      "message": "Export impossible. Vérifiez l'espace disque."
+    }
+  },
+  "selector": {
+    "form": {
+      "options": {
+        "open_past": "Saisie après coup",
+        "open_older": "Jours précédents",
+        "open_trash": "Corbeille",
+        "open_identity": "Bébé et parents",
+        "close": "Fermer",
+        "save": "Enregistrer",
+        "delete": "Supprimer",
+        "abandon": "Abandonner le chrono",
+        "restore": "Récupérer",
+        "nothing": "Rien à montrer",
+        "nothing_here": "Cette saisie n'est plus là. Retrouvez-la dans le journal.",
+        "problem": "Un problème est survenu",
+        "not_yours": "Seuls les parents peuvent changer la saisie d'une autre personne.",
+        "what": "Que s'est-il passé ?",
+        "kind": "Type",
+        "start": "Début",
+        "end": "Fin",
+        "end_forgotten": "Terminé à (si vous avez oublié)",
+        "left": "Gauche (min)",
+        "right": "Droite (min)",
+        "amount": "Quantité (ml)",
+        "note": "Note",
+        "color": "Couleur",
+        "consistency": "Consistance",
+        "pee_amount": "Quantité de pipi",
+        "irritation": "Irritation",
+        "yellow": "Jaune",
+        "green": "Vert",
+        "brown": "Marron",
+        "liquid": "Liquide",
+        "soft": "Mou",
+        "hard": "Dur",
+        "little": "Peu",
+        "normal": "Normal",
+        "lot": "Beaucoup",
+        "checked": "La durée est juste",
+        "diaper": "Couche",
+        "sleep": "Sommeil",
+        "all_hidden": "Toutes les données sont masquées dans les réglages.",
+        "day": "Jour",
+        "empty_day": "Aucune saisie ce jour-là.",
+        "trash_hint": "Une saisie supprimée reste ici 10 jours. Touchez-la pour la récupérer.",
+        "empty_trash": "La corbeille est vide.",
+        "baby_name": "Nom ou surnom",
+        "birth_date": "Date de naissance",
+        "dad": "Papa",
+        "mum": "Maman",
+        "nobody": "Personne"
+      }
+    }
+  },
+  "services": {
+    "enregistrer": {
+      "name": "Enregistrer",
+      "description": "Enregistre une saisie maintenant.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        },
+        "preset": {
+          "name": "Quantité réglée",
+          "description": "Une des quatre quantités de biberon des réglages, de 1 à 4."
+        },
+        "subtype": {
+          "name": "Sous-type",
+          "description": "Pour une couche : pee, poop, mixed ou change. Pour un sommeil : night ou nap."
+        },
+        "value": {
+          "name": "Quantité",
+          "description": "Quantité du biberon."
+        },
+        "details": {
+          "name": "Détails",
+          "description": "Détails facultatifs. Couche : color, consistency, pee_amount, irritation."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Texte libre."
+        },
+        "starred": {
+          "name": "Moment important",
+          "description": "Marquer d'une étoile."
+        },
+        "source": {
+          "name": "Origine",
+          "description": "D'où vient la saisie. À remplir pour un bouton physique."
+        }
+      }
+    },
+    "enregistrer_apres_coup": {
+      "name": "Enregistrer après coup",
+      "description": "Enregistre une saisie passée.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        },
+        "started_at": {
+          "name": "Début",
+          "description": "Heure de début."
+        },
+        "ended_at": {
+          "name": "Fin",
+          "description": "Heure de fin."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Durée d'un sommeil, à la place de la fin."
+        },
+        "left_minutes": {
+          "name": "Côté gauche",
+          "description": "Durée de la tétée à gauche."
+        },
+        "right_minutes": {
+          "name": "Côté droit",
+          "description": "Durée de la tétée à droite."
+        },
+        "subtype": {
+          "name": "Sous-type",
+          "description": "Pour une couche : pee, poop, mixed ou change. Pour un sommeil : night ou nap."
+        },
+        "value": {
+          "name": "Quantité",
+          "description": "Quantité du biberon."
+        },
+        "details": {
+          "name": "Détails",
+          "description": "Détails facultatifs. Couche : color, consistency, pee_amount, irritation."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Texte libre."
+        },
+        "starred": {
+          "name": "Moment important",
+          "description": "Marquer d'une étoile."
+        },
+        "source": {
+          "name": "Origine",
+          "description": "D'où vient la saisie. À remplir pour un bouton physique."
+        }
+      }
+    },
+    "demarrer": {
+      "name": "Démarrer",
+      "description": "Démarre le chrono d'une tétée ou d'un sommeil.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        },
+        "side": {
+          "name": "Côté",
+          "description": "Côté gauche (left) ou droit (right). Sans lui, Gouzi choisit l'autre côté."
+        },
+        "source": {
+          "name": "Origine",
+          "description": "D'où vient la saisie. À remplir pour un bouton physique."
+        }
+      }
+    },
+    "pause": {
+      "name": "Pause",
+      "description": "Met la tétée en pause.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        }
+      }
+    },
+    "reprendre": {
+      "name": "Reprendre",
+      "description": "Reprend la tétée du même côté.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        }
+      }
+    },
+    "changer_cote": {
+      "name": "Changer de côté",
+      "description": "Continue la tétée de l'autre côté.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        },
+        "side": {
+          "name": "Côté",
+          "description": "Côté gauche (left) ou droit (right). Sans lui, Gouzi choisit l'autre côté."
+        }
+      }
+    },
+    "terminer": {
+      "name": "Terminer",
+      "description": "Termine un chrono, maintenant ou à l'heure donnée.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        },
+        "ended_at": {
+          "name": "Fin",
+          "description": "Heure de fin."
+        }
+      }
+    },
+    "abandonner": {
+      "name": "Abandonner",
+      "description": "Met à la corbeille un chrono lancé par erreur.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        }
+      }
+    },
+    "modifier": {
+      "name": "Modifier",
+      "description": "Corrige une saisie. Ce qui n'est pas donné ne change pas.",
+      "fields": {
+        "entry_id": {
+          "name": "Saisie",
+          "description": "Identifiant de la saisie."
+        },
+        "started_at": {
+          "name": "Début",
+          "description": "Heure de début."
+        },
+        "ended_at": {
+          "name": "Fin",
+          "description": "Heure de fin."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Durée d'un sommeil, à la place de la fin."
+        },
+        "left_minutes": {
+          "name": "Côté gauche",
+          "description": "Durée de la tétée à gauche."
+        },
+        "right_minutes": {
+          "name": "Côté droit",
+          "description": "Durée de la tétée à droite."
+        },
+        "subtype": {
+          "name": "Sous-type",
+          "description": "Pour une couche : pee, poop, mixed ou change. Pour un sommeil : night ou nap."
+        },
+        "value": {
+          "name": "Quantité",
+          "description": "Quantité du biberon."
+        },
+        "details": {
+          "name": "Détails",
+          "description": "Détails facultatifs. Couche : color, consistency, pee_amount, irritation."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Texte libre."
+        },
+        "starred": {
+          "name": "Moment important",
+          "description": "Marquer d'une étoile."
+        }
+      }
+    },
+    "supprimer": {
+      "name": "Supprimer",
+      "description": "Met une saisie à la corbeille pour 10 jours.",
+      "fields": {
+        "entry_id": {
+          "name": "Saisie",
+          "description": "Identifiant de la saisie."
+        }
+      }
+    },
+    "restaurer": {
+      "name": "Restaurer",
+      "description": "Sort une saisie de la corbeille.",
+      "fields": {
+        "entry_id": {
+          "name": "Saisie",
+          "description": "Identifiant de la saisie."
+        }
+      }
+    },
+    "identite": {
+      "name": "Bébé et parents",
+      "description": "Change le nom, la date de naissance ou les comptes des parents.",
+      "fields": {
+        "baby_name": {
+          "name": "Nom ou surnom",
+          "description": "Nom affiché sur le dashboard."
+        },
+        "birth_date": {
+          "name": "Date de naissance",
+          "description": "Sert à calculer l'âge."
+        },
+        "dad_user": {
+          "name": "Compte de Papa",
+          "description": "Identifiant du compte Home Assistant."
+        },
+        "mum_user": {
+          "name": "Compte de Maman",
+          "description": "Identifiant du compte Home Assistant."
+        }
+      }
+    },
+    "exporter": {
+      "name": "Exporter",
+      "description": "Écrit toutes les saisies en JSON et en CSV dans le dossier gouzi_exports, à côté de gouzi.db."
+    },
+    "annuler": {
+      "name": "Annuler",
+      "description": "Annule votre dernier appui, s'il a moins de 10 minutes.",
+      "fields": {
+        "tap_id": {
+          "name": "Appui",
+          "description": "Identifiant de l'appui à annuler. Sans lui, c'est votre dernier appui."
+        }
+      }
+    }
+  }
+}

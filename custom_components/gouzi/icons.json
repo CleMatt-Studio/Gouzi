@@ -1,0 +1,147 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "asleep": {
+        "default": "mdi:sleep"
+      },
+      "can_undo": {
+        "default": "mdi:undo"
+      },
+      "vitamin_d": {
+        "default": "mdi:pill"
+      }
+    },
+    "calendar": {
+      "journal": {
+        "default": "mdi:calendar-month"
+      }
+    },
+    "number": {
+      "bottle_1": {
+        "default": "mdi:baby-bottle-outline"
+      },
+      "bottle_2": {
+        "default": "mdi:baby-bottle-outline"
+      },
+      "bottle_3": {
+        "default": "mdi:baby-bottle-outline"
+      },
+      "bottle_4": {
+        "default": "mdi:baby-bottle-outline"
+      }
+    },
+    "sensor": {
+      "age": {
+        "default": "mdi:cake-variant"
+      },
+      "feeding_timer": {
+        "default": "mdi:timer-outline"
+      },
+      "next_side": {
+        "default": "mdi:swap-horizontal"
+      },
+      "last_meal": {
+        "default": "mdi:mother-nurse"
+      },
+      "last_diaper": {
+        "default": "mdi:human-baby-changing-table"
+      },
+      "meals_today": {
+        "default": "mdi:silverware-fork-knife"
+      },
+      "breast_today": {
+        "default": "mdi:mother-nurse"
+      },
+      "bottle_today": {
+        "default": "mdi:baby-bottle-outline"
+      },
+      "diapers_today": {
+        "default": "mdi:human-baby-changing-table"
+      },
+      "sleep_today": {
+        "default": "mdi:sleep"
+      },
+      "journal": {
+        "default": "mdi:notebook-outline"
+      }
+    },
+    "switch": {
+      "feeding_ends_sleep": {
+        "default": "mdi:mother-nurse"
+      },
+      "show_breastfeeding": {
+        "default": "mdi:mother-nurse"
+      },
+      "show_bottle": {
+        "default": "mdi:baby-bottle-outline"
+      },
+      "show_diaper": {
+        "default": "mdi:human-baby-changing-table"
+      },
+      "show_sleep": {
+        "default": "mdi:sleep"
+      },
+      "show_vitamin_d": {
+        "default": "mdi:pill"
+      },
+      "show_journal": {
+        "default": "mdi:notebook-outline"
+      },
+      "show_summary": {
+        "default": "mdi:chart-box-outline"
+      }
+    },
+    "time": {
+      "night_start": {
+        "default": "mdi:weather-night"
+      },
+      "night_end": {
+        "default": "mdi:weather-sunny"
+      }
+    }
+  },
+  "services": {
+    "enregistrer": {
+      "service": "mdi:plus-circle-outline"
+    },
+    "enregistrer_apres_coup": {
+      "service": "mdi:clock-plus-outline"
+    },
+    "modifier": {
+      "service": "mdi:pencil-outline"
+    },
+    "supprimer": {
+      "service": "mdi:delete-outline"
+    },
+    "restaurer": {
+      "service": "mdi:delete-restore"
+    },
+    "annuler": {
+      "service": "mdi:undo"
+    },
+    "demarrer": {
+      "service": "mdi:play"
+    },
+    "pause": {
+      "service": "mdi:pause"
+    },
+    "reprendre": {
+      "service": "mdi:play-pause"
+    },
+    "changer_cote": {
+      "service": "mdi:swap-horizontal"
+    },
+    "terminer": {
+      "service": "mdi:stop"
+    },
+    "abandonner": {
+      "service": "mdi:close"
+    },
+    "identite": {
+      "service": "mdi:account-edit-outline"
+    },
+    "exporter": {
+      "service": "mdi:export"
+    }
+  }
+}
