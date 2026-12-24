@@ -16,6 +16,7 @@ from homeassistant.core import (
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
+from .catalog import TEXT_LENGTH
 from .const import (
     CONF_BABY_NAME,
     CONF_BIRTH_DATE,
@@ -27,6 +28,9 @@ from .journal import Journal
 from .models import Entry, Side, Source
 from .runtime import find_gouzi
 
+# Nombre de médicaments favoris.
+MEDICINES = 6
+
 _MINUTES = probatio.All(probatio.Coerce(float), probatio.Range(min=0, max=1440))
 _DETAILS = probatio.Schema({cv.string: probatio.Any(bool, str)})
 
@@ -35,7 +39,14 @@ _SIDE = {probatio.Optional("side"): probatio.Coerce(Side)}
 _FEEDING = {probatio.Optional("type", default="breastfeeding"): cv.string}
 _PRESET = {
     probatio.Optional("preset"): probatio.All(
-        probatio.Coerce(int), probatio.Range(min=1, max=4)
+        probatio.Coerce(int), probatio.Range(min=1, max=MEDICINES)
+    )
+}
+_TEXT = probatio.All(cv.string, str.strip, probatio.Length(min=1, max=TEXT_LENGTH))
+_MEDICINES = {
+    probatio.Required("favorites"): probatio.All(
+        [{probatio.Required("name"): _TEXT, probatio.Optional("dose"): _TEXT}],
+        probatio.Length(max=MEDICINES),
     )
 }
 _ENTRY_ID = {probatio.Required("entry_id"): cv.string}
@@ -108,6 +119,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
         kind | _SIDE | _SOURCE,
         lambda journal, data: journal.start(data["type"], data.get("side")),
     )
+    register(
+        "ajuster",
+        {
+            probatio.Required("amount"): probatio.All(
+                probatio.Coerce(float), probatio.Range(min=-500, max=500)
+            ),
+            probatio.Optional("entry_id"): cv.string,
+        },
+        lambda journal, data: journal.adjust(data["amount"], data.get("entry_id")),
+    )
     register("pause", _FEEDING, lambda journal, data: journal.pause(data["type"]))
     register("reprendre", _FEEDING, lambda journal, data: journal.resume(data["type"]))
     register(
@@ -145,6 +166,19 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(
         DOMAIN, "identite", change_identity, schema=probatio.Schema(_IDENTITY)
+    )
+
+    async def change_medicines(call: ServiceCall) -> None:
+        """Changer les médicaments favoris."""
+        await find_gouzi(hass).async_change_settings(
+            call.context, medicines=call.data["favorites"]
+        )
+
+    hass.services.async_register(
+        DOMAIN,
+        "medicaments_favoris",
+        change_medicines,
+        schema=probatio.Schema(_MEDICINES),
     )
 
     async def export(call: ServiceCall) -> ServiceResponse:

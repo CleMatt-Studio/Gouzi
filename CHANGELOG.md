@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.1.0
+
+- Nouvelle vue « Soins » : bain, cordon, tummy time avec chrono, médicaments, vaccins, température, poids, taille, périmètre crânien et notes.
+- Jusqu'à six médicaments favoris, donnés en un appui. Le bouton montre l'heure et l'auteur de la dernière prise.
+- Repère « fièvre » à partir de 38 °C. Ce n'est pas un avis médical.
+- Biberon : après l'appui, − et + corrigent la quantité bue par 10 ml.
+- Relais : ce que les autres ont noté depuis votre dernière saisie, notes comprises.
+- Résumé de la nuit, en haut de « Saisir » jusqu'à midi et toute la journée dans « Synthèse ».
+- Une petite maison ouvre le dashboard d'accueil de chaque compte.
+- Dans « Tout le journal », chaque point a la couleur de son domaine.
+- Une copie de la base est faite avant la mise à jour. Une fois en 1.1, la base ne s'ouvre plus avec Gouzi 1.0.
+
 ## 1.0.1
 
 - Le guide d'installation décrit les étapes exactes dans le Marketplace. Le fonctionnement de Gouzi ne change pas.

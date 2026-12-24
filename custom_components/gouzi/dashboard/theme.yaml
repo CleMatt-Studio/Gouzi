@@ -17,6 +17,11 @@ Gouzi:
   ha-view-sections-row-gap: '8px'
   modes:
     light:
+      # Couleurs des calendriers du journal : repas, couches, sommeil, suivi.
+      color-1: '#c92c63'
+      color-2: '#f4b92f'
+      color-3: '#3f4fa8'
+      color-4: '#5b2e73'
       gouzi-fond: '#eceef3'
       gouzi-carte: '#ffffff'
       gouzi-creux: '#e1e4ec'
@@ -63,6 +68,11 @@ Gouzi:
       bubble-pop-up-main-background-color: '#ffffff'
       bubble-line-background-color: '#e1e4ec'
     dark:
+      # Couleurs des calendriers du journal : repas, couches, sommeil, suivi.
+      color-1: '#d9708f'
+      color-2: '#d9a441'
+      color-3: '#8791d4'
+      color-4: '#c79ad9'
       gouzi-fond: '#120c14'
       gouzi-carte: '#1f1722'
       gouzi-creux: '#2d2332'

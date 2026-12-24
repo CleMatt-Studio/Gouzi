@@ -1,6 +1,6 @@
 [project]
 name = "gouzi"
-version = "1.0.1"
+version = "1.1.0"
 description = "Intégration Home Assistant pour suivre un nouveau-né"
 requires-python = ">=3.14.2"
 

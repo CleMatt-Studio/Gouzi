@@ -34,6 +34,14 @@ def make_entry(kind: str = "diaper", **changes: Any) -> Entry:
         "bottle": {"value": 90, "unit": "mL"},
         "sleep": {"subtype": "nap", "ended_at": None},
         "breastfeeding": {"ended_at": None},
+        "medicine": {"details": {"name": "Sirop test"}},
+        "cord": {"subtype": "cord_care"},
+        "tummy_time": {"ended_at": None},
+        "temperature": {"value": 37.2, "unit": "°C"},
+        "weight": {"value": 3400, "unit": "g"},
+        "height": {"value": 50, "unit": "cm"},
+        "head": {"value": 35, "unit": "cm"},
+        "note": {"note": "Une note"},
     }
     number = next(_ids)
     start = changes.get("started_at", NOW)

@@ -1,4 +1,4 @@
-"""Capteurs oui/non : bébé dort, vitamine D donnée, annulation possible."""
+"""Capteurs oui/non : dodo, vitamine D, cordon, tummy time, annulation."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -45,6 +45,26 @@ SENSORS = (
         object_id="vitamine_d",
         value=lambda gouzi: gouzi.data.vitamin_today,
         attributes=lambda gouzi: gouzi.row(gouzi.data.last_vitamin),
+    ),
+    GouziBinarySensorDescription(
+        key="cord",
+        translation_key="cord",
+        object_id="cordon",
+        # Éteint quand le cordon est tombé, avec la saisie qui le dit.
+        value=lambda gouzi: gouzi.data.cord_fallen is None,
+        attributes=lambda gouzi: gouzi.row(
+            gouzi.data.cord_fallen or gouzi.data.last_cord
+        ),
+    ),
+    GouziBinarySensorDescription(
+        key="tummy_time",
+        translation_key="tummy_time",
+        object_id="tummy_time",
+        value=lambda gouzi: bool(gouzi.data.tummy and gouzi.data.tummy.is_running),
+        attributes=lambda gouzi: (
+            gouzi.row(gouzi.data.tummy)
+            | {"today": round(gouzi.data.today.tummy_seconds / 60)}
+        ),
     ),
     GouziBinarySensorDescription(
         key="can_undo",

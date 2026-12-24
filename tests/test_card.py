@@ -111,7 +111,18 @@ def test_every_text_exists() -> None:
     used = set(re.findall(r'"([a-z_]+)"', script)) | set(
         re.findall(r"^  ([a-z_]+): \[", script, re.MULTILINE)
     )
-    opened = {f"open_{name}" for name in ("past", "older", "trash", "identity")}
+    buttons = script.split("const BUTTONS = {")[1].split("};")[0]
+    opened = {f"open_{name}" for name in re.findall(r"^  (\w+): \[", buttons, re.M)}
     assert texts.keys() - used - opened == set()
     direct = set(re.findall(r'this\._t\("([a-z_]+)"\)', script))
-    assert direct <= texts.keys()
+    assert direct | opened <= texts.keys()
+
+
+async def test_read_relay(act: Act, read: Read) -> None:
+    """Chacun lit ce que les autres ont noté depuis sa dernière saisie."""
+    await act("enregistrer", "mum", type="note", note="Avant", starred=True)
+    assert (await read("relay", "mum"))["result"] == []
+    [row] = (await read("relay", "dad"))["result"]
+    assert (row["title"], row["note"], row["can_edit"]) == ("⭐ Note", "Avant", True)
+    [row] = (await read("relay", "nanny"))["result"]
+    assert not row["can_edit"]

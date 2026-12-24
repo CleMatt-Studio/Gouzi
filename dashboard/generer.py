@@ -32,6 +32,11 @@ JOURNAL = "sensor.gouzi_journal"
 ASLEEP = "binary_sensor.gouzi_dort"
 VITAMIN = "binary_sensor.gouzi_vitamine_d"
 UNDO = "binary_sensor.gouzi_annulation_possible"
+BATH = "sensor.gouzi_dernier_bain"
+CORD = "binary_sensor.gouzi_cordon"
+TUMMY = "binary_sensor.gouzi_tummy_time"
+MEDICINES = "sensor.gouzi_medicaments"
+NIGHT = "sensor.gouzi_resume_nuit"
 SHOW = "switch.gouzi_afficher_"
 
 DIAPERS = (
@@ -125,6 +130,11 @@ def unless(entity: str, state: str) -> Card:
 def shown(name: str) -> Card:
     """Montrer si les réglages affichent cette donnée ou cette vue."""
     return when(f"{SHOW}{name}", "on")
+
+
+def test(template: str) -> Card:
+    """Montrer si un calcul est vrai."""
+    return {"condition": "template", "value_template": f"{{{{ {template} }}}}"}
 
 
 # Cartes
@@ -227,7 +237,7 @@ def heading(name: str, **more: Any) -> Card:
 
 
 def forms(*buttons: str, **more: Any) -> Card:
-    """La carte des formulaires. Une par vue : elle ouvre aussi les saisies touchées."""
+    """La carte des formulaires. Il en faut une par vue pour ouvrir ce qu'on touche."""
     return {"type": "custom:gouzi-card", "buttons": list(buttons), **more}
 
 
@@ -283,6 +293,7 @@ def navigation(active: str) -> Card:
     """La barre du bas."""
     items = (
         ("Saisir", "mdi:plus-circle-outline", "saisir", None),
+        ("Soins", "mdi:heart-outline", "soins", "soins"),
         ("Journal", "mdi:format-list-bulleted", "journal", "journal"),
         ("Synthèse", "mdi:chart-timeline", "synthese", "synthese"),
     )
@@ -325,13 +336,22 @@ def saisir() -> list[Card]:
     age = (
         f"{{% set d = states('{AGE}')|int(-1) %}}"
         "{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14"
-        " else d // 7 ~ ' semaines' if d < 61"
+        " else d // 7 ~ ' sem.' if d < 61"
         " else (d / 30.44)|int ~ ' mois' }}{% endif %}"
     )
     header = heading(f"{{{{ {attr(AGE, 'baby_name')} or 'Gouzi' }}}}") | {
         "icon": "mdi:baby-face-outline",
         "sub_button": [
             sub(age, show_background=False),
+            # L'adresse racine ouvre le dashboard par défaut de chaque compte.
+            sub(
+                "Accueil",
+                "mdi:home-outline",
+                go("/"),
+                show_background=False,
+                css_class="accueil",
+            )
+            | {"show_name": False},
             sub(
                 "Réglages",
                 "mdi:cog-outline",
@@ -347,8 +367,9 @@ def saisir() -> list[Card]:
 .bubble-icon {{ display: none !important; }}
 .bubble-line {{ background: transparent; }}
 .bubble-sub-button {{ font-size: 14px; color: var(--gouzi-encre-douce); }}
-.reglages {{ width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }}
-.reglages .bubble-sub-button-icon {{ display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }}
+.bubble-sub-button-container {{ gap: 0 !important; }}
+.accueil, .reglages {{ width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }}
+.accueil .bubble-sub-button-icon, .reglages .bubble-sub-button-icon {{ display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }}
 {{% if user not in ({attr(AGE, "parents")} or []) %}}.reglages {{ display: none !important; }}{{% endif %}}
 """
         ),
@@ -411,11 +432,22 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-repas); --bubble-bu
         tap=act("demarrer", type="breastfeeding"),
         visibility=[shown("tetee"), when(TIMER, "none")],
     )
+    # Un biberon se corrige facilement pendant 3 heures, puis dans le journal.
+    drunk = (
+        f"{{% set b = {attr(MEAL, 'type')} == 'bottle'"
+        f" and now() - states('{MEAL}')|as_datetime < timedelta(hours=3) %}}"
+    )
     bottle = button(
         "Biberon",
         "mdi:baby-bottle-outline",
         entity=MEAL,
-        text="en ml, un appui enregistre",
+        text=(
+            drunk
+            + f"{{% if b %}}{{{{ {attr(MEAL, 'value')}|int }}}} ml bus à "
+            + hour(attr(MEAL, "started_at"))
+            + "{% else %}en ml, un appui enregistre{% endif %}"
+        ),
+        tap=go("#gouzi-biberon"),
         rows=2,
         visibility=[shown("biberon")],
         sub_button=bottom(
@@ -427,12 +459,25 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-repas); --bubble-bu
                 )
                 for i in range(1, 5)
             )
-        ),
+        )
+        | {
+            "main": [
+                sub(name, icon, act("ajuster", amount=amount), css_class="ajuster")
+                | {"show_name": False}
+                for name, icon, amount in (
+                    ("Moins 10 ml", "mdi:minus", -10),
+                    ("Plus 10 ml", "mdi:plus", 10),
+                )
+            ]
+        },
         styles="""\
 ha-card { --bubble-button-icon-background-color: var(--gouzi-repas); --bubble-sub-button-background-color: var(--gouzi-repas-voile); }
 .bubble-icon { color: var(--gouzi-on-repas) !important; }
 .bubble-sub-button { font-size: 18px; font-weight: 700; }
-""",
+.ajuster { width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }
+"""
+        + drunk
+        + "{% if not b %}.ajuster { display: none !important; }{% endif %}\n",
     )
     diapers = row(
         [
@@ -501,8 +546,29 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-
 .bubble-name, .bubble-state {{ color: var(--gouzi-on-prune); }}{{% endif %}}
 """,
     )
+    relay = f"{{% set r = (({attr(JOURNAL, 'relay')} or {{}}).get(user)) %}}"
+    # Toujours là, même sans nouveauté : les boutons ne bougent pas après un appui.
+    handover = button(
+        relay + "Relais{% if r %} : {{ r.count }} à lire{% endif %}",
+        "mdi:account-switch-outline",
+        entity=JOURNAL,
+        text=relay + "{{ r.text if r else 'rien depuis votre dernière saisie' }}",
+        tap=go("#gouzi-relais"),
+        visibility=[shown("relais")],
+        styles="""\
+.bubble-state { overflow: hidden; text-overflow: ellipsis; white-space: nowrap !important; }
+""",
+    )
+    morning = night(
+        visibility=[
+            shown("resume_nuit"),
+            test(f"{attr(NIGHT, 'morning')} and not {attr(NIGHT, 'empty')}"),
+        ],
+        tap=go("synthese"),
+    )
     return [
         header,
+        morning,
         tile(
             MEAL,
             f"{{% if {feeding} %}}{since(f"states('{MEAL}')")}{{% else %}}en cours{{% endif %}}",
@@ -524,6 +590,7 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-
             "sommeil",
             "sommeil",
         ),
+        handover,
         timer,
         start,
         bottle,
@@ -534,6 +601,157 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-
         forms("past"),
         undo(),
         navigation("Saisir"),
+    ]
+
+
+def count(entity: str, name: str, word: str) -> str:
+    """Écrire un nombre et son nom, au pluriel si besoin."""
+    return (
+        f"{{% set n = {attr(entity, name)}|int(0) %}}"
+        f"{{{{ n ~ ' {word}' ~ ('s' if n > 1 else '') }}}}"
+    )
+
+
+def night(**more: Any) -> Card:
+    """La nuit dernière en une carte."""
+    return button(
+        "Nuit : " + span(f"states('{NIGHT}')"),
+        "mdi:weather-night",
+        domain="sommeil",
+        entity=NIGHT,
+        text=", ".join(
+            (
+                count(NIGHT, "breastfeedings", "tétée"),
+                count(NIGHT, "bottles", "biberon"),
+                count(NIGHT, "diapers", "couche"),
+                count(NIGHT, "wakings", "réveil"),
+            )
+        ),
+        **more,
+    )
+
+
+def soins() -> list[Card]:
+    """Soins, médicaments, mesures et notes."""
+
+    def last(entity: str, nothing: str) -> str:
+        return (
+            f"{{% if {attr(entity, 'started_at')} %}}dernier : "
+            + hour(attr(entity, "started_at"))
+            + f", {{{{ {attr(entity, 'author')} }}}}{{% else %}}{nothing}{{% endif %}}"
+        )
+
+    def favorite(index: int) -> Card:
+        found = (
+            f"{{% set f = ({attr(MEDICINES, 'favorites')} or [])[{index}:{index + 1}]"
+            "|first|default({'name': '', 'dose': '', 'last': {}}) %}"
+        )
+        return button(
+            found + "{{ f.name }}",
+            "mdi:medication-outline",
+            entity=MEDICINES,
+            text=(
+                found
+                + "{% if f.dose %}{{ f.dose }}, {% endif %}"
+                + "{% if f.last %}dernière prise : "
+                + hour("f.last.started_at")
+                + ", {{ f.last.author }}{% else %}pas encore donné{% endif %}"
+            ),
+            tap=act("enregistrer", type="medicine", preset=index + 1),
+            visibility=[
+                shown("medicaments"),
+                test(f"({attr(MEDICINES, 'favorites')} or [])|length > {index}"),
+            ],
+        )
+
+    def measure(name: str, icon: str, object_id: str, kind: str) -> Card:
+        entity = f"sensor.gouzi_{object_id}"
+        fever = f"{{% if {attr(entity, 'fever')} %}}"
+        return button(
+            f"{{{{ {attr(entity, 'text')} or '–' }}}}",
+            icon,
+            entity=entity,
+            text=(
+                f"{name}{{% set t = ({attr(entity, 'started_at')})|as_datetime(none) %}}"
+                "{% if t %} {{ (t|as_local).strftime('%d/%m') }}{% endif %}"
+            ),
+            tap=go(f"#gouzi-mesure-{kind}"),
+            columns=6,
+            visibility=[shown("mesures")],
+            styles=".bubble-name { font-size: 22px; line-height: 26px; }\n"
+            + fever
+            + """\
+ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bubble-button-icon-background-color: var(--gouzi-alerte); }
+.bubble-icon { color: var(--gouzi-on-alerte) !important; }
+.bubble-name { color: var(--gouzi-alerte-encre); }{% endif %}
+""",
+        )
+
+    minutes = f"{{{{ {attr(TUMMY, 'today')}|int(0) }}}} min aujourd'hui"
+    return [
+        heading("Soins"),
+        button(
+            "Bain",
+            "mdi:bathtub-outline",
+            entity=BATH,
+            text=last(BATH, "pas encore noté"),
+            tap=act("enregistrer", type="bath"),
+            visibility=[shown("bain")],
+        ),
+        button(
+            "Soin du cordon",
+            "mdi:bandage",
+            entity=CORD,
+            text=last(CORD, "pas encore noté"),
+            tap=act("enregistrer", type="cord", subtype="cord_care"),
+            rows=2,
+            visibility=[when(CORD, "on")],
+            sub_button=bottom(
+                sub(
+                    "Cordon tombé",
+                    "mdi:party-popper",
+                    act("enregistrer", type="cord", subtype="cord_fallen"),
+                )
+            ),
+            styles="""\
+.bubble-sub-button { background: var(--gouzi-creux) !important; color: var(--gouzi-encre); font-size: 16px; font-weight: 700; }
+""",
+        ),
+        button(
+            "Tummy time",
+            "mdi:baby",
+            entity=TUMMY,
+            text="toucher pour démarrer, " + minutes,
+            tap=act("demarrer", type="tummy_time"),
+            visibility=[shown("tummy_time"), when(TUMMY, "off")],
+        ),
+        button(
+            "Fin du tummy time",
+            "mdi:stop",
+            entity=TUMMY,
+            text="depuis " + since(attr(TUMMY, "started_at")),
+            tap=act("terminer", type="tummy_time"),
+            hold_action=go("#gouzi-tummy"),
+            visibility=[shown("tummy_time"), when(TUMMY, "on")],
+            styles="""\
+ha-card { --bubble-button-main-background-color: var(--gouzi-prune); --bubble-button-icon-background-color: var(--gouzi-on-prune); }
+.bubble-icon { color: var(--gouzi-prune) !important; }
+.bubble-name, .bubble-state { color: var(--gouzi-on-prune); }
+""",
+        ),
+        heading("Médicaments", visibility=[shown("medicaments")]),
+        *(favorite(index) for index in range(6)),
+        forms("medicine", visibility=[shown("medicaments")]),
+        heading("Mesures", visibility=[shown("mesures")]),
+        measure("temp.", "mdi:thermometer", "temperature", "temperature"),
+        measure("poids", "mdi:scale-bathroom", "poids", "weight"),
+        measure("taille", "mdi:human-male-height", "taille", "height"),
+        measure("crâne", "mdi:tape-measure", "perimetre_cranien", "head"),
+        heading("Notes", visibility=[shown("notes")]),
+        # Cette carte ouvre aussi les mesures et les détails : toujours présente.
+        forms("note", "past"),
+        undo(),
+        navigation("Soins"),
     ]
 
 
@@ -630,7 +848,11 @@ ha-card { --bubble-button-main-background-color: transparent; --bubble-button-ic
         {
             "type": "calendar",
             "initial_view": "listWeek",
-            "entities": ["calendar.gouzi_journal"],
+            # HA donne à chaque calendrier sa couleur, dans l'ordre, prise dans le thème.
+            "entities": [
+                f"calendar.gouzi_{name}"
+                for name in ("repas", "couches", "sommeil", "suivi")
+            ],
             "grid_options": {"columns": 12, "rows": 8},
         },
         undo(),
@@ -655,12 +877,7 @@ def synthese() -> list[Card]:
 
     diapers, sleep = "sensor.gouzi_couches_jour", "sensor.gouzi_sommeil_jour"
 
-    def plural(name: str, word: str) -> str:
-        return (
-            f"{{% set n = {attr(diapers, name)}|int(0) %}}"
-            f"{{{{ n ~ ' {word}' ~ ('s' if n > 1 else '') }}}}"
-        )
-
+    logged = [shown("resume_nuit"), test(f"not {attr(NIGHT, 'empty')}")]
     return [
         heading("Aujourd'hui"),
         total(
@@ -681,7 +898,7 @@ def synthese() -> list[Card]:
         ),
         total(
             diapers,
-            plural("pees", "pipi") + ", " + plural("poops", "caca"),
+            count(diapers, "pees", "pipi") + ", " + count(diapers, "poops", "caca"),
             "mixte compte pour les deux",
             "mdi:water",
             "couches",
@@ -744,6 +961,44 @@ def synthese() -> list[Card]:
                 }
             ],
         ),
+        heading("La nuit dernière", visibility=logged),
+        night(visibility=logged),
+        total(
+            NIGHT,
+            span(attr(NIGHT, "longest_sleep")),
+            "d'affilée",
+            "mdi:sleep",
+            "sommeil",
+            None,
+        )
+        | {"visibility": logged},
+        total(
+            NIGHT,
+            f"{{{{ {attr(NIGHT, 'wakings')}|int(0) }}}}",
+            f"{{{{ 'réveils' if {attr(NIGHT, 'wakings')}|int(0) > 1 else 'réveil' }}}}",
+            "mdi:weather-sunset-up",
+            "sommeil",
+            None,
+        )
+        | {"visibility": logged},
+        total(
+            NIGHT,
+            span(attr(NIGHT, "breast_minutes")),
+            "au sein",
+            "mdi:mother-nurse",
+            "repas",
+            None,
+        )
+        | {"visibility": [*logged, shown("tetee")]},
+        total(
+            NIGHT,
+            f"{{{{ {attr(NIGHT, 'bottle_ml')}|int(0) }}}} ml",
+            "biberon",
+            "mdi:baby-bottle-outline",
+            "repas",
+            None,
+        )
+        | {"visibility": [*logged, shown("biberon")]},
         undo(),
         navigation("Synthèse"),
     ]
@@ -762,7 +1017,15 @@ def reglages() -> list[Card]:
         }
 
     return [
-        forms("identity", "trash"),
+        forms("identity", "favorites", "trash"),
+        button(
+            "Le cordon est tombé",
+            "mdi:bandage",
+            text=hour(attr(CORD, "started_at")) + ", supprimer pour revenir",
+            entity=CORD,
+            tap=go("#gouzi-cordon"),
+            visibility=[when(CORD, "off")],
+        ),
         rows(
             "Biberon",
             *(
@@ -785,11 +1048,19 @@ def reglages() -> list[Card]:
             (f"{SHOW}couches", "Couches"),
             (f"{SHOW}sommeil", "Sommeil"),
             (f"{SHOW}vitamine_d", "Vitamine D"),
+            (f"{SHOW}bain", "Bain"),
+            (f"{SHOW}tummy_time", "Tummy time"),
+            (f"{SHOW}medicaments", "Médicaments et vaccins"),
+            (f"{SHOW}mesures", "Mesures"),
+            (f"{SHOW}notes", "Notes"),
         ),
         rows(
             "Vues affichées",
+            (f"{SHOW}soins", "Soins"),
             (f"{SHOW}journal", "Journal"),
             (f"{SHOW}synthese", "Synthèse"),
+            (f"{SHOW}relais", "Relais"),
+            (f"{SHOW}resume_nuit", "Résumé de la nuit"),
         ),
         button(
             "Exporter",
@@ -894,6 +1165,7 @@ def build() -> str:
         "title": "Bébé",
         "views": [
             view("Bébé", "saisir", saisir(), icon="mdi:baby-face-outline"),
+            view("Soins", "soins", soins(), **hidden),
             view("Journal", "journal", journal(), **hidden),
             view("Synthèse", "synthese", synthese(), **hidden),
             view("Réglages", "reglages", reglages(), **hidden),

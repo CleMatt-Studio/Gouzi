@@ -32,6 +32,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
         ("day", {probatio.Required("day"): cv.date}, _day),
         ("trash", {}, _trash),
         ("identity", {}, _identity),
+        ("relay", {}, _relay),
     ):
         command = f"{DOMAIN}/{name}"
         websocket_api.async_register_command(
@@ -101,6 +102,18 @@ async def _trash(
     entries = await hass.async_add_executor_job(gouzi.store.trash, gouzi.baby.id)
     entries.sort(key=lambda entry: entry.updated_at, reverse=True)
     return _rows(gouzi, entries, connection)
+
+
+async def _relay(
+    hass: HomeAssistant, gouzi: Gouzi, connection: ActiveConnection, msg: Message
+) -> list[dict[str, Any]]:
+    """Lire ce que les autres ont noté depuis ma dernière saisie, notes comprises."""
+    entries = gouzi.data.unseen(connection.user.id)
+    entries.sort(key=lambda entry: entry.started_at, reverse=True)
+    rows = _rows(gouzi, entries, connection)
+    return [
+        row | {"note": entry.note} for row, entry in zip(rows, entries, strict=True)
+    ]
 
 
 async def _identity(

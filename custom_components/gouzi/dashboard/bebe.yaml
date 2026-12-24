@@ -23,16 +23,26 @@ views:
         .bubble-icon { display: none !important; }
         .bubble-line { background: transparent; }
         .bubble-sub-button { font-size: 14px; color: var(--gouzi-encre-douce); }
-        .reglages { width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }
-        .reglages .bubble-sub-button-icon { display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-container { gap: 0 !important; }
+        .accueil, .reglages { width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }
+        .accueil .bubble-sub-button-icon, .reglages .bubble-sub-button-icon { display: flex !important; --mdc-icon-size: 24px; color: var(--gouzi-encre-douce); }
         {% if user not in (state_attr('sensor.gouzi_age', 'parents') or []) %}.reglages { display: none !important; }{% endif %}
       sub_button:
-      - name: '{% set d = states(''sensor.gouzi_age'')|int(-1) %}{% if d >= 0 %}{{ d ~ ('' jour'' if d < 2 else '' jours'') if d < 14 else d // 7 ~ '' semaines'' if d < 61 else (d / 30.44)|int ~ '' mois'' }}{% endif %}'
+      - name: '{% set d = states(''sensor.gouzi_age'')|int(-1) %}{% if d >= 0 %}{{ d ~ ('' jour'' if d < 2 else '' jours'') if d < 14 else d // 7 ~ '' sem.'' if d < 61 else (d / 30.44)|int ~ '' mois'' }}{% endif %}'
         show_name: true
         show_icon: false
         show_background: false
         tap_action:
           action: none
+      - name: Accueil
+        show_name: false
+        show_icon: true
+        icon: mdi:home-outline
+        show_background: false
+        css_class: accueil
+        tap_action:
+          action: navigate
+          navigation_path: /
       - name: Réglages
         show_name: false
         show_icon: true
@@ -42,6 +52,37 @@ views:
         tap_action:
           action: navigate
           navigation_path: reglages
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_resume_nuit
+      name: 'Nuit : {% set m = (states(''sensor.gouzi_resume_nuit''))|int(0) %}{{ m ~ '' min'' if m < 60 else m // 60 ~ '' h '' ~ ''%02d'' % (m % 60) }}'
+      icon: mdi:weather-night
+      state_content: '{% set n = state_attr(''sensor.gouzi_resume_nuit'', ''breastfeedings'')|int(0) %}{{ n ~ '' tétée'' ~ (''s'' if n > 1 else '''') }}, {% set n = state_attr(''sensor.gouzi_resume_nuit'', ''bottles'')|int(0) %}{{ n ~ '' biberon'' ~ (''s'' if n > 1 else '''') }}, {% set n = state_attr(''sensor.gouzi_resume_nuit'', ''diapers'')|int(0) %}{{ n ~ '' couche'' ~ (''s'' if n > 1 else '''') }}, {% set n = state_attr(''sensor.gouzi_resume_nuit'', ''wakings'')|int(0) %}{{ n ~ '' réveil'' ~ (''s'' if n > 1 else '''') }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: synthese
+      tap_action:
+        action: navigate
+        navigation_path: synthese
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_resume_nuit
+        state: 'on'
+      - condition: template
+        value_template: '{{ state_attr(''sensor.gouzi_resume_nuit'', ''morning'') and not state_attr(''sensor.gouzi_resume_nuit'', ''empty'') }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
+        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
     - type: custom:bubble-card
       card_type: button
       card_layout: large
@@ -132,6 +173,36 @@ views:
         .bubble-name-container { margin: 0 !important; align-items: center; text-align: center; }
         .bubble-name { color: var(--gouzi-sommeil-encre); }
         .bubble-name, .bubble-state { width: 100%; text-align: center; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_journal
+      name: '{% set r = ((state_attr(''sensor.gouzi_journal'', ''relay'') or {}).get(user)) %}Relais{% if r %} : {{ r.count }} à lire{% endif %}'
+      icon: mdi:account-switch-outline
+      state_content: '{% set r = ((state_attr(''sensor.gouzi_journal'', ''relay'') or {}).get(user)) %}{{ r.text if r else ''rien depuis votre dernière saisie'' }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-relais'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-relais'
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_relais
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        .bubble-state { overflow: hidden; text-overflow: ellipsis; white-space: nowrap !important; }
     - type: custom:bubble-card
       card_type: button
       card_layout: large
@@ -257,13 +328,15 @@ views:
       entity: sensor.gouzi_dernier_repas
       name: Biberon
       icon: mdi:baby-bottle-outline
-      state_content: '{{ "en ml, un appui enregistre" }}'
+      state_content: '{% set b = state_attr(''sensor.gouzi_dernier_repas'', ''type'') == ''bottle'' and now() - states(''sensor.gouzi_dernier_repas'')|as_datetime < timedelta(hours=3) %}{% if b %}{{ state_attr(''sensor.gouzi_dernier_repas'', ''value'')|int }} ml bus à {% set t = (state_attr(''sensor.gouzi_dernier_repas'', ''started_at''))|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}{% else %}en ml, un appui enregistre{% endif %}'
       scrolling_effect: false
       button_action:
         tap_action:
-          action: none
+          action: navigate
+          navigation_path: '#gouzi-biberon'
       tap_action:
-        action: none
+        action: navigate
+        navigation_path: '#gouzi-biberon'
       grid_options:
         columns: 12
         rows: 2
@@ -273,7 +346,27 @@ views:
         entity: switch.gouzi_afficher_biberon
         state: 'on'
       sub_button:
-        main: []
+        main:
+        - name: Moins 10 ml
+          show_name: false
+          show_icon: true
+          icon: mdi:minus
+          css_class: ajuster
+          tap_action:
+            action: perform-action
+            perform_action: gouzi.ajuster
+            data:
+              amount: -10
+        - name: Plus 10 ml
+          show_name: false
+          show_icon: true
+          icon: mdi:plus
+          css_class: ajuster
+          tap_action:
+            action: perform-action
+            perform_action: gouzi.ajuster
+            data:
+              amount: 10
         bottom:
         - group:
           - name: '{{ states(''number.gouzi_biberon_1'')|int(0) }}'
@@ -321,6 +414,8 @@ views:
         ha-card { --bubble-button-icon-background-color: var(--gouzi-repas); --bubble-sub-button-background-color: var(--gouzi-repas-voile); }
         .bubble-icon { color: var(--gouzi-on-repas) !important; }
         .bubble-sub-button { font-size: 18px; font-weight: 700; }
+        .ajuster { width: 48px; min-width: 48px; height: 48px; padding: 0; justify-content: center; }
+        {% set b = state_attr('sensor.gouzi_dernier_repas', 'type') == 'bottle' and now() - states('sensor.gouzi_dernier_repas')|as_datetime < timedelta(hours=3) %}{% if not b %}.ajuster { display: none !important; }{% endif %}
     - type: custom:bubble-card
       card_type: sub-buttons
       hide_main_background: true
@@ -557,6 +652,707 @@ views:
               action: navigate
               navigation_path: saisir
             css_class: actif
+          - name: Soins
+            show_name: true
+            show_icon: true
+            icon: mdi:heart-outline
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: soins
+            visibility:
+            - condition: state
+              entity: switch.gouzi_afficher_soins
+              state: 'on'
+          - name: Journal
+            show_name: true
+            show_icon: true
+            icon: mdi:format-list-bulleted
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: journal
+            visibility:
+            - condition: state
+              entity: switch.gouzi_afficher_journal
+              state: 'on'
+          - name: Synthèse
+            show_name: true
+            show_icon: true
+            icon: mdi:chart-timeline
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: synthese
+            visibility:
+            - condition: state
+              entity: switch.gouzi_afficher_synthese
+              state: 'on'
+      footer_mode: true
+      styles: |
+        ha-card { --bubble-sub-button-background-color: transparent; --bubble-sub-button-height: 52px; --bubble-footer-box-shadow: none; }
+        .bubble-container { height: 60px !important; }
+        .bubble-sub-button-bottom-container { margin: 0 4px 4px; width: calc(100% - 8px); }
+        .bubble-sub-button { font-size: 14px; font-weight: 500; color: var(--gouzi-encre-douce); }
+        .actif { background: var(--gouzi-prune) !important; color: var(--gouzi-on-prune) !important; }
+- title: Soins
+  path: soins
+  type: sections
+  theme: Gouzi
+  max_columns: 1
+  subview: true
+  sections:
+  - type: grid
+    cards:
+    - type: custom:bubble-card
+      card_type: separator
+      name: Soins
+      icon: mdi:circle
+      grid_options:
+        columns: 12
+        rows: 0.8
+      styles: |
+        .bubble-icon { display: none !important; }
+        .bubble-line { background: transparent; }
+        .bubble-name { font-size: 22px; font-weight: 800; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_dernier_bain
+      name: Bain
+      icon: mdi:bathtub-outline
+      state_content: '{% if state_attr(''sensor.gouzi_dernier_bain'', ''started_at'') %}dernier : {% set t = (state_attr(''sensor.gouzi_dernier_bain'', ''started_at''))|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ state_attr(''sensor.gouzi_dernier_bain'', ''author'') }}{% else %}pas encore noté{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: bath
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: bath
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_bain
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: binary_sensor.gouzi_cordon
+      name: Soin du cordon
+      icon: mdi:bandage
+      state_content: '{% if state_attr(''binary_sensor.gouzi_cordon'', ''started_at'') %}dernier : {% set t = (state_attr(''binary_sensor.gouzi_cordon'', ''started_at''))|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ state_attr(''binary_sensor.gouzi_cordon'', ''author'') }}{% else %}pas encore noté{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: cord
+            subtype: cord_care
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: cord
+          subtype: cord_care
+      grid_options:
+        columns: 12
+        rows: 2
+      rows: 2
+      visibility:
+      - condition: state
+        entity: binary_sensor.gouzi_cordon
+        state: 'on'
+      sub_button:
+        main: []
+        bottom:
+        - group:
+          - name: Cordon tombé
+            show_name: true
+            show_icon: true
+            icon: mdi:party-popper
+            tap_action:
+              action: perform-action
+              perform_action: gouzi.enregistrer
+              data:
+                type: cord
+                subtype: cord_fallen
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        .bubble-sub-button { background: var(--gouzi-creux) !important; color: var(--gouzi-encre); font-size: 16px; font-weight: 700; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: binary_sensor.gouzi_tummy_time
+      name: Tummy time
+      icon: mdi:baby
+      state_content: toucher pour démarrer, {{ state_attr('binary_sensor.gouzi_tummy_time', 'today')|int(0) }} min aujourd'hui
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.demarrer
+          data:
+            type: tummy_time
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.demarrer
+        data:
+          type: tummy_time
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_tummy_time
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.gouzi_tummy_time
+        state: 'off'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: binary_sensor.gouzi_tummy_time
+      name: Fin du tummy time
+      icon: mdi:stop
+      state_content: depuis {% set t = (state_attr('binary_sensor.gouzi_tummy_time', 'started_at'))|as_datetime(none) %}{% if t %}{% set m = ((now() - t).total_seconds() / 60)|int(0) %}{{ m ~ ' min' if m < 60 else m // 60 ~ ' h ' ~ '%02d' % (m % 60) }}{% else %}–{% endif %}
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.terminer
+          data:
+            type: tummy_time
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.terminer
+        data:
+          type: tummy_time
+      grid_options:
+        columns: 12
+        rows: 1
+      hold_action:
+        action: navigate
+        navigation_path: '#gouzi-tummy'
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_tummy_time
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.gouzi_tummy_time
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        ha-card { --bubble-button-main-background-color: var(--gouzi-prune); --bubble-button-icon-background-color: var(--gouzi-on-prune); }
+        .bubble-icon { color: var(--gouzi-prune) !important; }
+        .bubble-name, .bubble-state { color: var(--gouzi-on-prune); }
+    - type: custom:bubble-card
+      card_type: separator
+      name: Médicaments
+      icon: mdi:circle
+      grid_options:
+        columns: 12
+        rows: 0.8
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+      styles: |
+        .bubble-icon { display: none !important; }
+        .bubble-line { background: transparent; }
+        .bubble-name { font-size: 22px; font-weight: 800; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_medicaments
+      name: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[0:1]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{{ f.name }}'
+      icon: mdi:medication-outline
+      state_content: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[0:1]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{% if f.dose %}{{ f.dose }}, {% endif %}{% if f.last %}dernière prise : {% set t = (f.last.started_at)|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ f.last.author }}{% else %}pas encore donné{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: medicine
+            preset: 1
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: medicine
+          preset: 1
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+      - condition: template
+        value_template: '{{ (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])|length > 0 }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_medicaments
+      name: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[1:2]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{{ f.name }}'
+      icon: mdi:medication-outline
+      state_content: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[1:2]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{% if f.dose %}{{ f.dose }}, {% endif %}{% if f.last %}dernière prise : {% set t = (f.last.started_at)|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ f.last.author }}{% else %}pas encore donné{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: medicine
+            preset: 2
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: medicine
+          preset: 2
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+      - condition: template
+        value_template: '{{ (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])|length > 1 }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_medicaments
+      name: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[2:3]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{{ f.name }}'
+      icon: mdi:medication-outline
+      state_content: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[2:3]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{% if f.dose %}{{ f.dose }}, {% endif %}{% if f.last %}dernière prise : {% set t = (f.last.started_at)|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ f.last.author }}{% else %}pas encore donné{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: medicine
+            preset: 3
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: medicine
+          preset: 3
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+      - condition: template
+        value_template: '{{ (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])|length > 2 }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_medicaments
+      name: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[3:4]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{{ f.name }}'
+      icon: mdi:medication-outline
+      state_content: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[3:4]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{% if f.dose %}{{ f.dose }}, {% endif %}{% if f.last %}dernière prise : {% set t = (f.last.started_at)|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ f.last.author }}{% else %}pas encore donné{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: medicine
+            preset: 4
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: medicine
+          preset: 4
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+      - condition: template
+        value_template: '{{ (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])|length > 3 }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_medicaments
+      name: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[4:5]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{{ f.name }}'
+      icon: mdi:medication-outline
+      state_content: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[4:5]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{% if f.dose %}{{ f.dose }}, {% endif %}{% if f.last %}dernière prise : {% set t = (f.last.started_at)|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ f.last.author }}{% else %}pas encore donné{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: medicine
+            preset: 5
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: medicine
+          preset: 5
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+      - condition: template
+        value_template: '{{ (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])|length > 4 }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_medicaments
+      name: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[5:6]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{{ f.name }}'
+      icon: mdi:medication-outline
+      state_content: '{% set f = (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])[5:6]|first|default({''name'': '''', ''dose'': '''', ''last'': {}}) %}{% if f.dose %}{{ f.dose }}, {% endif %}{% if f.last %}dernière prise : {% set t = (f.last.started_at)|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, {{ f.last.author }}{% else %}pas encore donné{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.enregistrer
+          data:
+            type: medicine
+            preset: 6
+      tap_action:
+        action: perform-action
+        perform_action: gouzi.enregistrer
+        data:
+          type: medicine
+          preset: 6
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+      - condition: template
+        value_template: '{{ (state_attr(''sensor.gouzi_medicaments'', ''favorites'') or [])|length > 5 }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:gouzi-card
+      buttons:
+      - medicine
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_medicaments
+        state: 'on'
+    - type: custom:bubble-card
+      card_type: separator
+      name: Mesures
+      icon: mdi:circle
+      grid_options:
+        columns: 12
+        rows: 0.8
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_mesures
+        state: 'on'
+      styles: |
+        .bubble-icon { display: none !important; }
+        .bubble-line { background: transparent; }
+        .bubble-name { font-size: 22px; font-weight: 800; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_temperature
+      name: '{{ state_attr(''sensor.gouzi_temperature'', ''text'') or ''–'' }}'
+      icon: mdi:thermometer
+      state_content: temp.{% set t = (state_attr('sensor.gouzi_temperature', 'started_at'))|as_datetime(none) %}{% if t %} {{ (t|as_local).strftime('%d/%m') }}{% endif %}
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-mesure-temperature'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-mesure-temperature'
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_mesures
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        .bubble-name { font-size: 22px; line-height: 26px; }
+        {% if state_attr('sensor.gouzi_temperature', 'fever') %}ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bubble-button-icon-background-color: var(--gouzi-alerte); }
+        .bubble-icon { color: var(--gouzi-on-alerte) !important; }
+        .bubble-name { color: var(--gouzi-alerte-encre); }{% endif %}
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_poids
+      name: '{{ state_attr(''sensor.gouzi_poids'', ''text'') or ''–'' }}'
+      icon: mdi:scale-bathroom
+      state_content: poids{% set t = (state_attr('sensor.gouzi_poids', 'started_at'))|as_datetime(none) %}{% if t %} {{ (t|as_local).strftime('%d/%m') }}{% endif %}
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-mesure-weight'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-mesure-weight'
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_mesures
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        .bubble-name { font-size: 22px; line-height: 26px; }
+        {% if state_attr('sensor.gouzi_poids', 'fever') %}ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bubble-button-icon-background-color: var(--gouzi-alerte); }
+        .bubble-icon { color: var(--gouzi-on-alerte) !important; }
+        .bubble-name { color: var(--gouzi-alerte-encre); }{% endif %}
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_taille
+      name: '{{ state_attr(''sensor.gouzi_taille'', ''text'') or ''–'' }}'
+      icon: mdi:human-male-height
+      state_content: taille{% set t = (state_attr('sensor.gouzi_taille', 'started_at'))|as_datetime(none) %}{% if t %} {{ (t|as_local).strftime('%d/%m') }}{% endif %}
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-mesure-height'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-mesure-height'
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_mesures
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        .bubble-name { font-size: 22px; line-height: 26px; }
+        {% if state_attr('sensor.gouzi_taille', 'fever') %}ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bubble-button-icon-background-color: var(--gouzi-alerte); }
+        .bubble-icon { color: var(--gouzi-on-alerte) !important; }
+        .bubble-name { color: var(--gouzi-alerte-encre); }{% endif %}
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_perimetre_cranien
+      name: '{{ state_attr(''sensor.gouzi_perimetre_cranien'', ''text'') or ''–'' }}'
+      icon: mdi:tape-measure
+      state_content: crâne{% set t = (state_attr('sensor.gouzi_perimetre_cranien', 'started_at'))|as_datetime(none) %}{% if t %} {{ (t|as_local).strftime('%d/%m') }}{% endif %}
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-mesure-head'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-mesure-head'
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_mesures
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        .bubble-name { font-size: 22px; line-height: 26px; }
+        {% if state_attr('sensor.gouzi_perimetre_cranien', 'fever') %}ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bubble-button-icon-background-color: var(--gouzi-alerte); }
+        .bubble-icon { color: var(--gouzi-on-alerte) !important; }
+        .bubble-name { color: var(--gouzi-alerte-encre); }{% endif %}
+    - type: custom:bubble-card
+      card_type: separator
+      name: Notes
+      icon: mdi:circle
+      grid_options:
+        columns: 12
+        rows: 0.8
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_notes
+        state: 'on'
+      styles: |
+        .bubble-icon { display: none !important; }
+        .bubble-line { background: transparent; }
+        .bubble-name { font-size: 22px; font-weight: 800; }
+    - type: custom:gouzi-card
+      buttons:
+      - note
+      - past
+    - type: custom:bubble-card
+      card_type: sub-buttons
+      hide_main_background: false
+      sub_button:
+        main: []
+        bottom:
+        - group:
+          - name: '{% set tap = (state_attr(''binary_sensor.gouzi_annulation_possible'', ''taps'') or {}).get(user) %}{{ tap.label if tap else '''' }}'
+            show_name: true
+            show_icon: true
+            icon: mdi:check
+            state_background: false
+            scrolling_effect: false
+            tap_action:
+              action: navigate
+              navigation_path: '#gouzi-details'
+          - name: Annuler
+            show_name: true
+            show_icon: false
+            css_class: annuler
+            fill_width: false
+            tap_action:
+              action: perform-action
+              perform_action: gouzi.annuler
+      footer_mode: true
+      footer_bottom_offset: 88
+      visibility:
+      - condition: state
+        entity: binary_sensor.gouzi_annulation_possible
+        state: 'on'
+      styles: |
+        ha-card { --bubble-sub-button-background-color: transparent; --bubble-footer-box-shadow: none; }
+        .bubble-container { height: 56px !important; background: var(--gouzi-encre) !important; }
+        .bubble-container::before { display: none; }
+        .bubble-sub-button-bottom-container { margin: 0 4px; width: calc(100% - 8px); }
+        .bubble-sub-button { color: var(--gouzi-carte); font-size: 16px; }
+        .annuler { background: var(--gouzi-carte) !important; color: var(--gouzi-encre) !important; font-size: 18px; font-weight: 700; }
+        {% set tap = (state_attr('binary_sensor.gouzi_annulation_possible', 'taps') or {}).get(user) %}{% if not tap %}ha-card { display: none !important; }{% endif %}
+    - type: custom:bubble-card
+      card_type: sub-buttons
+      hide_main_background: false
+      sub_button:
+        main: []
+        bottom:
+        - group:
+          - name: Saisir
+            show_name: true
+            show_icon: true
+            icon: mdi:plus-circle-outline
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: saisir
+          - name: Soins
+            show_name: true
+            show_icon: true
+            icon: mdi:heart-outline
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: soins
+            css_class: actif
+            visibility:
+            - condition: state
+              entity: switch.gouzi_afficher_soins
+              state: 'on'
           - name: Journal
             show_name: true
             show_icon: true
@@ -953,7 +1749,10 @@ views:
     - type: calendar
       initial_view: listWeek
       entities:
-      - calendar.gouzi_journal
+      - calendar.gouzi_repas
+      - calendar.gouzi_couches
+      - calendar.gouzi_sommeil
+      - calendar.gouzi_suivi
       grid_options:
         columns: 12
         rows: 8
@@ -1010,6 +1809,18 @@ views:
             tap_action:
               action: navigate
               navigation_path: saisir
+          - name: Soins
+            show_name: true
+            show_icon: true
+            icon: mdi:heart-outline
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: soins
+            visibility:
+            - condition: state
+              entity: switch.gouzi_afficher_soins
+              state: 'on'
           - name: Journal
             show_name: true
             show_icon: true
@@ -1320,6 +2131,182 @@ views:
         .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
         .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
     - type: custom:bubble-card
+      card_type: separator
+      name: La nuit dernière
+      icon: mdi:circle
+      grid_options:
+        columns: 12
+        rows: 0.8
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_resume_nuit
+        state: 'on'
+      - condition: template
+        value_template: '{{ not state_attr(''sensor.gouzi_resume_nuit'', ''empty'') }}'
+      styles: |
+        .bubble-icon { display: none !important; }
+        .bubble-line { background: transparent; }
+        .bubble-name { font-size: 22px; font-weight: 800; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_resume_nuit
+      name: 'Nuit : {% set m = (states(''sensor.gouzi_resume_nuit''))|int(0) %}{{ m ~ '' min'' if m < 60 else m // 60 ~ '' h '' ~ ''%02d'' % (m % 60) }}'
+      icon: mdi:weather-night
+      state_content: '{% set n = state_attr(''sensor.gouzi_resume_nuit'', ''breastfeedings'')|int(0) %}{{ n ~ '' tétée'' ~ (''s'' if n > 1 else '''') }}, {% set n = state_attr(''sensor.gouzi_resume_nuit'', ''bottles'')|int(0) %}{{ n ~ '' biberon'' ~ (''s'' if n > 1 else '''') }}, {% set n = state_attr(''sensor.gouzi_resume_nuit'', ''diapers'')|int(0) %}{{ n ~ '' couche'' ~ (''s'' if n > 1 else '''') }}, {% set n = state_attr(''sensor.gouzi_resume_nuit'', ''wakings'')|int(0) %}{{ n ~ '' réveil'' ~ (''s'' if n > 1 else '''') }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: none
+      tap_action:
+        action: none
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_resume_nuit
+        state: 'on'
+      - condition: template
+        value_template: '{{ not state_attr(''sensor.gouzi_resume_nuit'', ''empty'') }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
+        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_resume_nuit
+      name: '{% set m = (state_attr(''sensor.gouzi_resume_nuit'', ''longest_sleep''))|int(0) %}{{ m ~ '' min'' if m < 60 else m // 60 ~ '' h '' ~ ''%02d'' % (m % 60) }}'
+      icon: mdi:sleep
+      state_content: '{{ "d''affilée" }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: none
+      tap_action:
+        action: none
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_resume_nuit
+        state: 'on'
+      - condition: template
+        value_template: '{{ not state_attr(''sensor.gouzi_resume_nuit'', ''empty'') }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
+        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); }
+        .bubble-name { font-size: 24px; line-height: 28px; color: var(--gouzi-sommeil-encre); }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_resume_nuit
+      name: '{{ state_attr(''sensor.gouzi_resume_nuit'', ''wakings'')|int(0) }}'
+      icon: mdi:weather-sunset-up
+      state_content: '{{ ''réveils'' if state_attr(''sensor.gouzi_resume_nuit'', ''wakings'')|int(0) > 1 else ''réveil'' }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: none
+      tap_action:
+        action: none
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_resume_nuit
+        state: 'on'
+      - condition: template
+        value_template: '{{ not state_attr(''sensor.gouzi_resume_nuit'', ''empty'') }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
+        .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); }
+        .bubble-name { font-size: 24px; line-height: 28px; color: var(--gouzi-sommeil-encre); }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_resume_nuit
+      name: '{% set m = (state_attr(''sensor.gouzi_resume_nuit'', ''breast_minutes''))|int(0) %}{{ m ~ '' min'' if m < 60 else m // 60 ~ '' h '' ~ ''%02d'' % (m % 60) }}'
+      icon: mdi:mother-nurse
+      state_content: '{{ "au sein" }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: none
+      tap_action:
+        action: none
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_resume_nuit
+        state: 'on'
+      - condition: template
+        value_template: '{{ not state_attr(''sensor.gouzi_resume_nuit'', ''empty'') }}'
+      - condition: state
+        entity: switch.gouzi_afficher_tetee
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-repas-voile); --bubble-button-icon-background-color: var(--gouzi-repas); }
+        .bubble-icon { color: var(--gouzi-on-repas) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); }
+        .bubble-name { font-size: 24px; line-height: 28px; color: var(--gouzi-repas-encre); }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_resume_nuit
+      name: '{{ state_attr(''sensor.gouzi_resume_nuit'', ''bottle_ml'')|int(0) }} ml'
+      icon: mdi:baby-bottle-outline
+      state_content: '{{ "biberon" }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: none
+      tap_action:
+        action: none
+      grid_options:
+        columns: 6
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_resume_nuit
+        state: 'on'
+      - condition: template
+        value_template: '{{ not state_attr(''sensor.gouzi_resume_nuit'', ''empty'') }}'
+      - condition: state
+        entity: switch.gouzi_afficher_biberon
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-repas-voile); --bubble-button-icon-background-color: var(--gouzi-repas); }
+        .bubble-icon { color: var(--gouzi-on-repas) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); }
+        .bubble-name { font-size: 24px; line-height: 28px; color: var(--gouzi-repas-encre); }
+    - type: custom:bubble-card
       card_type: sub-buttons
       hide_main_background: false
       sub_button:
@@ -1372,6 +2359,18 @@ views:
             tap_action:
               action: navigate
               navigation_path: saisir
+          - name: Soins
+            show_name: true
+            show_icon: true
+            icon: mdi:heart-outline
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: soins
+            visibility:
+            - condition: state
+              entity: switch.gouzi_afficher_soins
+              state: 'on'
           - name: Journal
             show_name: true
             show_icon: true
@@ -1416,7 +2415,37 @@ views:
     - type: custom:gouzi-card
       buttons:
       - identity
+      - favorites
       - trash
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: binary_sensor.gouzi_cordon
+      name: Le cordon est tombé
+      icon: mdi:bandage
+      state_content: '{% set t = (state_attr(''binary_sensor.gouzi_cordon'', ''started_at''))|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set d = (now().date() - t.date()).days %}{{ '''' if d == 0 else ''hier à '' if d == 1 else t.strftime(''le %d/%m à '') }}{{ t.strftime(''%H:%M'') }}{% endif %}, supprimer pour revenir'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-cordon'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-cordon'
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: binary_sensor.gouzi_cordon
+        state: 'off'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
     - type: entities
       title: Biberon
       show_header_toggle: false
@@ -1457,16 +2486,32 @@ views:
         name: Sommeil
       - entity: switch.gouzi_afficher_vitamine_d
         name: Vitamine D
+      - entity: switch.gouzi_afficher_bain
+        name: Bain
+      - entity: switch.gouzi_afficher_tummy_time
+        name: Tummy time
+      - entity: switch.gouzi_afficher_medicaments
+        name: Médicaments et vaccins
+      - entity: switch.gouzi_afficher_mesures
+        name: Mesures
+      - entity: switch.gouzi_afficher_notes
+        name: Notes
       grid_options:
         columns: 12
     - type: entities
       title: Vues affichées
       show_header_toggle: false
       entities:
+      - entity: switch.gouzi_afficher_soins
+        name: Soins
       - entity: switch.gouzi_afficher_journal
         name: Journal
       - entity: switch.gouzi_afficher_synthese
         name: Synthèse
+      - entity: switch.gouzi_afficher_relais
+        name: Relais
+      - entity: switch.gouzi_afficher_resume_nuit
+        name: Résumé de la nuit
       grid_options:
         columns: 12
     - type: custom:bubble-card
@@ -1509,6 +2554,18 @@ views:
             tap_action:
               action: navigate
               navigation_path: saisir
+          - name: Soins
+            show_name: true
+            show_icon: true
+            icon: mdi:heart-outline
+            content_layout: icon-top
+            tap_action:
+              action: navigate
+              navigation_path: soins
+            visibility:
+            - condition: state
+              entity: switch.gouzi_afficher_soins
+              state: 'on'
           - name: Journal
             show_name: true
             show_icon: true

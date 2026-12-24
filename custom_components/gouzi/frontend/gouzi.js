@@ -8,6 +8,11 @@
  *   #gouzi-ligne-3     la troisième ligne du journal (la première est 1)
  *   #gouzi-chrono      la tétée en cours
  *   #gouzi-dodo        le dernier sommeil
+ *   #gouzi-biberon     le dernier repas, si c'est un biberon
+ *   #gouzi-tummy       le dernier tummy time
+ *   #gouzi-cordon      la saisie « Cordon tombé »
+ *   #gouzi-mesure      une mesure, ou #gouzi-mesure-weight pour le poids
+ *   #gouzi-medicament, #gouzi-note, #gouzi-favoris, #gouzi-relais
  *   #gouzi-apres-coup, #gouzi-ancien, #gouzi-corbeille, #gouzi-identite
  *
  * Ce qui est tapé reste sur ce téléphone jusqu'à « Enregistrer ». Les droits et
@@ -21,10 +26,27 @@ const TYPES = [
   ["diaper", "switch.gouzi_afficher_couches", "couches"],
   ["sleep", "switch.gouzi_afficher_sommeil", "sommeil"],
   ["vitamin_d", "switch.gouzi_afficher_vitamine_d", "prune"],
+  ["medicine", "switch.gouzi_afficher_medicaments", "prune"],
+  ["vaccine", "switch.gouzi_afficher_medicaments", "prune"],
+  ["bath", "switch.gouzi_afficher_bain", "prune"],
+  ["cord", "binary_sensor.gouzi_cordon", "prune"],
+  ["tummy_time", "switch.gouzi_afficher_tummy_time", "prune"],
+  ["temperature", "switch.gouzi_afficher_mesures", "prune"],
+  ["weight", "switch.gouzi_afficher_mesures", "prune"],
+  ["height", "switch.gouzi_afficher_mesures", "prune"],
+  ["head", "switch.gouzi_afficher_mesures", "prune"],
+  ["note", "switch.gouzi_afficher_notes", "prune"],
 ];
+const MEASURES = ["temperature", "weight", "height", "head"];
+const MEDICINES = ["medicine", "vaccine"];
+// Types sans deux côtés, mais avec une durée.
+const TIMED = ["sleep", "tummy_time"];
+const TEXTS = { medicine: ["name", "dose"], vaccine: ["name"] };
+const FAVORITES = 6;
 const SUBTYPES = {
   diaper: ["pee", "poop", "mixed", "change"],
   sleep: ["night", "nap"],
+  cord: ["cord_care", "cord_fallen"],
 };
 const DETAILS = {
   color: ["yellow", "green", "brown"],
@@ -36,6 +58,11 @@ const BUTTONS = {
   older: ["ancien", "mdi:calendar-search"],
   trash: ["corbeille", "mdi:delete-restore"],
   identity: ["identite", "mdi:account-edit-outline"],
+  measure: ["mesure", "mdi:scale-bathroom"],
+  medicine: ["medicament", "mdi:medication-outline"],
+  note: ["note", "mdi:note-text-outline"],
+  favorites: ["favoris", "mdi:medication-outline"],
+  relay: ["relais", "mdi:account-switch-outline"],
 };
 
 const STYLE = `
@@ -86,6 +113,9 @@ const STYLE = `
     background: var(--ha-card-background, var(--card-background-color));
   }
   textarea { min-height: 88px; resize: vertical; }
+  .stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 12px; }
+  .stepper input { text-align: center; }
+  .stepper button { min-height: 56px; border-radius: 18px; background: var(--secondary-background-color); }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
   .chip {
     position: relative; display: grid; place-items: center; min-height: 48px;
@@ -130,6 +160,21 @@ function icon(name) {
   return node;
 }
 
+// Une vue peut avoir plusieurs cartes : la première seule ouvre les formulaires.
+const cards = new Set();
+
+// Chargés une fois pour toutes les cartes : HA ne rend les textes qu'au premier appel.
+const texts = {};
+function loadTexts(hass) {
+  texts[hass.language] ??= Promise.all(
+    ["selector", "exceptions"].map((part) => hass.loadBackendTranslation(part, "gouzi")),
+  ).catch((error) => {
+    delete texts[hass.language];
+    throw error;
+  });
+  return texts[hass.language];
+}
+
 class GouziCard extends HTMLElement {
   constructor() {
     super();
@@ -167,6 +212,7 @@ class GouziCard extends HTMLElement {
   }
 
   connectedCallback() {
+    cards.add(this);
     window.addEventListener("location-changed", this._onLocation);
     window.addEventListener("popstate", this._onLocation);
     window.addEventListener("hashchange", this._onLocation);
@@ -177,15 +223,14 @@ class GouziCard extends HTMLElement {
     window.removeEventListener("location-changed", this._onLocation);
     window.removeEventListener("popstate", this._onLocation);
     window.removeEventListener("hashchange", this._onLocation);
-    this._dialog?.close();
+    this._close();
+    cards.delete(this);
+    for (const card of cards) card._followHash();
   }
 
   async _draw() {
     this._drawn = true;
-    const [localize] = await Promise.all([
-      this._hass.loadBackendTranslation("selector", "gouzi"),
-      this._hass.loadBackendTranslation("exceptions", "gouzi"),
-    ]);
+    const [localize] = await loadTexts(this._hass);
     this._localize = localize;
     this._dialog = h("dialog");
     this._dialog.addEventListener("cancel", (event) => {
@@ -254,7 +299,7 @@ class GouziCard extends HTMLElement {
   }
 
   async _followHash() {
-    if (!this._dialog) return;
+    if (!this._dialog || cards.values().next().value !== this) return;
     const hash = location.hash;
     if (!hash.startsWith(PREFIX)) {
       this._close();
@@ -266,6 +311,7 @@ class GouziCard extends HTMLElement {
     const opening = (this._opening = {});
     const current = () => this._opening === opening;
     const name = hash.slice(PREFIX.length);
+    const measure = /^mesure(?:-(\w+))?$/.exec(name);
     const line = /^ligne-(\d+)$/.exec(name);
     const entryId = line
       ? this._attribute("sensor.gouzi_journal", "entries")?.[line[1] - 1]?.entry_id
@@ -275,10 +321,22 @@ class GouziCard extends HTMLElement {
           ]?.entry_id,
           chrono: this._attribute("sensor.gouzi_chrono", "entry_id"),
           dodo: this._attribute("binary_sensor.gouzi_dort", "entry_id"),
+          biberon:
+            this._attribute("sensor.gouzi_dernier_repas", "type") === "bottle" &&
+            this._attribute("sensor.gouzi_dernier_repas", "entry_id"),
+          tummy: this._attribute("binary_sensor.gouzi_tummy_time", "entry_id"),
+          cordon:
+            this._hass.states["binary_sensor.gouzi_cordon"]?.state === "off" &&
+            this._attribute("binary_sensor.gouzi_cordon", "entry_id"),
         }[name];
     try {
       if (entryId) await this._openEntry(entryId, current);
       else if (name === "apres-coup") this._openPast();
+      else if (measure) this._openPast("open_measure", MEASURES, measure[1]);
+      else if (name === "medicament") this._openPast("open_medicine", MEDICINES);
+      else if (name === "note") this._openPast("open_note", ["note"]);
+      else if (name === "favoris") this._openFavorites();
+      else if (name === "relais") await this._openRelay(current);
       else if (name === "ancien") await this._openDay(current);
       else if (name === "corbeille") await this._openTrash(current);
       else if (name === "identite") await this._openIdentity(current);
@@ -494,7 +552,7 @@ class GouziCard extends HTMLElement {
     nodes.push(start.node);
     compare("started_at", () => start.input.value, start.input.value);
 
-    if (entry.type === "sleep" || running) {
+    if (TIMED.includes(entry.type) || running) {
       const end = this._input(this._t(running ? "end_forgotten" : "end"), {
         type: "datetime-local",
         required: !running,
@@ -510,10 +568,18 @@ class GouziCard extends HTMLElement {
       compare("left_minutes", () => read(left), read(left));
       compare("right_minutes", () => read(right), read(right));
     }
-    if (entry.type === "bottle") {
-      const amount = this._amount(entry.value);
+    if (entry.value !== null) {
+      const amount = this._value(entry.type, entry.value);
       nodes.push(amount.node);
       compare("value", () => Number(amount.input.value), entry.value);
+    }
+    if (TEXTS[entry.type]) {
+      const texts = this._texts(entry.type, entry.details);
+      nodes.push(...texts.nodes);
+      const before = JSON.stringify(texts.read());
+      readers.push((changes) => {
+        if (JSON.stringify(texts.read()) !== before) changes.details = texts.read();
+      });
     }
     if (entry.type === "diaper") {
       const chips = Object.entries(DETAILS).map(([name, values]) => [
@@ -546,9 +612,14 @@ class GouziCard extends HTMLElement {
         }
       });
     }
-    const note = h("textarea", { value: entry.note ?? "", rows: 2 });
-    nodes.push(h("label", { className: "field" }, h("span", {}, this._t("note")), note));
-    compare("note", () => note.value.trim() || null, entry.note ?? null);
+    const note = this._note(entry.type, entry.note);
+    nodes.push(note.node);
+    compare("note", () => note.input.value.trim() || null, entry.note ?? null);
+    if (entry.type === "note") {
+      const star = this._check("starred", entry.starred);
+      nodes.push(star.node);
+      compare("starred", () => star.input.checked, entry.starred);
+    }
     return {
       nodes,
       changes: () => {
@@ -568,24 +639,72 @@ class GouziCard extends HTMLElement {
     return { input, node: h("label", { className: "check" }, input, this._t(key)) };
   }
 
-  _amount(value) {
-    return this._input(this._t("amount"), {
+  _note(type, value) {
+    const input = h("textarea", { value: value ?? "", rows: type === "note" ? 4 : 2, required: type === "note" });
+    return { input, node: h("label", { className: "field" }, h("span", {}, this._t("note")), input) };
+  }
+
+  /** Nom et dose, écrits librement. */
+  _texts(type, details = {}) {
+    const fields = TEXTS[type].map((name) => [
+      name,
+      this._input(this._t(name), {
+        type: "text",
+        maxLength: 100,
+        required: type === "medicine" && name === "name",
+        value: details[name] ?? "",
+      }),
+    ]);
+    return {
+      nodes: fields.map(([, field]) => field.node),
+      read: () =>
+        Object.fromEntries(
+          fields.map(([name, field]) => [name, field.input.value.trim()]).filter(([, value]) => value),
+        ),
+    };
+  }
+
+  /** Quantité bue, avec moins et plus, ou valeur d'une mesure. */
+  _value(type, value) {
+    const bottle = type === "bottle";
+    const field = this._input(this._t(bottle ? "amount" : type), {
       type: "number",
-      inputMode: "numeric",
+      inputMode: "decimal",
       min: 1,
-      max: 500,
+      max: bottle ? 500 : 30000,
       step: "any",
       required: true,
       value: value ?? "",
     });
+    if (!bottle) return field;
+    const step = (key, name, amount) =>
+      h(
+        "button",
+        {
+          type: "button",
+          ariaLabel: this._t(key),
+          onclick: () => {
+            field.input.value = Math.max(1, Number(field.input.value) + amount);
+            this._touched = true;
+          },
+        },
+        icon(name),
+      );
+    const row = h("div", { className: "stepper" }, step("less", "mdi:minus", -10));
+    field.input.replaceWith(row);
+    row.append(field.input, step("more", "mdi:plus", 10));
+    return field;
   }
 
-  // Saisie après coup
+  // Saisie après coup, mesure, médicament et note
 
-  _openPast() {
-    const types = TYPES.filter(([, entityId]) => this._hass.states[entityId]?.state !== "off");
+  _openPast(title = "open_past", only = null, first = null) {
+    const types = TYPES.filter(
+      ([type, entityId]) =>
+        (!only || only.includes(type)) && this._hass.states[entityId]?.state !== "off",
+    );
     if (!types.length) {
-      this._show(this._t("open_past"), h("form", {}, h("p", { className: "hint" }, this._t("all_hidden"))));
+      this._show(this._t(title), h("form", {}, h("p", { className: "hint" }, this._t("all_hidden"))));
       return;
     }
     const body = h("div");
@@ -593,30 +712,50 @@ class GouziCard extends HTMLElement {
       type,
       SUBTYPES[type] ? this._t(type) : this._title({ type }),
     ]);
-    const chips = this._chips(this._t("what"), labels, types[0][0], {
+    const chosen = types.some(([type]) => type === first) ? first : types[0][0];
+    const chips = this._chips(this._t("what"), labels, chosen, {
       onChange: (type) => body.replaceChildren(this._pastForm(type, chips.node)),
     });
-    body.append(this._pastForm(types[0][0], chips.node));
-    this._show(this._t("open_past"), body);
+    body.append(this._pastForm(chosen, chips.node));
+    chips.node.hidden = types.length === 1;
+    this._show(this._t(title), body);
   }
 
   _pastForm(type, chooser) {
     const now = Date.now();
     const nodes = [chooser];
     const data = [];
-    if (type === "diaper") {
-      const kind = this._chips(this._t("kind"), this._subtypes(type), "pee");
+    if (type === "diaper" || type === "cord") {
+      const kind = this._chips(this._t("kind"), this._subtypes(type), SUBTYPES[type][0]);
       nodes.push(kind.node);
       data.push(() => ({ subtype: kind.value }));
+    }
+    // Ce qu'on vient écrire passe avant l'heure, qui est déjà la bonne.
+    if (type === "bottle" || MEASURES.includes(type)) {
+      const usual = type === "bottle" ? this._hass.states["number.gouzi_biberon_2"]?.state : null;
+      const amount = this._value(type, usual);
+      nodes.push(amount.node);
+      data.push(() => ({ value: Number(amount.input.value) }));
+    }
+    if (TEXTS[type]) {
+      const texts = this._texts(type);
+      nodes.push(...texts.nodes);
+      data.push(() => ({ details: texts.read() }));
+    }
+    const note = this._note(type);
+    if (type === "note") {
+      const star = this._check("starred", false);
+      nodes.push(note.node, star.node);
+      data.push(() => ({ starred: star.input.checked }));
     }
     const start = this._input(this._t("start"), {
       type: "datetime-local",
       required: true,
-      value: this._local(new Date(now - (type === "sleep" ? 3600e3 : 0))),
+      value: this._local(new Date(now - ({ sleep: 3600e3, tummy_time: 300e3 }[type] ?? 0))),
     });
     nodes.push(start.node);
     data.push(() => ({ started_at: start.input.value }));
-    if (type === "sleep") {
+    if (TIMED.includes(type)) {
       const end = this._input(this._t("end"), {
         type: "datetime-local",
         required: true,
@@ -643,14 +782,8 @@ class GouziCard extends HTMLElement {
         ...(right.input.value && { right_minutes: Number(right.input.value) }),
       }));
     }
-    if (type === "bottle") {
-      const amount = this._amount(this._hass.states["number.gouzi_biberon_2"]?.state);
-      nodes.push(amount.node);
-      data.push(() => ({ value: Number(amount.input.value) }));
-    }
-    const note = h("textarea", { rows: 2 });
-    nodes.push(h("label", { className: "field" }, h("span", {}, this._t("note")), note));
-    data.push(() => (note.value.trim() ? { note: note.value.trim() } : {}));
+    if (type !== "note") nodes.push(note.node);
+    data.push(() => (note.input.value.trim() ? { note: note.input.value.trim() } : {}));
     return this._form(nodes, this._t("save"), () =>
       this._act("enregistrer_apres_coup", Object.assign({ type }, ...data.map((read) => read()))),
     );
@@ -672,6 +805,7 @@ class GouziCard extends HTMLElement {
         { className: "text" },
         row.title,
         h("small", {}, [row.summary, row.author].filter(Boolean).join(", ")),
+        row.note ? h("small", {}, `« ${row.note} »`) : null,
       ),
       h("time", {}, this._local(new Date(row.started_at)).slice(11)),
     );
@@ -729,6 +863,49 @@ class GouziCard extends HTMLElement {
       list.append(node);
     }
     this._show(this._t("open_trash"), list);
+  }
+
+  // Relais et médicaments favoris
+
+  async _openRelay(current) {
+    const entries = await this._read("relay");
+    if (!current()) return;
+    const list = h("div", { className: "list" });
+    list.append(h("p", { className: "hint" }, this._t(entries.length ? "relay_hint" : "empty_relay")));
+    const open = (row) => () =>
+      this._openEntry(row.entry_id, current).catch((error) => list.append(this._problem(error)));
+    list.append(...entries.map((row) => this._row(row, open(row))));
+    this._show(this._t("open_relay"), list);
+  }
+
+  _openFavorites() {
+    const saved = this._attribute("sensor.gouzi_medicaments", "favorites") ?? [];
+    const lines = Array.from({ length: FAVORITES }, (_, index) =>
+      ["name", "dose"].map((key) =>
+        this._input(`${this._t(key)} ${index + 1}`, {
+          type: "text",
+          maxLength: 100,
+          value: saved[index]?.[key] ?? "",
+        }),
+      ),
+    );
+    this._show(
+      this._t("open_favorites"),
+      this._form(
+        [
+          h("p", { className: "hint" }, this._t("favorites_hint")),
+          ...lines.map((pair) => h("div", { className: "pair" }, ...pair.map((field) => field.node))),
+        ],
+        this._t("save"),
+        () =>
+          this._act("medicaments_favoris", {
+            favorites: lines
+              .map(([name, dose]) => ({ name: name.input.value.trim(), dose: dose.input.value.trim() }))
+              .filter(({ name }) => name)
+              .map(({ name, dose }) => (dose ? { name, dose } : { name })),
+          }),
+      ),
+    );
   }
 
   // Bébé et parents

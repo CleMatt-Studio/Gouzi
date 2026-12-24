@@ -17,12 +17,20 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .catalog import CATALOG
 from .entity import GouziEntity
 from .models import Entry
 from .runtime import Gouzi, GouziConfigEntry
 
 # Une couche n'a pas de durée, mais un événement doit en avoir une.
 _SHORTEST = timedelta(minutes=1)
+# HA donne une couleur par calendrier : il en faut un par partie du journal.
+GROUPS = {
+    "repas": "meals",
+    "couches": "diapers",
+    "sommeil": "sleep",
+    "suivi": "care",
+}
 
 
 async def async_setup_entry(
@@ -31,26 +39,48 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Ajouter le calendrier."""
-    async_add_entities([GouziCalendar(entry.runtime_data)])
+    gouzi = entry.runtime_data
+    async_add_entities(
+        [
+            GouziCalendar(gouzi, "journal"),
+            *(GouziCalendar(gouzi, *names) for names in GROUPS.items()),
+        ]
+    )
 
 
 class GouziCalendar(GouziEntity, CalendarEntity):
     """Toutes les saisies, sans limite de temps."""
 
-    def __init__(self, gouzi: Gouzi) -> None:
-        """Préparer le calendrier."""
+    def __init__(self, gouzi: Gouzi, object_id: str, group: str | None = None) -> None:
+        """Préparer le calendrier, complet ou limité à une partie du journal."""
         description = CalendarEntityDescription(
-            key="calendar", translation_key="journal"
+            key=f"calendar_{group}" if group else "calendar",
+            translation_key=group or "journal",
+            # Ils ne servent qu'aux couleurs du dashboard.
+            entity_registry_visible_default=group is None,
         )
-        super().__init__(gouzi, "calendar", description, "journal")
+        super().__init__(gouzi, "calendar", description, object_id)
+        self._group = group
+
+    def _holds(self, entry: Entry) -> bool:
+        """Dire si une saisie a sa place dans ce calendrier."""
+        return self._group in (None, CATALOG[entry.type].group)
 
     @property
     @override
     def event(self) -> CalendarEvent | None:
         """Donner le chrono en cours, sans note : cet état va dans l'historique."""
         data = self.coordinator.data
-        running = data.feeding or data.sleep
-        if running is None or not running.is_running:
+        timers = (data.feeding, data.sleep, data.tummy)
+        running = next(
+            (
+                entry
+                for entry in timers
+                if entry and entry.is_running and self._holds(entry)
+            ),
+            None,
+        )
+        if running is None:
             return None
         now = dt_util.utcnow()
         return CalendarEvent(
@@ -68,7 +98,7 @@ class GouziCalendar(GouziEntity, CalendarEntity):
         entries = await hass.async_add_executor_job(
             gouzi.store.between, gouzi.baby.id, start_date, end_date
         )
-        return [self._event(entry) for entry in entries]
+        return [self._event(entry) for entry in entries if self._holds(entry)]
 
     def _event(self, entry: Entry) -> CalendarEvent:
         """Transformer une saisie en événement."""

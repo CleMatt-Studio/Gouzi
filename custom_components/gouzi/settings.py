@@ -1,6 +1,6 @@
 """Réglages de Gouzi, gardés dans la base."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, fields
 from datetime import time
 from typing import Any, Self
@@ -21,14 +21,24 @@ class Settings:
     bottle_2: float = 90
     bottle_3: float = 120
     bottle_4: float = 150
+    # Médicaments proposés en un appui : nom et dose.
+    medicines: Sequence[Mapping[str, str]] = ()
     # Masquer retire les boutons et les chiffres, jamais les saisies.
     show_breastfeeding: bool = True
     show_bottle: bool = True
     show_diaper: bool = True
     show_sleep: bool = True
     show_vitamin_d: bool = True
+    show_bath: bool = True
+    show_tummy_time: bool = True
+    show_medicine: bool = True
+    show_measure: bool = True
+    show_note: bool = True
+    show_care: bool = True
     show_journal: bool = True
     show_summary: bool = True
+    show_relay: bool = True
+    show_night: bool = True
 
     @classmethod
     def load(cls, saved: Mapping[str, Any]) -> Self:

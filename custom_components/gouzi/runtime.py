@@ -16,7 +16,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .catalog import InvalidEntryError
+from .catalog import CATALOG, InvalidEntryError
 from .const import (
     CONF_BABY_NAME,
     CONF_BIRTH_DATE,
@@ -99,6 +99,7 @@ class Gouzi(DataUpdateCoordinator[Snapshot]):
                     self.baby.id,
                     dt_util.utcnow(),
                     dt_util.get_default_time_zone(),
+                    self.settings,
                 )
             except sqlite3.Error as err:
                 raise UpdateFailed(
@@ -135,14 +136,14 @@ class Gouzi(DataUpdateCoordinator[Snapshot]):
         except ActionError as err:
             raise refusal(err.key) from err
         except InvalidEntryError as err:
-            raise refusal("invalid_entry", reason=str(err)) from err
+            raise refusal(err.key, **err.values) from err
         except tuple(_ERRORS) as err:
             raise refusal(_ERRORS[type(err)]) from err
 
         for change in changes:
             self.hass.bus.async_fire(
                 EVENT_CHANGE,
-                {"action": change.action, "tap_id": tap_id, **describe(change.entry)},
+                {"action": change.action, "tap_id": tap_id, **announce(change.entry)},
                 context=context,
             )
         if changes:
@@ -156,7 +157,8 @@ class Gouzi(DataUpdateCoordinator[Snapshot]):
         self.settings = await self.hass.async_add_executor_job(
             self._save_settings, changes
         )
-        self.display = await async_load_display(self.hass, self.settings)
+        await self.async_refresh()
+        # Un réglage peut changer sans que les chiffres bougent.
         self.async_update_listeners()
 
     async def async_change_identity(self, context: Context, **changes: Any) -> None:
@@ -285,6 +287,18 @@ def describe(entry: Entry) -> dict[str, Any]:
         "author_id": entry.author_id,
         "source": entry.source.value,
     }
+
+
+def announce(entry: Entry) -> dict[str, Any]:
+    """Décrire une saisie pour l'événement, que HA garde dans son historique.
+
+    Un texte libre, comme le nom d'un médicament, n'y va pas.
+    """
+    texts = CATALOG[entry.type].texts
+    details = {
+        name: value for name, value in entry.details.items() if name not in texts
+    }
+    return describe(entry) | {"details": details}
 
 
 def refusal(key: str, **placeholders: str) -> ServiceValidationError:
