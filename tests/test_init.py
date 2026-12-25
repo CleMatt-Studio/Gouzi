@@ -23,6 +23,7 @@ from custom_components.gouzi.const import (
 from custom_components.gouzi.migrations import (
     DatabaseDamagedError,
     DatabaseTooNewError,
+    LostEntriesError,
     MigrationError,
 )
 from custom_components.gouzi.store import EntryNotFoundError, GouziStore
@@ -116,6 +117,7 @@ async def test_trash_is_emptied_every_day(
     [
         (DatabaseTooNewError(), ConfigEntryState.SETUP_ERROR, "database_too_new"),
         (DatabaseDamagedError(), ConfigEntryState.SETUP_ERROR, "database_damaged"),
+        (LostEntriesError(), ConfigEntryState.SETUP_ERROR, "entries_missing"),
         (MigrationError(), ConfigEntryState.SETUP_ERROR, "migration_failed"),
         (
             sqlite3.OperationalError(),

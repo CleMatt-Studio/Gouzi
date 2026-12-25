@@ -3,6 +3,7 @@
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from shutil import copyfile
 
 import pytest
 
@@ -11,12 +12,15 @@ from custom_components.gouzi.migrations import (
     MIGRATIONS,
     DatabaseDamagedError,
     DatabaseTooNewError,
+    LostEntriesError,
     MigrationError,
 )
 from custom_components.gouzi.models import Entry
 from custom_components.gouzi.store import GouziStore
 
 from .conftest import add, make_entry
+
+RELEASED = sorted((Path(__file__).parent / "databases").glob("gouzi-*.db"))
 
 
 def _version(path: Path) -> int:
@@ -63,16 +67,67 @@ def test_upgrade_keeps_everything(
     old.close()
 
 
-def test_database_of_first_release(filled: Entry, path: Path) -> None:
-    """Une base de Gouzi 1.0 s'ouvre avec toutes ses saisies, après une copie."""
+def _rows(path: Path) -> dict[str, list[tuple[object, ...]]]:
+    """Lire toutes les tables, ligne par ligne."""
     with closing(sqlite3.connect(path)) as db:
-        db.execute("DROP INDEX entries_by_creation")
-        db.execute("PRAGMA user_version = 1")
-    reopened = GouziStore(path)
-    assert reopened.get(filled.id) == filled
-    reopened.close()
-    assert _version(path) == len(MIGRATIONS)
-    assert len(_backups(path)) == 1
+        tables = db.execute(
+            "SELECT name FROM sqlite_schema"
+            " WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+        return {
+            name: db.execute(f'SELECT * FROM "{name}" ORDER BY rowid').fetchall()
+            for (name,) in tables
+        }
+
+
+@pytest.fixture(params=RELEASED, ids=lambda released: released.stem)
+def released(request: pytest.FixtureRequest, path: Path) -> Path:
+    """Une vraie base, remplie par une version déjà livrée de Gouzi."""
+    copyfile(request.param, path)
+    return path
+
+
+def test_every_format_has_a_real_database() -> None:
+    """Chaque ancien format est essayé sur une vraie base."""
+    assert {_version(path) for path in RELEASED} == set(range(1, len(MIGRATIONS)))
+
+
+def test_real_database_loses_nothing(released: Path) -> None:
+    """Une vraie base ancienne s'ouvre, et chaque ligne est identique."""
+    before = _rows(released)
+    assert len(before["entries"]) > 200
+    store = GouziStore(released)
+    entries = store.everything("baby")
+    store.close()
+
+    assert _rows(released) == before
+    assert _version(released) == len(MIGRATIONS)
+    assert len(entries) == len(before["entries"])
+    assert sum(entry.deleted_at is not None for entry in entries) == 1
+    [backup] = _backups(released)
+    assert _rows(backup) == before
+
+
+@pytest.mark.parametrize(
+    "loss",
+    [
+        "DELETE FROM entries WHERE type = 'bottle'",
+        "DELETE FROM entries WHERE deleted_at IS NOT NULL",
+        "DELETE FROM segments WHERE position = 1",
+        "DELETE FROM settings",
+        "UPDATE entries SET started_at = '2020-01-01T00:00:00+00:00'",
+    ],
+)
+def test_upgrade_that_loses_entries_is_refused(
+    released: Path, monkeypatch: pytest.MonkeyPatch, loss: str
+) -> None:
+    """S'il manque la moindre saisie, l'ancienne base reste en place."""
+    before, version = _rows(released), _version(released)
+    monkeypatch.setattr(migrations, "MIGRATIONS", (*MIGRATIONS, (loss,)))
+    with pytest.raises(LostEntriesError):
+        GouziStore(released)
+    assert _rows(released) == before
+    assert _version(released) == version
 
 
 def test_failed_upgrade_changes_nothing(

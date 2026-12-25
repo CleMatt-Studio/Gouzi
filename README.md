@@ -4,7 +4,7 @@ Intégration [Home Assistant](https://www.home-assistant.io/) pour suivre un nou
 
 *Gouzi* vient de « gouzi-gouzi », ce que disent les parents français pour faire sourire un bébé.
 
-Gouzi suit les tétées, les biberons, les couches, le sommeil, les soins, les médicaments, les mesures et les notes. Les graphiques arrivent dans la version suivante.
+Gouzi suit les tétées, les biberons, les couches, le sommeil, les soins, les médicaments, les mesures et les notes. Chaque chiffre ouvre son graphique.
 
 - Le dashboard « Bébé » : [`dashboard/README.md`](dashboard/README.md)
 - Les entités et l'événement, pour vos automatisations : [`docs/ENTITIES.md`](docs/ENTITIES.md)
@@ -15,6 +15,7 @@ Gouzi suit les tétées, les biberons, les couches, le sommeil, les soins, les m
 
 - Home Assistant 2026.12 ou plus récent, et un compte administrateur.
 - [Bubble Card](https://github.com/Clooos/Bubble-Card) 3.4.3 ou plus récent, installée depuis le Marketplace.
+- [Statistics Graph Chart Card](https://github.com/cataseven/Statistics-Graph-Chart-Card), pour les graphiques, installée depuis le Marketplace elle aussi.
 - Un compte GitHub connecté au Marketplace. Home Assistant le demande pour ajouter un dépôt qui n'est pas dans son catalogue.
 - Une sauvegarde de Home Assistant, par prudence.
 

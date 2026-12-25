@@ -28,8 +28,13 @@ from .const import (
     DOMAIN,
     SETTING_INSTALLATION,
 )
-from .install import async_install_dashboard
-from .migrations import DatabaseDamagedError, DatabaseTooNewError, MigrationError
+from .install import async_check_chart_card, async_install_dashboard
+from .migrations import (
+    DatabaseDamagedError,
+    DatabaseTooNewError,
+    LostEntriesError,
+    MigrationError,
+)
 from .models import Baby
 from .runtime import Gouzi, GouziConfigEntry
 from .safety import recover
@@ -78,6 +83,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: GouziConfigEntry) -> boo
         raise ConfigEntryError(
             translation_domain=DOMAIN, translation_key="database_damaged"
         ) from err
+    except LostEntriesError as err:
+        raise ConfigEntryError(
+            translation_domain=DOMAIN, translation_key="entries_missing"
+        ) from err
     except MigrationError as err:
         raise ConfigEntryError(
             translation_domain=DOMAIN, translation_key="migration_failed"
@@ -98,6 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GouziConfigEntry) -> boo
 
     async def refresh(now: datetime) -> None:
         """Suivre le dodo en cours et passer minuit."""
+        async_check_chart_card(hass)
         await gouzi.async_refresh()
 
     entry.async_on_unload(

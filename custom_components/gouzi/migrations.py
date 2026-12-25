@@ -86,7 +86,21 @@ _V1: Migration = (
 # évolution empêche aussi un Gouzi 1.0 d'ouvrir une base qui contient des soins.
 _V2: Migration = ("CREATE INDEX entries_by_creation ON entries (baby_id, created_at)",)
 
-MIGRATIONS: tuple[Migration, ...] = (_V1, _V2)
+# Trouve d'un coup la dernière saisie d'un type, même après des années. Cette
+# évolution empêche aussi un Gouzi 1.1 d'ouvrir une base avec des repas solides.
+_V3: Migration = (
+    "CREATE INDEX entries_by_type ON entries (baby_id, type, started_at)",
+)
+
+MIGRATIONS: tuple[Migration, ...] = (_V1, _V2, _V3)
+
+# Ce qu'une évolution n'a jamais le droit de perdre, et de quoi le reconnaître.
+_KEPT = {
+    "babies": "id",
+    "entries": "id, type, started_at, deleted_at",
+    "segments": "entry_id, position",
+    "settings": "key",
+}
 
 
 class DatabaseError(Exception):
@@ -103,6 +117,10 @@ class DatabaseDamagedError(DatabaseError):
 
 class MigrationError(DatabaseError):
     """L'évolution du format a échoué ; l'ancienne base est intacte."""
+
+
+class LostEntriesError(MigrationError):
+    """L'évolution du format aurait perdu des saisies ; elle est refusée."""
 
 
 def check_version(path: Path) -> int:
@@ -137,9 +155,11 @@ def migrate(db: sqlite3.Connection, path: Path, version: int) -> None:
             _backup(db, path, version)
         db.execute("BEGIN IMMEDIATE")
         try:
+            before = _contents(db) if version else {}
             for statements in MIGRATIONS[version:]:
                 for statement in statements:
                     db.execute(statement)
+            _check_nothing_lost(before, _contents(db))
             if db.execute("PRAGMA foreign_key_check").fetchone():
                 raise MigrationError("broken links between tables")
             db.execute(f"PRAGMA user_version = {len(MIGRATIONS)}")
@@ -150,6 +170,24 @@ def migrate(db: sqlite3.Connection, path: Path, version: int) -> None:
             raise
     except (sqlite3.Error, OSError) as err:
         raise MigrationError(str(err)) from err
+
+
+def _contents(db: sqlite3.Connection) -> dict[str, set[tuple[object, ...]]]:
+    """Relever ce que contient la base, corbeille comprise."""
+    return {
+        table: {tuple(row) for row in db.execute(f"SELECT {columns} FROM {table}")}
+        for table, columns in _KEPT.items()
+    }
+
+
+def _check_nothing_lost(
+    before: dict[str, set[tuple[object, ...]]],
+    after: dict[str, set[tuple[object, ...]]],
+) -> None:
+    """Refuser une évolution qui perd des saisies, au lieu de la valider."""
+    for table, rows in before.items():
+        if missing := len(rows - after[table]):
+            raise LostEntriesError(f"{missing} rows missing from {table}")
 
 
 def _backup(db: sqlite3.Connection, path: Path, version: int) -> None:

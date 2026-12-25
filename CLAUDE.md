@@ -45,6 +45,7 @@ Peu nombreuses, préfixe `gouzi_`, listées dans `docs/ENTITIES.md`. Une fois li
 ## Tests
 
 - `pytest` avec **`pytest-homeassistant`**, l'outil officiel, dans la même version que HA. Ne pas installer `pytest-homeassistant-custom-component`, abandonné.
+- La carte des formulaires se teste dans un navigateur : `npm ci`, puis `npm test`, dans `tests/carte`.
 - Tout passe avant chaque commit : `ruff check`, `ruff format --check`, `mypy`, `pytest`. Hassfest tourne sur GitHub.
 - Couverture visée : 90 % ou plus.
 - Scénarios obligatoires : redémarrage pendant un chrono, minuit, changements d'heure, appuis simultanés, droits, annulation, migration, sauvegarde et restauration.

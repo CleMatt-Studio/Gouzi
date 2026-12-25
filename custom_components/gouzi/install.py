@@ -36,6 +36,8 @@ TITLE = "Bébé"
 ICON = "mdi:baby-face-outline"
 FOLDER = Path(__file__).parent / "dashboard"
 ISSUE_NEW_DASHBOARD = "new_dashboard"
+ISSUE_MISSING_CARD = "missing_card"
+CHART_CARD = "statistics-graph-chart-card"
 
 
 async def async_install_dashboard(hass: HomeAssistant, entry: GouziConfigEntry) -> None:
@@ -48,6 +50,28 @@ async def async_install_dashboard(hass: HomeAssistant, entry: GouziConfigEntry) 
         await _install_dashboard(hass, entry)
     except Exception:
         _LOGGER.exception("Le dashboard Gouzi n'a pas pu être installé")
+
+
+@callback
+def async_check_chart_card(hass: HomeAssistant) -> None:
+    """Signaler dans les réparations que la carte des graphiques manque."""
+    data = hass.data.get(lovelace.LOVELACE_DATA)
+    resources = data.resources if data else None
+    if resources is None or not getattr(resources, "loaded", True):
+        # HA n'a pas encore lu la liste des cartes : ne rien affirmer.
+        return
+    if any(CHART_CARD in item["url"].lower() for item in resources.async_items()):
+        ir.async_delete_issue(hass, DOMAIN, ISSUE_MISSING_CARD)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ISSUE_MISSING_CARD,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=ISSUE_MISSING_CARD,
+        learn_more_url="https://github.com/cataseven/Statistics-Graph-Chart-Card",
+    )
 
 
 @callback

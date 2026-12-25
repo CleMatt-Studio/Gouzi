@@ -1,6 +1,7 @@
 {
   "domain": "gouzi",
   "name": "Gouzi",
+  "after_dependencies": ["recorder"],
   "codeowners": ["@CleMatt-Studio"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "lovelace", "websocket_api"],
@@ -10,5 +11,5 @@
   "issue_tracker": "https://github.com/CleMatt-Studio/Gouzi/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

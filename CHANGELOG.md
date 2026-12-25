@@ -1,5 +1,21 @@
 # Journal des versions
 
+## 1.2.0
+
+- Toucher un chiffre de « Synthèse » ouvre son graphique, sur 7 jours, 30 jours, 90 jours ou un an. Il couvre toutes les saisies depuis le premier jour, et suit chaque correction.
+- **Nouvelle carte à installer depuis le Marketplace : Statistics Graph Chart Card.** Un message dans les réparations le rappelle si elle manque. Le reste de Gouzi fonctionne sans elle.
+- Dans « Soins », toucher une mesure ouvre sa courbe. « Ajouter une mesure » en note une nouvelle.
+- Frise des dernières 24 heures : sommeil, repas et couches.
+- Moyennes et totaux de la semaine et du mois, sans compter aujourd'hui ni les jours où rien n'a été noté.
+- Répartitions nuit et siestes, sein gauche et sein droit.
+- Diversification : un bouton « Repas solide », à activer dans les réglages. Aliment, premier goût, réaction et note.
+- La petite maison est tout à gauche dans la barre du haut.
+- La flèche « retour » de chaque page mène toujours à « Saisir ».
+- Correction : dans un biberon, toucher les mots « Quantité bue » retirait 10 ml.
+- Une mise à jour est refusée si la moindre saisie manquait après coup. L'ancienne base reste alors intacte.
+- Chaque version est essayée sur de vraies bases des versions précédentes, et la carte des formulaires dans un vrai navigateur.
+- Une copie de la base est faite avant la mise à jour. Une fois en 1.2, la base ne s'ouvre plus avec Gouzi 1.1.
+
 ## 1.1.0
 
 - Nouvelle vue « Soins » : bain, cordon, tummy time avec chrono, médicaments, vaccins, température, poids, taille, périmètre crânien et notes.

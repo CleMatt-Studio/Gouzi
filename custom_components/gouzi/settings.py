@@ -39,6 +39,8 @@ class Settings:
     show_summary: bool = True
     show_relay: bool = True
     show_night: bool = True
+    # La diversification ne concerne pas un nouveau-né : elle s'active plus tard.
+    show_solid: bool = False
 
     @classmethod
     def load(cls, saved: Mapping[str, Any]) -> Self:

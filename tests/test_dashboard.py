@@ -41,6 +41,38 @@ def test_dashboard_is_up_to_date() -> None:
     assert module.build() == DASHBOARD.read_text("utf-8")
 
 
+def test_every_page_goes_back_to_saisir() -> None:
+    """La flèche et le geste « retour » mènent à Saisir, d'où qu'on vienne."""
+    views = yaml.safe_load(DASHBOARD.read_text("utf-8"))["views"]
+    pages = {view["path"]: view for view in views if view.get("subview")}
+    assert {"soins", "journal", "synthese", "reglages"} <= pages.keys()
+    for path, page in pages.items():
+        assert page["back_path"] == "/bebe-gouzi/saisir", path
+        moves = [
+            node
+            for node in _walk(page)
+            if isinstance(node, dict)
+            and "navigation_path" in node
+            and not node["navigation_path"].startswith("#")
+        ]
+        assert moves, path
+        assert all(move.get("navigation_replace") for move in moves), path
+
+
+def test_every_figure_opens_a_window_that_exists() -> None:
+    """Toucher un chiffre ouvre toujours une fenêtre de la même page."""
+    for view in yaml.safe_load(DASHBOARD.read_text("utf-8"))["views"]:
+        nodes = [node for node in _walk(view) if isinstance(node, dict)]
+        windows = {node["hash"] for node in nodes if "hash" in node}
+        opened = {
+            str(node["navigation_path"])
+            for node in nodes
+            if str(node.get("navigation_path")).startswith("#")
+        }
+        ours = {name for name in opened if not name.startswith("#gouzi-")}
+        assert ours <= windows, view["path"]
+
+
 async def test_entities_exist(hass: HomeAssistant, gouzi: Any) -> None:
     """Chaque entité citée est livrée par Gouzi."""
     text = DASHBOARD.read_text("utf-8")
@@ -93,5 +125,6 @@ async def test_templates_work(hass: HomeAssistant, act: Any) -> None:
     await act("enregistrer", type="medicine", preset=1)
     text = render()
     assert "60 ml bus à 13:00" in text
+    assert "Les moyennes arrivent demain" in text
     assert "1 dose, dernière prise : 13:00" in text
     assert "38.4 °C" in text

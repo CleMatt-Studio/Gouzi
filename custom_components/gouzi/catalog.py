@@ -57,6 +57,11 @@ CATALOG: Mapping[str, EntryType] = {
         details={"checked": None},
     ),
     "bottle": EntryType(group="meals", unit="mL"),
+    "solid": EntryType(
+        group="meals",
+        details={"first_taste": None, "reaction": None},
+        texts=frozenset({"food"}),
+    ),
     "diaper": EntryType(
         group="diapers",
         subtypes=frozenset({"pee", "poop", "mixed", "change"}),

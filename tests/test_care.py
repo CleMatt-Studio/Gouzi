@@ -314,6 +314,25 @@ def test_night_figures() -> None:
     assert night_figures([], dusk, dawn, NOW).is_empty
 
 
+async def test_solid_food(
+    hass: HomeAssistant, live: GouziStore, act: Act, events: list[Event]
+) -> None:
+    """Un repas solide compte comme repas. L'aliment reste hors des événements."""
+    assert _state(hass, "switch.gouzi_diversification").state == "off"
+    entry_id = (await act("enregistrer", "nanny", type="solid"))["entry_id"]
+    details = {"food": "Carotte test", "first_taste": True, "reaction": True}
+    await act("modifier", "nanny", entry_id=entry_id, details=details)
+    assert live.get(entry_id).details == details
+
+    meals = _state(hass, "sensor.gouzi_repas_jour")
+    assert (meals.state, meals.attributes["solids"]) == ("1", 1)
+    last = _state(hass, "sensor.gouzi_dernier_repas")
+    assert last.attributes["entry_id"] == entry_id
+    assert "Carotte test" in last.attributes["summary"]
+    assert [event.data["action"] for event in events] == ["created", "updated"]
+    assert "Carotte" not in str([event.data for event in events])
+
+
 async def test_night_shown_until_noon(
     hass: HomeAssistant, act: Act, freezer: FrozenDateTimeFactory
 ) -> None:
