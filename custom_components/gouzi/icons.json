@@ -152,6 +152,9 @@
       },
       "show_night": {
         "default": "mdi:weather-night"
+      },
+      "show_solid": {
+        "default": "mdi:silverware-fork-knife"
       }
     },
     "time": {

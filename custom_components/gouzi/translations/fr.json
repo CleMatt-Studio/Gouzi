@@ -355,8 +355,29 @@
           "bottles": {
             "name": "Biberons"
           },
+          "solids": {
+            "name": "Repas solides"
+          },
           "to_check": {
             "name": "À vérifier"
+          },
+          "week_days": {
+            "name": "Jours notés sur 7"
+          },
+          "week_total": {
+            "name": "Total sur 7 jours"
+          },
+          "week_average": {
+            "name": "Moyenne sur 7 jours"
+          },
+          "month_days": {
+            "name": "Jours notés sur 30"
+          },
+          "month_total": {
+            "name": "Total sur 30 jours"
+          },
+          "month_average": {
+            "name": "Moyenne sur 30 jours"
           }
         }
       },
@@ -365,6 +386,42 @@
         "state_attributes": {
           "yesterday": {
             "name": "Hier"
+          },
+          "week_days": {
+            "name": "Jours notés sur 7"
+          },
+          "week_total": {
+            "name": "Total sur 7 jours"
+          },
+          "week_average": {
+            "name": "Moyenne sur 7 jours"
+          },
+          "month_days": {
+            "name": "Jours notés sur 30"
+          },
+          "month_total": {
+            "name": "Total sur 30 jours"
+          },
+          "month_average": {
+            "name": "Moyenne sur 30 jours"
+          },
+          "left": {
+            "name": "Gauche"
+          },
+          "week_left": {
+            "name": "Gauche : moyenne sur 7 jours"
+          },
+          "month_left": {
+            "name": "Gauche : moyenne sur 30 jours"
+          },
+          "right": {
+            "name": "Droite"
+          },
+          "week_right": {
+            "name": "Droite : moyenne sur 7 jours"
+          },
+          "month_right": {
+            "name": "Droite : moyenne sur 30 jours"
           }
         }
       },
@@ -373,6 +430,24 @@
         "state_attributes": {
           "yesterday": {
             "name": "Hier"
+          },
+          "week_days": {
+            "name": "Jours notés sur 7"
+          },
+          "week_total": {
+            "name": "Total sur 7 jours"
+          },
+          "week_average": {
+            "name": "Moyenne sur 7 jours"
+          },
+          "month_days": {
+            "name": "Jours notés sur 30"
+          },
+          "month_total": {
+            "name": "Total sur 30 jours"
+          },
+          "month_average": {
+            "name": "Moyenne sur 30 jours"
           }
         }
       },
@@ -388,6 +463,24 @@
           },
           "poops": {
             "name": "Cacas"
+          },
+          "week_days": {
+            "name": "Jours notés sur 7"
+          },
+          "week_total": {
+            "name": "Total sur 7 jours"
+          },
+          "week_average": {
+            "name": "Moyenne sur 7 jours"
+          },
+          "month_days": {
+            "name": "Jours notés sur 30"
+          },
+          "month_total": {
+            "name": "Total sur 30 jours"
+          },
+          "month_average": {
+            "name": "Moyenne sur 30 jours"
           }
         }
       },
@@ -402,6 +495,36 @@
           },
           "nap": {
             "name": "Siestes"
+          },
+          "week_days": {
+            "name": "Jours notés sur 7"
+          },
+          "week_total": {
+            "name": "Total sur 7 jours"
+          },
+          "week_average": {
+            "name": "Moyenne sur 7 jours"
+          },
+          "month_days": {
+            "name": "Jours notés sur 30"
+          },
+          "month_total": {
+            "name": "Total sur 30 jours"
+          },
+          "month_average": {
+            "name": "Moyenne sur 30 jours"
+          },
+          "week_night": {
+            "name": "Nuit : moyenne sur 7 jours"
+          },
+          "month_night": {
+            "name": "Nuit : moyenne sur 30 jours"
+          },
+          "week_nap": {
+            "name": "Siestes : moyenne sur 7 jours"
+          },
+          "month_nap": {
+            "name": "Siestes : moyenne sur 30 jours"
           }
         }
       },
@@ -623,6 +746,21 @@
           },
           "morning": {
             "name": "Matin"
+          },
+          "week_sleep": {
+            "name": "Sommeil : moyenne sur 7 nuits"
+          },
+          "week_longest_sleep": {
+            "name": "Plus long sommeil : moyenne sur 7 nuits"
+          },
+          "week_wakings": {
+            "name": "Réveils : moyenne sur 7 nuits"
+          },
+          "week_breast_minutes": {
+            "name": "Minutes au sein : moyenne sur 7 nuits"
+          },
+          "week_bottle_ml": {
+            "name": "Biberons (ml) : moyenne sur 7 nuits"
           }
         }
       },
@@ -631,6 +769,7 @@
         "state": {
           "breastfeeding": "Tétée",
           "bottle": "Biberon",
+          "solid": "Repas solide",
           "pee": "Pipi",
           "poop": "Caca",
           "mixed": "Mixte",
@@ -666,6 +805,8 @@
               "normal": "pipi normal",
               "lot": "beaucoup de pipi",
               "irritation": "irritation",
+              "first_taste": "premier goût",
+              "reaction": "réaction",
               "note": "note",
               "running": "en cours",
               "needs_check": "à vérifier",
@@ -719,6 +860,9 @@
           },
           "starred": {
             "name": "Moment important"
+          },
+          "timeline": {
+            "name": "Frise"
           }
         }
       }
@@ -771,6 +915,9 @@
       },
       "show_night": {
         "name": "Afficher le résumé de la nuit"
+      },
+      "show_solid": {
+        "name": "Diversification"
       }
     },
     "time": {
@@ -791,6 +938,9 @@
     },
     "migration_failed": {
       "message": "La mise à jour de la base de données a échoué. Vos données sont intactes. Revenez à la version précédente de Gouzi."
+    },
+    "entries_missing": {
+      "message": "Gouzi a refusé la mise à jour de la base de données, car des saisies auraient été perdues. Rien n'a été modifié. Revenez à la version précédente de Gouzi et signalez le problème."
     },
     "database_unavailable": {
       "message": "La base de données est indisponible pour le moment. Home Assistant va réessayer."
@@ -909,6 +1059,9 @@
         "consistency": "Consistance",
         "pee_amount": "Quantité de pipi",
         "irritation": "Irritation",
+        "food": "Aliment",
+        "first_taste": "Premier goût",
+        "reaction": "Réaction (à décrire dans la note)",
         "yellow": "Jaune",
         "green": "Vert",
         "brown": "Marron",
@@ -951,6 +1104,28 @@
         "relay_hint": "Noté par les autres depuis votre dernière saisie, sur 24 heures au plus.",
         "empty_relay": "Rien de nouveau depuis votre dernière saisie."
       }
+    },
+    "trends": {
+      "options": {
+        "repas": "repas",
+        "sein_gauche": "sein gauche",
+        "sein_droit": "sein droit",
+        "biberon": "biberon",
+        "couches": "couches",
+        "pipis": "pipis",
+        "cacas": "cacas",
+        "sommeil_nuit": "sommeil de nuit, par jour",
+        "siestes": "siestes",
+        "nuit_sommeil": "sommeil de la nuit",
+        "nuit_affilee": "plus long sommeil de la nuit",
+        "nuit_reveils": "réveils de la nuit",
+        "nuit_sein": "au sein la nuit",
+        "nuit_biberon": "biberon la nuit",
+        "temperature": "température",
+        "poids": "poids",
+        "taille": "taille",
+        "perimetre_cranien": "périmètre crânien"
+      }
     }
   },
   "services": {
@@ -976,7 +1151,7 @@
         },
         "details": {
           "name": "Détails",
-          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction."
         },
         "note": {
           "name": "Note",
@@ -1030,7 +1205,7 @@
         },
         "details": {
           "name": "Détails",
-          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction."
         },
         "note": {
           "name": "Note",
@@ -1160,7 +1335,7 @@
         },
         "details": {
           "name": "Détails",
-          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction."
         },
         "note": {
           "name": "Note",
@@ -1261,6 +1436,10 @@
     "new_dashboard": {
       "title": "Une nouvelle version du dashboard « Bébé » est disponible",
       "description": "Vous avez modifié le dashboard « Bébé », donc Gouzi n'y a pas touché.\n\nPour prendre la nouvelle version, un parent lance l'action « Gouzi : Rétablir le dashboard » dans **Outils > Actions**. Une copie de votre version est gardée dans le dossier `gouzi_exports`.\n\nPour garder la vôtre, ignorez ce message."
+    },
+    "missing_card": {
+      "title": "Il manque une carte pour les graphiques de Gouzi",
+      "description": "Les graphiques du dashboard « Bébé » utilisent la carte **Statistics Graph Chart Card**, qui n'est pas installée.\n\nOuvrez le **Marketplace**, cherchez **Statistics Graph Chart Card** et installez-la, puis fermez et rouvrez l'application sur chaque téléphone. Le reste de Gouzi fonctionne sans elle."
     }
   }
 }

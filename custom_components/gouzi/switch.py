@@ -27,6 +27,7 @@ SWITCHES = {
     "show_summary": "afficher_synthese",
     "show_relay": "afficher_relais",
     "show_night": "afficher_resume_nuit",
+    "show_solid": "diversification",
 }
 
 

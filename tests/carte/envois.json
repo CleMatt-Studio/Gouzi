@@ -1,0 +1,174 @@
+{
+  "apres_coup": {
+    "biberon": {
+      "type": "bottle",
+      "value": 100,
+      "started_at": "2026-01-15T11:30",
+      "note": "Un peu de reflux"
+    },
+    "tetee": {
+      "type": "breastfeeding",
+      "started_at": "2026-01-15T12:43",
+      "left_minutes": 10,
+      "right_minutes": 7
+    },
+    "couche": {
+      "type": "diaper",
+      "subtype": "poop",
+      "started_at": "2026-01-14T23:55"
+    },
+    "dodo": {
+      "type": "sleep",
+      "started_at": "2026-01-15T12:00",
+      "ended_at": "2026-01-15T12:50"
+    },
+    "repas_solide": {
+      "type": "solid",
+      "details": {
+        "food": "Carotte",
+        "first_taste": true
+      },
+      "started_at": "2026-01-15T13:00"
+    },
+    "medicament": {
+      "type": "medicine",
+      "details": {
+        "name": "Sirop test",
+        "dose": "2 ml"
+      },
+      "started_at": "2026-01-15T13:00"
+    },
+    "poids": {
+      "type": "weight",
+      "value": 3.45,
+      "started_at": "2026-01-15T13:00"
+    },
+    "cordon": {
+      "type": "cord",
+      "subtype": "cord_fallen",
+      "started_at": "2026-01-15T13:00"
+    },
+    "note": {
+      "type": "note",
+      "starred": true,
+      "started_at": "2026-01-15T13:00",
+      "note": "Premier sourire"
+    }
+  },
+  "corrections": {
+    "couche": {
+      "saisie": {
+        "action": "enregistrer",
+        "data": {
+          "type": "diaper",
+          "subtype": "pee"
+        }
+      },
+      "envois": [
+        {
+          "action": "modifier",
+          "data": {
+            "subtype": "mixed",
+            "details": {
+              "color": "green",
+              "irritation": true
+            },
+            "note": "À surveiller"
+          }
+        }
+      ]
+    },
+    "biberon": {
+      "saisie": {
+        "action": "enregistrer",
+        "data": {
+          "type": "bottle",
+          "value": 60
+        }
+      },
+      "envois": [
+        {
+          "action": "modifier",
+          "data": {
+            "value": 40
+          }
+        }
+      ]
+    },
+    "repas_solide": {
+      "saisie": {
+        "action": "enregistrer",
+        "data": {
+          "type": "solid"
+        }
+      },
+      "envois": [
+        {
+          "action": "modifier",
+          "data": {
+            "details": {
+              "food": "Poire",
+              "reaction": true
+            }
+          }
+        }
+      ]
+    },
+    "tetee": {
+      "saisie": {
+        "action": "enregistrer_apres_coup",
+        "data": {
+          "type": "breastfeeding",
+          "started_at": "2026-01-15 12:00",
+          "left_minutes": 10,
+          "right_minutes": 5
+        }
+      },
+      "envois": [
+        {
+          "action": "modifier",
+          "data": {
+            "right_minutes": 8
+          }
+        }
+      ]
+    },
+    "dodo_oublie": {
+      "saisie": {
+        "action": "demarrer",
+        "data": {
+          "type": "sleep"
+        }
+      },
+      "envois": [
+        {
+          "action": "modifier",
+          "data": {
+            "started_at": "2026-01-15T11:00"
+          }
+        },
+        {
+          "action": "terminer",
+          "data": {
+            "type": "sleep",
+            "ended_at": "2026-01-15T12:30"
+          }
+        }
+      ]
+    },
+    "suppression": {
+      "saisie": {
+        "action": "enregistrer",
+        "data": {
+          "type": "vitamin_d"
+        }
+      },
+      "envois": [
+        {
+          "action": "supprimer",
+          "data": {}
+        }
+      ]
+    }
+  }
+}

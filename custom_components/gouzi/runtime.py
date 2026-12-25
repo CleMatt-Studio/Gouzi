@@ -5,7 +5,7 @@ import logging
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, tzinfo
 from pathlib import Path
 from typing import Any, cast, override
 
@@ -27,7 +27,8 @@ from .const import (
 )
 from .display import Display, async_load_display
 from .export import FOLDER, export
-from .figures import Snapshot, take_snapshot
+from .figures import Day, Snapshot, take_snapshot
+from .history import History
 from .journal import ActionError, Actor, Journal
 from .models import Baby, Entry, Source
 from .settings import Settings, is_parent
@@ -39,6 +40,7 @@ from .store import (
     NothingToUndoError,
     TimerRunningError,
 )
+from .trends import Trends
 
 type GouziConfigEntry = ConfigEntry[Gouzi]
 
@@ -86,25 +88,44 @@ class Gouzi(DataUpdateCoordinator[Snapshot]):
         self.settings = settings
         # Pour chaque personne, le dernier appui que le bandeau propose d'annuler.
         self.undoable: dict[str, Undoable] = {}
+        self.trends = Trends(hass)
+        self._history = History(store, baby.id)
+        # Saisies à relire : ce qu'elles étaient, et ce qu'elles sont devenues.
+        self._changed: list[Entry] = []
         self._reading = asyncio.Lock()
 
     async def _async_update_data(self) -> Snapshot:
         """Relire la base. Une lecture à la fois, pour finir sur la plus récente."""
         async with self._reading:
             self.display = await async_load_display(self.hass, self.settings)
+            changed, self._changed = self._changed, []
+            time_zone = dt_util.get_default_time_zone()
             try:
-                return await self.hass.async_add_executor_job(
-                    take_snapshot,
-                    self.store,
-                    self.baby.id,
-                    dt_util.utcnow(),
-                    dt_util.get_default_time_zone(),
-                    self.settings,
+                snapshot, days = await self.hass.async_add_executor_job(
+                    self._read, changed, time_zone, self.settings
                 )
             except sqlite3.Error as err:
+                self._history.forget()
                 raise UpdateFailed(
                     translation_domain=DOMAIN, translation_key="database_unavailable"
                 ) from err
+
+            # À part : les graphiques ne font jamais attendre une saisie.
+            self.config_entry.async_create_background_task(
+                self.hass, self.trends.async_publish(days, time_zone), "gouzi trends"
+            )
+            return snapshot
+
+    def _read(
+        self, changed: list[Entry], time_zone: tzinfo, settings: Settings
+    ) -> tuple[Snapshot, dict[date, Day]]:
+        """Relire les jours qui ont changé, puis tout ce que montrent les entités."""
+        now = dt_util.utcnow()
+        days = self._history.read(changed, now, time_zone, settings)
+        snapshot = take_snapshot(
+            self.store, self.baby.id, now, time_zone, settings, days
+        )
+        return snapshot, days
 
     def row(self, entry: Entry | None) -> dict[str, Any]:
         """Décrire une saisie comme dans le journal."""
@@ -147,6 +168,10 @@ class Gouzi(DataUpdateCoordinator[Snapshot]):
                 context=context,
             )
         if changes:
+            for change in changes:
+                self._changed += [
+                    entry for entry in (change.before, change.entry) if entry
+                ]
             self._offer_undo(context.user_id, tap_id, changes)
             await self.async_refresh()
         return result, tap_id

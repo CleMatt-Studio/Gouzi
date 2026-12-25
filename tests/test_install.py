@@ -15,7 +15,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util.yaml import load_yaml_dict
 
-from custom_components.gouzi.install import URL_PATH
+from custom_components.gouzi.install import URL_PATH, async_check_chart_card
 
 from .conftest import install
 
@@ -53,7 +53,8 @@ async def test_dashboard_is_installed(
     panel = (await ask(type="get_panels"))[URL_PATH]
     assert (panel["component_name"], panel["title"]) == ("lovelace", "Bébé")
     config = await ask(type="lovelace/config", url_path=URL_PATH)
-    assert [view["path"] for view in config["views"]][0] == "saisir"
+    # L'onglet maison est tout à gauche. Il renvoie à Saisir, sauf si on le touche.
+    assert [view["path"] for view in config["views"]][:2] == ["accueil", "saisir"]
     assert "modes" in (await ask(type="frontend/get_themes"))["themes"]["Gouzi"]
     listed = await ask(type="lovelace/dashboards/list")
     assert [item["title"] for item in listed if item["url_path"] == URL_PATH] == [
@@ -169,3 +170,26 @@ async def test_failure_never_blocks_entries(
     assert entry.state is ConfigEntryState.LOADED
     assert "n'a pas pu être installé" in caplog.text
     caplog.clear()
+
+
+async def test_missing_chart_card_is_reported(hass: HomeAssistant, gouzi: Any) -> None:
+    """Sans la carte des graphiques, les réparations disent quoi installer."""
+
+    def reported() -> bool:
+        async_check_chart_card(hass)
+        issues = ir.async_get(hass)
+        return issues.async_get_issue("gouzi", "missing_card") is not None
+
+    resources = hass.data[LOVELACE_DATA].resources
+    if not resources.loaded:
+        assert not reported()
+        await resources.async_get_info()
+    assert reported()
+    await resources.async_create_item(
+        {
+            "res_type": "module",
+            "url": "/hacsfiles/Statistics-Graph-Chart-Card/"
+            "statistics-graph-chart-card.js?hacstag=1",
+        }
+    )
+    assert not reported()

@@ -2,7 +2,7 @@
 
 Gouzi installe ce dashboard et son thème, puis les met à jour avec lui. Il n'y a rien à copier. Les étapes sont dans le [README principal](../README.md#installer-gouzi).
 
-Il faut Bubble Card 3.4.3 ou plus récent. Les polices et la carte des formulaires sont livrées avec l'intégration.
+Il faut deux cartes du Marketplace : Bubble Card 3.4.3 ou plus récent, et Statistics Graph Chart Card pour les graphiques. Les polices et la carte des formulaires sont livrées avec l'intégration.
 
 ## Si Bubble Card casse après une mise à jour
 

@@ -1,10 +1,10 @@
 """Chiffres calculés depuis la base, jamais depuis l'historique de HA."""
 
-from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 
-from .catalog import needs_check
+from .catalog import CATALOG, needs_check
 from .journal import proposed_side
 from .models import Entry, Side
 from .settings import Settings
@@ -16,6 +16,8 @@ MEDICINE_HISTORY = 200
 MEASURES = ("temperature", "weight", "height", "head")
 RELAY = timedelta(hours=24)
 NOON = time(12)
+TIMELINE = timedelta(hours=24)
+WEEK, MONTH = 7, 30
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -24,7 +26,9 @@ class DayFigures:
 
     breastfeedings: int = 0
     bottles: int = 0
-    breast_seconds: int = 0
+    solids: int = 0
+    left_seconds: int = 0
+    right_seconds: int = 0
     bottle_ml: float = 0
     diapers: int = 0
     pees: int = 0
@@ -38,7 +42,12 @@ class DayFigures:
     @property
     def meals(self) -> int:
         """Compter les repas."""
-        return self.breastfeedings + self.bottles
+        return self.breastfeedings + self.bottles + self.solids
+
+    @property
+    def breast_seconds(self) -> int:
+        """Additionner les deux côtés."""
+        return self.left_seconds + self.right_seconds
 
     @property
     def sleep_seconds(self) -> int:
@@ -63,6 +72,19 @@ class NightFigures:
     def is_empty(self) -> bool:
         """Dire si rien n'a été noté."""
         return not (self.noted.meals or self.noted.diapers or self.sleep_seconds)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Day:
+    """Ce qu'on garde d'un jour, pour les moyennes et les graphiques."""
+
+    figures: DayFigures
+    # Dire si quelque chose a été noté ce jour-là.
+    noted: bool
+    # La nuit qui se termine ce jour-là, si elle est finie et notée.
+    night: NightFigures | None
+    # La température la plus haute, et la dernière valeur des autres mesures.
+    measures: Mapping[str, float]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -92,6 +114,11 @@ class Snapshot:
     # Noté depuis 24 heures, et dernière saisie de chacun sur cette période.
     recent: tuple[Entry, ...]
     last_by: Mapping[str, datetime]
+    # Repas, sommeils et couches des dernières 24 heures, pour la frise.
+    timeline: tuple[Entry, ...]
+    # Jours et nuits déjà finis.
+    week: Period
+    month: Period
 
     def unseen(self, user_id: str) -> list[Entry]:
         """Lister ce que les autres ont noté depuis la dernière saisie de quelqu'un."""
@@ -102,6 +129,25 @@ class Snapshot:
             if entry.author_id != user_id
             and (since is None or entry.created_at > since)
         ]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Period:
+    """Total de plusieurs jours, sans aujourd'hui, qui n'est pas fini."""
+
+    # Jours où quelque chose a été noté. Les autres fausseraient les moyennes.
+    days: int = 0
+    total: DayFigures = field(default_factory=DayFigures)
+    nights: tuple[NightFigures, ...] = ()
+
+    def average(self, value: Callable[[DayFigures], float]) -> float | None:
+        """Donner la moyenne par jour."""
+        return value(self.total) / self.days if self.days else None
+
+    def night_average(self, value: Callable[[NightFigures], float]) -> float | None:
+        """Donner la moyenne par nuit."""
+        nights = self.nights
+        return sum(map(value, nights)) / len(nights) if nights else None
 
 
 def day_limits(day: date, time_zone: tzinfo) -> tuple[datetime, datetime]:
@@ -136,12 +182,13 @@ def day_figures(
             case "breastfeeding":
                 counts["breastfeedings"] += 1
                 if not doubtful:
-                    counts["breast_seconds"] += (entry.left_seconds or 0) + (
-                        entry.right_seconds or 0
-                    )
+                    counts["left_seconds"] += entry.left_seconds or 0
+                    counts["right_seconds"] += entry.right_seconds or 0
             case "bottle":
                 counts["bottles"] += 1
                 counts["bottle_ml"] += entry.value or 0
+            case "solid":
+                counts["solids"] += 1
             case "diaper":
                 counts["diapers"] += 1
                 counts["pees"] += entry.subtype in ("pee", "mixed")
@@ -159,6 +206,13 @@ def last_night(
     day = now.astimezone(time_zone).date()
     if datetime.combine(day, night_end, time_zone) > now:
         day -= timedelta(days=1)
+    return night_limits(day, night_start, night_end, time_zone)
+
+
+def night_limits(
+    day: date, night_start: time, night_end: time, time_zone: tzinfo
+) -> tuple[datetime, datetime]:
+    """Donner le début et la fin de la nuit qui se termine ce jour-là."""
     evening = day - timedelta(days=night_end <= night_start)
     return (
         datetime.combine(evening, night_start, time_zone).astimezone(UTC),
@@ -189,6 +243,25 @@ def night_figures(
     )
 
 
+def sum_days(days: Mapping[date, Day], today: date, length: int) -> Period:
+    """Additionner les derniers jours finis."""
+    chosen = [
+        days[day]
+        for back in range(length, 0, -1)
+        if (day := today - timedelta(days=back)) in days
+    ]
+    noted = [day.figures for day in chosen if day.noted]
+    total = {
+        name: sum(getattr(figures, name) for figures in noted)
+        for name in DayFigures.__slots__
+    }
+    return Period(
+        days=len(noted),
+        total=DayFigures(**total),
+        nights=tuple(day.night for day in chosen if day.night),
+    )
+
+
 def _by_name(entries: Iterable[Entry]) -> tuple[Entry, ...]:
     """Garder la dernière prise de chaque médicament."""
     latest: dict[str, Entry] = {}
@@ -203,15 +276,18 @@ def take_snapshot(
     now: datetime,
     time_zone: tzinfo,
     settings: Settings,
+    days: Mapping[date, Day],
 ) -> Snapshot:
     """Lire la base et calculer tout ce que montrent les entités."""
     day = now.astimezone(time_zone).date()
     start, end = day_limits(day, time_zone)
     before, _ = day_limits(day - timedelta(days=1), time_zone)
-    entries = store.between(baby_id, before, end)
+    since = now - TIMELINE
+    entries = store.between(baby_id, min(before, since), end)
     running = {entry.type: entry for entry in store.running(baby_id)}
     feeding = store.latest(baby_id, "breastfeeding")
-    meals = [meal for meal in (feeding, store.latest(baby_id, "bottle")) if meal]
+    others = (store.latest(baby_id, kind) for kind in ("bottle", "solid"))
+    meals = [meal for meal in (feeding, *others) if meal]
     vitamin = store.latest(baby_id, "vitamin_d")
     dusk, dawn = last_night(now, settings.night_start, settings.night_end, time_zone)
     recent = store.created_since(baby_id, now - RELAY)
@@ -244,4 +320,13 @@ def take_snapshot(
         and dawn >= start,
         recent=tuple(recent),
         last_by=last_by,
+        timeline=tuple(
+            entry
+            for entry in entries
+            if CATALOG[entry.type].group != "care"
+            and (entry.ended_at or now) >= since
+            and entry.started_at <= now
+        ),
+        week=sum_days(days, day, WEEK),
+        month=sum_days(days, day, MONTH),
     )

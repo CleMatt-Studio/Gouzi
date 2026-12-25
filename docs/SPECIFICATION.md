@@ -76,7 +76,8 @@ Le dashboard « Bébé » est en Bubble Card.
 
 - **Saisir :** derniers états, tétée, biberon, couches, sommeil, vitamine D. Le relais entre parents s’y ajoute en 1.1.
 - **Soins :** bain, cordon, tummy time, médicaments, mesures et notes.
-- **Retour à l’accueil :** la petite maison, dans la barre du haut, ouvre le dashboard par défaut de chaque compte.
+- **Retour à l’accueil :** la petite maison, tout à gauche dans la barre du haut, ouvre le dashboard par défaut de chaque compte.
+- **Flèche « retour » :** depuis n’importe quelle page, elle mène à Saisir.
 - **Journal :** les dernières saisies, puis les jours plus anciens dans un calendrier en lecture seule.
 - **Synthèse :** chiffres du jour en 1.0, résumé de la nuit en 1.1, le reste en 1.2.
 - **Réglages :** ouverts par la roue dentée.
@@ -93,11 +94,11 @@ Le dashboard « Bébé » est en Bubble Card.
 | Relais entre parents | Ce que les autres ont noté depuis ta dernière saisie, sur 24 heures au plus. La carte est cachée quand il n’y a rien | 1.1 |
 | Résumé de la nuit | Tétées, biberons, couches, plus long sommeil, réveils. En haut de Saisir jusqu’à midi, toute la journée dans Synthèse | 1.1 |
 | Frise 24 h | Sommeils, tétées et couches sur une ligne de temps | 1.2 |
-| Graphiques | Au toucher de chaque donnée chiffrée | 1.2 |
-| Semaine et mois | Totaux et moyennes | 1.2 |
+| Graphiques | Au toucher de chaque donnée chiffrée, avec la carte Statistics Graph Chart Card du Marketplace | 1.2 |
+| Semaine et mois | Totaux et moyennes par jour, sans aujourd’hui ni les jours où rien n’a été noté | 1.2 |
 | Nuit et siestes, gauche et droit | Répartitions | 1.2 |
 
-Tout est calculé depuis `gouzi.db`, jamais depuis l’historique de HA. Une correction met donc à jour les chiffres passés. Les graphiques de la 1.2 couvriront aussi les saisies faites depuis le premier jour.
+Tout est calculé depuis `gouzi.db`, jamais depuis l’historique de HA. Une correction met donc à jour les chiffres passés. Les graphiques couvrent aussi les saisies faites depuis le premier jour.
 
 ## Réglages
 
@@ -126,7 +127,7 @@ La vue Réglages modifie les valeurs, et Gouzi les garde. Elles valent pour tout
 - Un identifiant de bébé dès le départ, même si la v1 n’en gère qu’un. En 1.3 la possibilité d’avoir un nouveau bébé avec un nouvel identifiant
 - Les chronos en cours sont dans la base et survivent à un redémarrage.
 - Les heures sont stockées en temps universel et affichées à l’heure locale.
-- Le format de la base est numéroté. Une copie est faite avant chaque évolution.
+- Le format de la base est numéroté. Une copie est faite avant chaque évolution. Si une saisie manquait après l’évolution, elle est annulée et l’ancienne base reste en place. Chaque version est essayée sur de vraies bases des versions précédentes.
 
 ### Ajouter un type de saisie
 

@@ -17,7 +17,9 @@
  *
  * Deux cartes n'ouvrent rien elles-mêmes. `relay: true` montre le relais, et
  * disparaît quand il n'y a rien à lire. `home: true` ramène au dashboard par
- * défaut du compte : c'est l'onglet en forme de maison.
+ * défaut du compte : c'est l'onglet en forme de maison. Cet onglet est le premier,
+ * donc HA l'ouvre aussi quand on arrive par la barre latérale : la carte mène
+ * alors à la vue suivante, « Saisir ».
  *
  * Ce qui est tapé reste sur ce téléphone jusqu'à « Enregistrer ». Les droits et
  * les contrôles sont dans l'intégration ; la carte ne fait que les demander.
@@ -27,6 +29,7 @@ const PREFIX = "#gouzi-";
 const TYPES = [
   ["breastfeeding", "switch.gouzi_afficher_tetee", "repas"],
   ["bottle", "switch.gouzi_afficher_biberon", "repas"],
+  ["solid", "switch.gouzi_diversification", "repas"],
   ["diaper", "switch.gouzi_afficher_couches", "couches"],
   ["sleep", "switch.gouzi_afficher_sommeil", "sommeil"],
   ["vitamin_d", "switch.gouzi_afficher_vitamine_d", "prune"],
@@ -45,7 +48,9 @@ const MEASURES = ["temperature", "weight", "height", "head"];
 const MEDICINES = ["medicine", "vaccine"];
 // Types sans deux côtés, mais avec une durée.
 const TIMED = ["sleep", "tummy_time"];
-const TEXTS = { medicine: ["name", "dose"], vaccine: ["name"] };
+const TEXTS = { medicine: ["name", "dose"], vaccine: ["name"], solid: ["food"] };
+// Détails à cocher, à côté du nom.
+const CHECKS = { solid: ["first_taste", "reaction"] };
 const FAVORITES = 6;
 const SUBTYPES = {
   diaper: ["pee", "poop", "mixed", "change"],
@@ -186,6 +191,16 @@ function loadTexts(hass) {
   return texts[hass.language];
 }
 
+// Page d'où l'on vient, pour savoir si l'onglet de la maison a été touché.
+let page = location.pathname;
+let previous = null;
+function followPage() {
+  if (location.pathname === page) return;
+  previous = page;
+  page = location.pathname;
+}
+for (const event of ["location-changed", "popstate"]) window.addEventListener(event, followPage, true);
+
 class GouziCard extends HTMLElement {
   constructor() {
     super();
@@ -198,6 +213,7 @@ class GouziCard extends HTMLElement {
   setConfig(config) {
     this._relay = config.relay === true;
     this._home = config.home === true;
+    this._entrance = config.entrance ?? "saisir";
     const buttons = config.buttons ?? (this._relay || this._home ? [] : ["past"]);
     if (!Array.isArray(buttons) || buttons.some((name) => !BUTTONS[name])) {
       throw new Error(`buttons: ${Object.keys(BUTTONS).join(", ")}`);
@@ -268,8 +284,12 @@ class GouziCard extends HTMLElement {
   }
 
   _goHome() {
+    followPage();
+    const [, dashboard, view] = location.pathname.split("/");
+    const [, from, fromView] = (previous ?? "").split("/");
+    const touched = from === dashboard && fromView && fromView !== view;
     // Remplacer l'adresse : « Retour » ramène à Gouzi, pas à cet onglet.
-    history.replaceState(null, "", "/");
+    history.replaceState(null, "", touched ? "/" : `/${dashboard}/${this._entrance}`);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
   }
 
@@ -707,7 +727,7 @@ class GouziCard extends HTMLElement {
     return { input, node: h("label", { className: "field" }, h("span", {}, this._t("note")), input) };
   }
 
-  /** Nom et dose, écrits librement. */
+  /** Nom, dose ou aliment, écrits librement, et ce qui se coche avec. */
   _texts(type, details = {}) {
     const fields = TEXTS[type].map((name) => [
       name,
@@ -718,11 +738,15 @@ class GouziCard extends HTMLElement {
         value: details[name] ?? "",
       }),
     ]);
+    const checks = (CHECKS[type] ?? []).map((name) => [name, this._check(name, details[name])]);
     return {
-      nodes: fields.map(([, field]) => field.node),
+      nodes: [...fields, ...checks].map(([, field]) => field.node),
       read: () =>
         Object.fromEntries(
-          fields.map(([name, field]) => [name, field.input.value.trim()]).filter(([, value]) => value),
+          [
+            ...fields.map(([name, field]) => [name, field.input.value.trim()]),
+            ...checks.map(([name, check]) => [name, check.input.checked]),
+          ].filter(([, value]) => value),
         ),
     };
   }
@@ -753,6 +777,9 @@ class GouziCard extends HTMLElement {
         },
         icon(name),
       );
+    // Sinon, toucher le libellé reviendrait à toucher « moins ».
+    field.input.id = "amount";
+    field.node.htmlFor = "amount";
     const row = h("div", { className: "stepper" }, step("less", "mdi:minus", -10));
     field.input.replaceWith(row);
     row.append(field.input, step("more", "mdi:plus", 10));

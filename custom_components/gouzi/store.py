@@ -241,11 +241,14 @@ class GouziStore:
             )
 
 
+type Action = Literal["created", "updated", "deleted", "restored"]
+
+
 @dataclass(frozen=True, slots=True)
 class Change:
     """Un changement à annoncer au reste de Home Assistant."""
 
-    action: Literal["created", "updated", "deleted", "restored"]
+    action: Action
     entry: Entry
     # État avant l'appui, pour savoir ce qu'il a fait.
     before: Entry | None = None
@@ -349,14 +352,15 @@ class Tap:
                 _rewrite(
                     self._db, replace(current, deleted_at=self.now, updated_at=self.now)
                 )
-                self._announce("deleted", current.id)
+                self._announce("deleted", current.id, current)
             else:
                 # Tel quel, date de modification comprise : l'appui d'avant reste
                 # annulable à son tour.
                 before = _from_json(change["before"])
                 _rewrite(self._db, before)
                 back = current.deleted_at is not None and before.deleted_at is None
-                self._announce("restored" if back else "updated", current.id)
+                action: Action = "restored" if back else "updated"
+                self._announce(action, current.id, current)
         self._db.execute("DELETE FROM taps WHERE id = ?", (row["id"],))
 
     def save(self) -> None:
@@ -391,24 +395,14 @@ class Tap:
         _rewrite(self._db, entry)
         self._before.setdefault(entry.id, before)
 
-    def _changed(
-        self,
-        action: Literal["created", "updated", "deleted", "restored"],
-        entry_id: str,
-    ) -> Entry:
+    def _changed(self, action: Action, entry_id: str) -> Entry:
         """Relire la saisie écrite et préparer son annonce."""
-        self._announce(action, entry_id)
+        self._announce(action, entry_id, self._before.get(entry_id))
         return self.changes[-1].entry
 
-    def _announce(
-        self,
-        action: Literal["created", "updated", "deleted", "restored"],
-        entry_id: str,
-    ) -> None:
+    def _announce(self, action: Action, entry_id: str, before: Entry | None) -> None:
         """Préparer l'annonce d'un changement."""
-        self.changes.append(
-            Change(action, _read(self._db, entry_id), self._before.get(entry_id))
-        )
+        self.changes.append(Change(action, _read(self._db, entry_id), before))
 
 
 def _select(

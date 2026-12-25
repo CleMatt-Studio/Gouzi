@@ -1,5 +1,7 @@
 # Données personnelles : ne jamais versionner
 *.db
+# Sauf les bases inventées des tests, faites avec les anciennes versions
+!tests/databases/gouzi-*.db
 *.db-wal
 *.db-shm
 *.db.bak-*
@@ -24,3 +26,8 @@ htmlcov/
 
 # Copies de travail de Gouzi
 *.db.backup
+
+# Tests de la carte
+node_modules/
+test-results/
+playwright-report/

@@ -19,6 +19,7 @@ _JOURNAL = f"component.{DOMAIN}.entity.sensor.journal"
 _ICONS = {
     "breastfeeding": "mdi:mother-nurse",
     "bottle": "mdi:baby-bottle-outline",
+    "solid": "mdi:silverware-fork-knife",
     "pee": "mdi:water",
     "poop": "mdi:emoticon-poop",
     "mixed": "mdi:water-plus",

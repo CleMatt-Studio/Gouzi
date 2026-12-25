@@ -89,21 +89,42 @@ def _day(
     object_id: str,
     value: Callable[[DayFigures], float],
     details: Mapping[str, Callable[[DayFigures], float]] | None = None,
+    parts: tuple[str, ...] = (),
     **kwargs: Any,
 ) -> GouziSensorDescription:
-    """Décrire un chiffre du jour, comparé à la veille."""
+    """Décrire un chiffre du jour, comparé à la veille et aux jours d'avant.
+
+    `parts` nomme les détails dont on veut aussi la moyenne, comme les siestes.
+    """
     shown = details or {}
+
+    def attributes(gouzi: Gouzi) -> Attributes:
+        data = gouzi.data
+        found: Attributes = {"yesterday": value(data.yesterday)}
+        found |= {name: detail(data.today) for name, detail in shown.items()}
+        for name, period in (("week", data.week), ("month", data.month)):
+            found |= {
+                f"{name}_days": period.days,
+                f"{name}_total": value(period.total),
+                f"{name}_average": _rounded(period.average(value)),
+            }
+            for part in parts:
+                found[f"{name}_{part}"] = _rounded(period.average(shown[part]))
+        return found
+
     return GouziSensorDescription(
         key=key,
         translation_key=key,
         object_id=object_id,
         value=lambda gouzi: value(gouzi.data.today),
-        attributes=lambda gouzi: (
-            {"yesterday": value(gouzi.data.yesterday)}
-            | {name: detail(gouzi.data.today) for name, detail in shown.items()}
-        ),
+        attributes=attributes,
         **kwargs,
     )
+
+
+def _rounded(number: float | None) -> float | None:
+    """Garder un chiffre après la virgule."""
+    return None if number is None else round(number, 1)
 
 
 def _minutes(seconds: int) -> int:
@@ -154,7 +175,14 @@ def _measure_attributes(kind: str) -> Callable[[Gouzi], Attributes]:
 
 def _night_attributes(gouzi: Gouzi) -> Attributes:
     """Donner le résumé de la dernière nuit finie."""
-    night = gouzi.data.night
+    night, week = gouzi.data.night, gouzi.data.week
+    averages = {
+        "sleep": lambda night: _minutes(night.sleep_seconds),
+        "longest_sleep": lambda night: _minutes(night.longest_seconds),
+        "wakings": lambda night: night.wakings,
+        "breast_minutes": lambda night: _minutes(night.noted.breast_seconds),
+        "bottle_ml": lambda night: night.noted.bottle_ml,
+    }
     return {
         "started_at": night.start.isoformat(),
         "ended_at": night.end.isoformat(),
@@ -168,7 +196,21 @@ def _night_attributes(gouzi: Gouzi) -> Attributes:
         "empty": night.is_empty,
         # De la fin de la nuit jusqu'à midi.
         "morning": gouzi.data.morning,
+    } | {
+        f"week_{name}": _rounded(week.night_average(value))
+        for name, value in averages.items()
     }
+
+
+def _timeline(gouzi: Gouzi) -> Attributes:
+    """Donner la frise : début et fin en secondes, sans fin pour un chrono."""
+    lanes: Attributes = {"meals": [], "sleep": [], "diapers": []}
+    for entry in gouzi.data.timeline:
+        end = entry.ended_at
+        lanes[CATALOG[entry.type].group].append(
+            [round(entry.started_at.timestamp()), end and round(end.timestamp())]
+        )
+    return lanes
 
 
 def _relay(gouzi: Gouzi) -> Attributes:
@@ -241,6 +283,7 @@ SENSORS = (
         {
             "breastfeedings": lambda day: day.breastfeedings,
             "bottles": lambda day: day.bottles,
+            "solids": lambda day: day.solids,
             "to_check": lambda day: day.to_check,
         },
     ),
@@ -248,6 +291,11 @@ SENSORS = (
         "breast_today",
         "sein_jour",
         lambda day: _minutes(day.breast_seconds),
+        {
+            "left": lambda day: _minutes(day.left_seconds),
+            "right": lambda day: _minutes(day.right_seconds),
+        },
+        parts=("left", "right"),
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
     ),
@@ -273,6 +321,7 @@ SENSORS = (
             "night": lambda day: _minutes(day.night_seconds),
             "nap": lambda day: _minutes(day.nap_seconds),
         },
+        parts=("night", "nap"),
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
     ),
@@ -339,6 +388,7 @@ SENSORS = (
         attributes=lambda gouzi: {
             "entries": [gouzi.row(entry) for entry in gouzi.data.journal],
             "relay": _relay(gouzi),
+            "timeline": _timeline(gouzi),
         },
     ),
 )
@@ -370,6 +420,7 @@ class GouziSensor(GouziEntity, SensorEntity):
             "parents",
             "relay",
             "summary",
+            "timeline",
             "title",
         }
     )

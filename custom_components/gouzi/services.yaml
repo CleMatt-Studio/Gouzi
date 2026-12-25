@@ -7,6 +7,7 @@ enregistrer:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d
@@ -62,6 +63,7 @@ enregistrer_apres_coup:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d
@@ -136,6 +138,7 @@ demarrer:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d
@@ -166,6 +169,7 @@ pause:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d
@@ -188,6 +192,7 @@ reprendre:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d
@@ -210,6 +215,7 @@ changer_cote:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d
@@ -237,6 +243,7 @@ terminer:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d
@@ -263,6 +270,7 @@ abandonner:
           options:
             - breastfeeding
             - bottle
+            - solid
             - diaper
             - sleep
             - vitamin_d

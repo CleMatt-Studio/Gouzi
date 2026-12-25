@@ -1,0 +1,7 @@
+{
+  "name": "gouzi-carte",
+  "private": true,
+  "description": "Tests de la carte des formulaires, dans un vrai navigateur",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
