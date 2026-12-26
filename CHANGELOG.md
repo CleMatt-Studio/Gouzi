@@ -1,5 +1,20 @@
 # Journal des versions
 
+## 1.3.0
+
+- **PDF souvenir** : un petit livre des premiers mois, avec les notes cochées « Souvenir » en face des chiffres de chaque mois. Il se prépare dans les réglages, dès que la date de naissance est connue.
+- **PDF « Résumé pour la visite médicale »** : les questions des parents, les 15 derniers jours en une page, les moyennes depuis la dernière visite, la fièvre et les médicaments donnés. Il ne contient ni le poids ni la taille, déjà dans le carnet de santé, et ne donne aucune interprétation.
+- Les deux PDF sont dessinés par Gouzi, sans rien envoyer sur Internet et sans en garder de copie. Ils sont réservés aux parents.
+- « Visite chez le médecin » dans « Soins », passée ou à venir. Jusqu'à six médecins favoris, avec leur fonction et leur nom, dans les réglages.
+- Le bouton « Note » passe dans « Saisir ». Deux cases à cocher : « Souvenir », qui remplace « Moment important ⭐ », et « Question ». Les notes déjà marquées d'une étoile deviennent des souvenirs.
+- Mesures : toucher le poids, la taille ou le périmètre crânien ouvre la courbe selon l'âge du bébé.
+- Courbes de référence : Gouzi n'en contient pas. Il peut afficher celles d'un fichier rangé dans la configuration de Home Assistant, si « Fille ou garçon » est renseigné. Le format est décrit dans [`docs/ENTITIES.md`](docs/ENTITIES.md).
+- Couleur de selles « blanche ou grise ».
+- Démarrer un tummy time termine le dodo en cours. « Annuler » rétablit les deux. À désactiver dans les réglages si besoin.
+- Jours précédents : une flèche de chaque côté de la date passe d'un jour à l'autre.
+- Correction : fermer une saisie ouverte depuis un jour précédent ramène à ce jour, et non au journal.
+- Une copie de la base est faite avant la mise à jour. Une fois en 1.3, la base ne s'ouvre plus avec Gouzi 1.2.
+
 ## 1.2.0
 
 - Toucher un chiffre de « Synthèse » ouvre son graphique, sur 7 jours, 30 jours, 90 jours ou un an. Il couvre toutes les saisies depuis le premier jour, et suit chaque correction.

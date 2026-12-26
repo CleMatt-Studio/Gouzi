@@ -22,6 +22,7 @@ from .const import (
     CONF_BIRTH_DATE,
     CONF_DAD_USER,
     CONF_MUM_USER,
+    CONF_SEX,
     DOMAIN,
     EVENT_CHANGE,
 )
@@ -212,6 +213,8 @@ class Gouzi(DataUpdateCoordinator[Snapshot]):
             if born and born > dt_util.now().date():
                 raise refusal("in_future")
             baby = replace(baby, birth_date=born.isoformat() if born else None)
+        if CONF_SEX in changes:
+            baby = replace(baby, sex=changes[CONF_SEX])
         if baby != self.baby:
             await self.hass.async_add_executor_job(self.store.save_baby, baby)
             self.baby = baby

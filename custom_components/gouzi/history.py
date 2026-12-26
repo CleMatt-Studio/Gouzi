@@ -44,11 +44,7 @@ class History:
         found: dict[date, list[Entry]] = {}
         if rules != self._rules:
             days: dict[date, Day] = {}
-            found = defaultdict(list)
-            for entry in self._store.everything(self._baby_id):
-                if entry.deleted_at is None:
-                    for day in _days_of(entry, now, time_zone):
-                        found[day].append(entry)
+            found = by_day(self._store.everything(self._baby_id), now, time_zone)
         else:
             days = self._days.copy()
             # Hier et aujourd'hui bougent sans qu'on touche à rien : dodo, minuit.
@@ -63,7 +59,7 @@ class History:
 
         for day, entries in found.items():
             if day <= today and (
-                read := _read_day(day, entries, now, time_zone, settings)
+                read := read_day(day, entries, now, time_zone, settings)
             ):
                 days[day] = read
             else:
@@ -77,6 +73,18 @@ class History:
         self._rules = None
 
 
+def by_day(
+    entries: Iterable[Entry], now: datetime, time_zone: tzinfo
+) -> dict[date, list[Entry]]:
+    """Ranger les saisies par jour, sans la corbeille."""
+    found: dict[date, list[Entry]] = defaultdict(list)
+    for entry in entries:
+        if entry.deleted_at is None:
+            for day in _days_of(entry, now, time_zone):
+                found[day].append(entry)
+    return found
+
+
 def _days_of(entry: Entry, now: datetime, time_zone: tzinfo) -> Iterator[date]:
     """Lister les jours qu'une saisie touche, et le suivant à cause de la nuit."""
     day = entry.started_at.astimezone(time_zone).date()
@@ -86,7 +94,7 @@ def _days_of(entry: Entry, now: datetime, time_zone: tzinfo) -> Iterator[date]:
         day += timedelta(days=1)
 
 
-def _read_day(
+def read_day(
     day: date,
     entries: list[Entry],
     now: datetime,
@@ -99,7 +107,12 @@ def _read_day(
     night = night_figures(
         [entry for entry in entries if _touches(entry, dusk, dawn)], dusk, dawn, now
     )
-    here = [entry for entry in entries if _touches(entry, start, end)]
+    # Une visite seule ne dit pas que la journée a été suivie.
+    here = [
+        entry
+        for entry in entries
+        if entry.type != "visit" and _touches(entry, start, end)
+    ]
     if not here and night.is_empty:
         return None
     measures: dict[str, float] = {}

@@ -108,6 +108,8 @@ class Snapshot:
     tummy: Entry | None
     # Dernière prise de chaque médicament, la plus récente d'abord.
     medicines: tuple[Entry, ...]
+    # La visite d'aujourd'hui ou la prochaine.
+    next_visit: Entry | None
     measures: Mapping[str, Entry]
     night: NightFigures
     morning: bool
@@ -308,12 +310,20 @@ def take_snapshot(
         last_vitamin=vitamin,
         vitamin_today=vitamin is not None and vitamin.started_at >= start,
         next_side=proposed_side(feeding),
-        journal=tuple(store.newest(baby_id, JOURNAL_LENGTH)),
+        journal=tuple(store.newest(baby_id, now, JOURNAL_LENGTH)),
         last_bath=store.latest(baby_id, "bath"),
         last_cord=store.latest(baby_id, "cord", "cord_care"),
         cord_fallen=store.latest(baby_id, "cord", "cord_fallen"),
         tummy=running.get("tummy_time") or store.latest(baby_id, "tummy_time"),
-        medicines=_by_name(store.newest(baby_id, MEDICINE_HISTORY, "medicine")),
+        medicines=_by_name(store.newest(baby_id, now, MEDICINE_HISTORY, "medicine")),
+        next_visit=next(
+            (
+                visit
+                for visit in store.all_of(baby_id, "visit")
+                if visit.started_at >= start
+            ),
+            None,
+        ),
         measures={kind: entry for kind, entry in measures.items() if entry},
         night=night_figures(store.between(baby_id, dusk, dawn), dusk, dawn, now),
         morning=now.astimezone(time_zone) < datetime.combine(day, NOON, time_zone)

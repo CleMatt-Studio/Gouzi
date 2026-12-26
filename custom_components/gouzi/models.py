@@ -80,3 +80,5 @@ class Baby:
     id: str
     name: str = field(repr=False)
     birth_date: str | None = None
+    # « girl » ou « boy », seulement pour choisir les courbes de référence.
+    sex: str | None = None

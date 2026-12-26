@@ -787,7 +787,8 @@
           "weight": "Poids",
           "height": "Taille",
           "head": "Périmètre crânien",
-          "note": "Note"
+          "note": "Note",
+          "visit": "Visite chez le médecin"
         },
         "state_attributes": {
           "summary": {
@@ -822,7 +823,9 @@
               "started": "chrono démarré",
               "timer_updated": "chrono modifié",
               "finished": "chrono terminé",
-              "fever": "fièvre"
+              "fever": "fièvre",
+              "pale": "blanc ou gris",
+              "question": "question"
             }
           },
           "started_at": {
@@ -859,12 +862,15 @@
             "name": "Unité"
           },
           "starred": {
-            "name": "Moment important"
+            "name": "Souvenir"
           },
           "timeline": {
             "name": "Frise"
           }
         }
+      },
+      "next_visit": {
+        "name": "Prochaine visite"
       }
     },
     "switch": {
@@ -918,6 +924,12 @@
       },
       "show_solid": {
         "name": "Diversification"
+      },
+      "tummy_ends_sleep": {
+        "name": "Un tummy time termine le dodo"
+      },
+      "show_visit": {
+        "name": "Afficher les visites"
       }
     },
     "time": {
@@ -1028,6 +1040,9 @@
     },
     "nothing_drunk": {
       "message": "La quantité bue ne peut pas descendre à zéro. Supprimez plutôt la saisie."
+    },
+    "function_required": {
+      "message": "Indiquez la fonction du médecin, par exemple pédiatre."
     }
   },
   "selector": {
@@ -1086,7 +1101,7 @@
         "nobody": "Personne",
         "open_measure": "Ajouter une mesure",
         "open_medicine": "Autre médicament ou vaccin",
-        "open_note": "Écrire une note",
+        "open_note": "Ajouter une note",
         "open_favorites": "Médicaments favoris",
         "open_relay": "Relais",
         "cord": "Cordon",
@@ -1096,13 +1111,51 @@
         "weight": "Poids (kg)",
         "height": "Taille (cm)",
         "head": "Périmètre crânien (cm)",
-        "starred": "Moment important ⭐",
+        "starred": "Souvenir",
         "less": "Moins 10 ml",
         "more": "Plus 10 ml",
         "favorites_hint": "Six au plus. Videz un nom pour le retirer. Les prises déjà notées ne changent pas.",
         "to_read": "à lire",
         "relay_hint": "Noté par les autres depuis votre dernière saisie, sur 24 heures au plus.",
-        "empty_relay": "Rien de nouveau depuis votre dernière saisie."
+        "empty_relay": "Rien de nouveau depuis votre dernière saisie.",
+        "starred_hint": "pour l'album en PDF",
+        "question": "Question",
+        "question_hint": "pour la prochaine visite chez le médecin",
+        "pale": "Blanc ou gris",
+        "open_visit": "Visite chez le médecin",
+        "open_doctors": "Médecins favoris",
+        "open_album": "Album souvenir en PDF",
+        "doctor": "Médecin",
+        "other": "Autre",
+        "function": "Fonction",
+        "date": "Date",
+        "doctors_hint": "Six au plus. Videz une fonction pour retirer la ligne. Les visites déjà notées ne changent pas.",
+        "other_visit": "Noter une autre visite",
+        "coming": "Autres visites à venir",
+        "summary": "Résumé pour la visite médicale",
+        "previous_visit": "Dernière visite : {date}. Questions à poser : {questions}.",
+        "no_previous_visit": "Depuis la première saisie. Questions à poser : {questions}.",
+        "prepare": "Préparer le PDF",
+        "preparing": "Préparation…",
+        "prepared": "Le PDF est dans les téléchargements de votre téléphone.",
+        "save_first": "Enregistrez la visite avant de préparer le résumé.",
+        "album_hint": "Vos souvenirs, avec les graphiques de chaque mois. Souvenirs cochés : {count}.",
+        "album_first_year": "La première année",
+        "album_everything": "Depuis la naissance",
+        "album_what": "Période",
+        "album_no_birth": "Indiquez d'abord la date de naissance, dans « Bébé et parents ».",
+        "sex": "Fille ou garçon",
+        "girl": "Fille",
+        "boy": "Garçon",
+        "unknown": "Non précisé",
+        "sex_hint": "Facultatif. Sert seulement à choisir les courbes de croissance.",
+        "previous_day": "Jour précédent",
+        "next_day": "Jour suivant",
+        "age_months": "âge en mois",
+        "reference_girl": "Repères : courbes françaises du carnet de santé, filles, à partir de 1 mois. Ce n'est pas un avis médical.",
+        "reference_boy": "Repères : courbes françaises du carnet de santé, garçons, à partir de 1 mois. Ce n'est pas un avis médical.",
+        "median": "méd.",
+        "time": "Heure"
       }
     },
     "trends": {
@@ -1125,6 +1178,153 @@
         "poids": "poids",
         "taille": "taille",
         "perimetre_cranien": "périmètre crânien"
+      }
+    },
+    "pdf": {
+      "options": {
+        "file_visit": "visite",
+        "file_album": "album",
+        "title": "Résumé pour la visite médicale",
+        "footer": "Noté au jour le jour par les parents avec Gouzi, sans interprétation. Un oubli de saisie est possible.",
+        "last_visit": "Dernière visite le {date}, il y a {days}.",
+        "last_visit_today": "Dernière visite aujourd'hui.",
+        "questions": "Nos questions",
+        "last_days_one": "Aujourd'hui",
+        "last_days": "Les {count} derniers jours",
+        "one_line_per_day": "une ligne par jour, de minuit à minuit",
+        "meals": "Repas",
+        "bottle": "Biberon",
+        "pees": "Pipis",
+        "poops": "Selles",
+        "sleep": "Sommeil",
+        "average": "Moyenne",
+        "since_visit": "Depuis la visite",
+        "since_start": "Depuis le début",
+        "averages_hint": "Moyennes sans compter aujourd'hui, ni les jours où rien n'a été noté.",
+        "legend_sleep": "sommeil",
+        "legend_breastfeeding": "tétée",
+        "legend_bottle": "biberon",
+        "legend_solid": "repas solide",
+        "legend_meals": "repas",
+        "more": "Et aussi",
+        "since_the_visit": "depuis la visite du {date}",
+        "since_the_start": "depuis la première saisie",
+        "at_breast": "Au sein",
+        "per_day": "{value} par jour en moyenne",
+        "longest_sleep": "Plus long dodo",
+        "color_yellow_one": "{count} jaune",
+        "color_yellow": "{count} jaunes",
+        "color_green_one": "{count} verte",
+        "color_green": "{count} vertes",
+        "color_brown_one": "{count} marron",
+        "color_brown": "{count} marron",
+        "color_pale_one": "{count} blanche ou grise",
+        "color_pale": "{count} blanches ou grises",
+        "vitamin_d": "Vitamine D",
+        "days_out_of": "donnée {given} jours sur {total}",
+        "temperature": "Température",
+        "highest": "{value} au plus haut, le {when}",
+        "at": "{date} à {time}",
+        "fevers": "{count} mesures à partir de {limit}",
+        "medicine": "Médicament",
+        "times_one": "{name}, 1 fois",
+        "times": "{name}, {count} fois",
+        "on": "{text}, le {date}",
+        "last_on": "{text}, la dernière le {date}",
+        "days_one": "{count} jour",
+        "days": "{count} jours",
+        "months_one": "{count} mois",
+        "months": "{count} mois",
+        "and": "{first} et {second}",
+        "first_day": "1er",
+        "first_year": "Sa première année",
+        "first_months_one": "Son premier mois",
+        "first_months": "Ses {count} premiers mois",
+        "hello": "Bonjour, {name}.",
+        "head_1": "Le tour de sa tête,",
+        "head_2": "en vrai",
+        "head_hint": "imprimé à 100 %, ce rond est à la bonne taille",
+        "weight_at_birth": "à la naissance",
+        "height_at_birth": "de la tête aux pieds",
+        "month": "mois",
+        "ordinal_1": "er",
+        "ordinal_2": "e",
+        "ordinal_3": "e",
+        "ordinal": "e",
+        "longest_of_month": "son plus long dodo du mois",
+        "meals_per_day": "repas par jour",
+        "diapers_per_day": "couches par jour",
+        "sleeps_per_day": "de sommeil par jour",
+        "nights_and_naps": "Ses nuits et ses siestes",
+        "noon": "midi",
+        "midnight": "minuit",
+        "longest_sleep_is": "plus long dodo : {value}",
+        "weight": "poids",
+        "height": "taille",
+        "head": "tour de tête",
+        "on_date": "le {date}",
+        "gained": "depuis la première pesée.",
+        "grown_too": "Et {value} de plus sous la toise.",
+        "grown": "de plus sous la toise.",
+        "at_breast_total": "au sein.",
+        "meals_total": "repas",
+        "weight_curve": "Son poids",
+        "height_curve": "Sa taille",
+        "age": "Âge : {age}.",
+        "growing": "Grandir",
+        "growing_hint": "Chaque point est une pesée ou une mesure.",
+        "birth": "naissance",
+        "and_liters": "Et {value} litres de lait au biberon.",
+        "from_bottle": "de lait au biberon.",
+        "eating": "À table",
+        "eating_hint": "Repas par jour, mois après mois.",
+        "longest_night": "son plus long dodo, du {first} au {second}.",
+        "all_nights_one": "{count} nuit",
+        "all_nights": "{count} nuits",
+        "all_nights_hint": "Une ligne par nuit, de midi à midi. En haut, la première.",
+        "moments": "Les grands moments",
+        "moments_hint": "Quelques souvenirs, dans l'ordre.",
+        "diapers": "couches changées",
+        "hours_of_sleep": "heures de sommeil, en {count} dodos",
+        "one_baby": "bébé",
+        "month_1": "janvier",
+        "month_2": "février",
+        "month_3": "mars",
+        "month_4": "avril",
+        "month_5": "mai",
+        "month_6": "juin",
+        "month_7": "juillet",
+        "month_8": "août",
+        "month_9": "septembre",
+        "month_10": "octobre",
+        "month_11": "novembre",
+        "month_12": "décembre",
+        "month_short_1": "janv.",
+        "month_short_2": "févr.",
+        "month_short_3": "mars",
+        "month_short_4": "avr.",
+        "month_short_5": "mai",
+        "month_short_6": "juin",
+        "month_short_7": "juil.",
+        "month_short_8": "août",
+        "month_short_9": "sept.",
+        "month_short_10": "oct.",
+        "month_short_11": "nov.",
+        "month_short_12": "déc.",
+        "weekday_0": "lun.",
+        "weekday_1": "mar.",
+        "weekday_2": "mer.",
+        "weekday_3": "jeu.",
+        "weekday_4": "ven.",
+        "weekday_5": "sam.",
+        "weekday_6": "dim.",
+        "weekday_long_0": "Lundi",
+        "weekday_long_1": "Mardi",
+        "weekday_long_2": "Mercredi",
+        "weekday_long_3": "Jeudi",
+        "weekday_long_4": "Vendredi",
+        "weekday_long_5": "Samedi",
+        "weekday_long_6": "Dimanche"
       }
     }
   },
@@ -1151,15 +1351,15 @@
         },
         "details": {
           "name": "Détails",
-          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction. Note : question. Visite : function, name."
         },
         "note": {
           "name": "Note",
           "description": "Texte libre."
         },
         "starred": {
-          "name": "Moment important",
-          "description": "Marquer d'une étoile."
+          "name": "Souvenir",
+          "description": "Met la note dans l'album souvenir."
         },
         "source": {
           "name": "Origine",
@@ -1205,15 +1405,15 @@
         },
         "details": {
           "name": "Détails",
-          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction. Note : question. Visite : function, name."
         },
         "note": {
           "name": "Note",
           "description": "Texte libre."
         },
         "starred": {
-          "name": "Moment important",
-          "description": "Marquer d'une étoile."
+          "name": "Souvenir",
+          "description": "Met la note dans l'album souvenir."
         },
         "source": {
           "name": "Origine",
@@ -1335,15 +1535,15 @@
         },
         "details": {
           "name": "Détails",
-          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction."
+          "description": "Détails. Couche : color, consistency, pee_amount, irritation. Médicament : name, dose. Vaccin : name. Repas solide : food, first_taste, reaction. Note : question. Visite : function, name."
         },
         "note": {
           "name": "Note",
           "description": "Texte libre."
         },
         "starred": {
-          "name": "Moment important",
-          "description": "Marquer d'une étoile."
+          "name": "Souvenir",
+          "description": "Met la note dans l'album souvenir."
         }
       }
     },
@@ -1400,6 +1600,10 @@
         "mum_user": {
           "name": "Compte de Maman",
           "description": "Identifiant du compte Home Assistant."
+        },
+        "sex": {
+          "name": "Fille ou garçon",
+          "description": "Facultatif : girl ou boy. Choisit les courbes de croissance."
         }
       }
     },
@@ -1430,6 +1634,16 @@
     "retablir_dashboard": {
       "name": "Rétablir le dashboard",
       "description": "Remet le dashboard « Bébé » livré avec Gouzi. Vos modifications sont remplacées, après une copie dans le dossier gouzi_exports."
+    },
+    "medecins_favoris": {
+      "name": "Médecins favoris",
+      "description": "Choisit les médecins proposés pour une visite.",
+      "fields": {
+        "favorites": {
+          "name": "Favoris",
+          "description": "Six médecins au plus, avec function et name. La liste remplace l'ancienne."
+        }
+      }
     }
   },
   "issues": {

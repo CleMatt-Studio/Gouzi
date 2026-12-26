@@ -37,6 +37,9 @@ async function openCard(page, { config = {}, states = {}, reads = {}, address = 
         return typeof text === "string" ? text.replace(/\{(\w+)\}/g, (_, name) => values[name]) : "";
       };
       window.calls = [];
+      window.reads = [];
+      window.signed = [];
+      window.answers = reads;
       window.hass = {
         language: "fr",
         config: { time_zone: "Europe/Paris" },
@@ -45,6 +48,8 @@ async function openCard(page, { config = {}, states = {}, reads = {}, address = 
         localize,
         loadBackendTranslation: async () => localize,
         callWS: async ({ type, ...data }) => {
+          window.reads.push({ type, ...data });
+          if (type === "auth/sign_path") window.signed.push(data.path);
           const answer = reads[type.replace("gouzi/", "")];
           if (answer?.error) throw answer.error;
           return typeof data.entry_id === "string" && answer?.[data.entry_id] ? answer[data.entry_id] : answer;

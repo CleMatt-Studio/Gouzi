@@ -31,3 +31,7 @@ htmlcov/
 node_modules/
 test-results/
 playwright-report/
+
+# Courbes de référence privées, jamais publiées
+gouzi-courbes*.json
+courbes-*.json

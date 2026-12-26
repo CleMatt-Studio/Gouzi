@@ -37,13 +37,14 @@ Chaque saisie garde son auteur et son origine : dashboard, bouton physique ou au
 | --- | --- | --- | --- |
 | **Tétée** | Démarrer du côté proposé, changer de côté, pause, reprise, fin | Durées par côté, note | 1.0 |
 | **Biberon** | Quatre quantités réglables (60, 90, 120, 150 ml par défaut), puis − et + 10 ml pour noter la quantité bue (1.1) | Autre quantité, note | 1.0 |
-| **Couches** | Pipi, Caca, Mixte, Change | Couleur et consistance, quantité de pipi, irritation, note | 1.0 |
+| **Couches** | Pipi, Caca, Mixte, Change | Couleur (dont « blanche ou grise », 1.3) et consistance, quantité de pipi, irritation, note | 1.0 |
 | **Sommeil** | Dodo, Réveil | Correction nuit ou sieste, note | 1.0 |
 | **Médicament** | Donnée aujourd’hui | Note | 1.0 |
 | **Soins** | Bain, cordon (jusqu’à « cordon tombé »), tummy time (chrono) | Vaccin, note | 1.1 |
 | **Médicaments** | Favoris, avec nom et dose | Autre médicament, note | 1.1 |
 | **Mesures** | Aucun, il faut saisir la valeur | Température, poids, taille, périmètre crânien, note | 1.1 |
-| **Notes** | Aucun, il faut écrire le texte | Moment important ⭐ | 1.1 |
+| **Notes** | Aucun, il faut écrire le texte | Cases « Souvenir », pour l’album en PDF, et « Question », pour la prochaine visite (1.3) | 1.1 |
+| **Visite chez le médecin** | Médecin favori, puis la date, passée ou à venir | Autre médecin (fonction et nom), note | 1.3 |
 | **Repas solide** | Un appui, si la diversification est activée | Aliment, premier goût, réaction, note | 1.2 |
 
 Le côté proposé est l’inverse du côté de fin de la dernière tétée. La **saisie après coup** existe pour chaque type dès sa livraison : heure de début, durée, et durées par côté pour une tétée.
@@ -56,6 +57,8 @@ Le côté proposé est l’inverse du côté de fin de la dernière tétée. La 
 | Double appui involontaire | La même saisie, par la même personne, en moins de 3 secondes, est ignorée. |
 | Chrono oublié | Après 1 h 30 de tétée ou 14 h de sommeil : « à vérifier », hors des moyennes. Rien n’est effacé. |
 | Tétée démarrée pendant un dodo | Le dodo se termine. « Annuler » rétablit les deux. Désactivable dans les réglages. |
+| Tummy time démarré pendant un dodo | Même règle : le dodo se termine, « Annuler » rétablit les deux. Désactivable dans les réglages. |
+| Visite à venir | Seul type de saisie accepté dans le futur, deux ans au plus. Elle n’apparaît dans le journal qu’une fois passée. |
 | Nuit ou sieste | Nuit si la plus grande partie du sommeil tombe dans la plage de nuit (19 h à 7 h par défaut). |
 | Dodo en cours | Classé provisoirement selon l’heure de début, puis définitivement au réveil. |
 | Sommeil à cheval sur minuit | La durée est répartie entre les deux jours. |
@@ -74,11 +77,11 @@ Les calculs par jour et par nuit restent justes aux changements d’heure de mar
 
 Le dashboard « Bébé » est en Bubble Card.
 
-- **Saisir :** derniers états, tétée, biberon, couches, sommeil, vitamine D. Le relais entre parents s’y ajoute en 1.1.
-- **Soins :** bain, cordon, tummy time, médicaments, mesures et notes.
+- **Saisir :** derniers états, tétée, biberon, couches, sommeil, note, vitamine D. Le relais entre parents s’y ajoute en 1.1.
+- **Soins :** bain, cordon, tummy time, médicaments, mesures et visites chez le médecin.
 - **Retour à l’accueil :** la petite maison, tout à gauche dans la barre du haut, ouvre le dashboard par défaut de chaque compte.
 - **Flèche « retour » :** depuis n’importe quelle page, elle mène à Saisir.
-- **Journal :** les dernières saisies, puis les jours plus anciens dans un calendrier en lecture seule.
+- **Journal :** les dernières saisies, puis les jours plus anciens dans un calendrier en lecture seule. Deux flèches passent d’un jour à l’autre, et fermer une saisie ramène au jour d’où l’on vient.
 - **Synthèse :** chiffres du jour en 1.0, résumé de la nuit en 1.1, le reste en 1.2.
 - **Réglages :** ouverts par la roue dentée.
 - **Modifiable :** c’est un dashboard ordinaire de HA. Une mise à jour de Gouzi n’écrase jamais une modification.
@@ -100,16 +103,29 @@ Le dashboard « Bébé » est en Bubble Card.
 
 Tout est calculé depuis `gouzi.db`, jamais depuis l’historique de HA. Une correction met donc à jour les chiffres passés. Les graphiques couvrent aussi les saisies faites depuis le premier jour.
 
+## Courbes de croissance
+
+Toucher une mesure ouvre la courbe selon l’âge. Les courbes de référence françaises ne sont pas libres : elles ne sont **jamais** dans le dépôt ni dans une version publiée. Gouzi les lit dans un fichier privé, rangé dans la configuration de HA. Sans ce fichier, ou sans « Fille ou garçon », seule la courbe du bébé s’affiche.
+
+## PDF
+
+Les deux PDF sont réservés aux parents, dessinés sur place, sans appel réseau, et Gouzi n’en garde pas de copie.
+
+- **Résumé pour la visite médicale :** les questions notées depuis la dernière visite, un graphique des 15 derniers jours, les moyennes sur 15 jours et depuis la visite, la fièvre, les médicaments et la vitamine D donnés. Rien de ce qui est déjà dans le carnet de santé : ni poids, ni taille, ni courbes. Gouzi ne dit jamais ce qui est normal ou non.
+- **Souvenir :** un livre au format A5. Pour chaque mois, les notes cochées « Souvenir » à gauche et les chiffres du mois à droite. Il faut une date de naissance.
+
 ## Réglages
 
 La vue Réglages modifie les valeurs, et Gouzi les garde. Elles valent pour tout le monde. La fenêtre de configuration de HA ne sert qu’à l’installation : nom, date de naissance, qui est Papa et qui est Maman.
 
-- **Bébé :** nom ou surnom, date de naissance.
+- **Bébé :** nom ou surnom, date de naissance, fille ou garçon (facultatif, pour les courbes de référence).
 - **Qui est qui :** Papa, Maman ou Autre pour chaque compte HA.
 - **Biberon :** les quatre quantités.
 - **Nuit :** début et fin de la plage.
 - **Tétée pendant un dodo :** terminer le dodo ou non.
 - **Médicaments favoris :** six au plus, nom et dose.
+- **Tummy time pendant un dodo :** terminer le dodo ou non.
+- **Médecins favoris :** six au plus, fonction et nom.
 - **Diversification :** ajoute « Repas solide » (1.2).
 - **Vues et données affichées :** un interrupteur pour chacune. Masquer retire les boutons et les chiffres, jamais les saisies passées. Saisir reste toujours visible.
 
@@ -124,7 +140,7 @@ La vue Réglages modifie les valeurs, et Gouzi les garde. Elles valent pour tout
 ### Contenu
 
 - Une table des saisies : type, début, fin, durées par côté, valeur, détails, note, ⭐, auteur, origine, dates de création et de modification.
-- Un identifiant de bébé dès le départ, même si la v1 n’en gère qu’un. En 1.3 la possibilité d’avoir un nouveau bébé avec un nouvel identifiant
+- Un identifiant de bébé dès le départ, même si la v1 n’en gère qu’un. La v2 permettra d’ajouter un autre bébé, avec son propre identifiant.
 - Les chronos en cours sont dans la base et survivent à un redémarrage.
 - Les heures sont stockées en temps universel et affichées à l’heure locale.
 - Le format de la base est numéroté. Une copie est faite avant chaque évolution. Si une saisie manquait après l’évolution, elle est annulée et l’ancienne base reste en place. Chaque version est essayée sur de vraies bases des versions précédentes.
@@ -140,7 +156,7 @@ Un catalogue unique décrit chaque type : nom, icône, champs, chrono ou non. Aj
 - **Sauvegardes :** `gouzi.db` est inclus dans celles de HA. Gouzi en prépare une copie propre juste avant, sans bloquer les saisies, avec le [mécanisme prévu par HA](https://developers.home-assistant.io/docs/core/platform/backup).
 - **Copie des sauvegardes :** à prévoir sur un autre appareil que celui de Home Assistant.
 - **Restauration :** à essayer pour de vrai avant de compter sur Gouzi.
-- **Export :** une action produit un JSON complet et un CSV, lisibles sans Gouzi. En 1.4, production d’un export « souvenir » en PDF, joliment mis en page.
+- **Export :** une action produit un JSON complet et un CSV, lisibles sans Gouzi. Depuis la 1.3, un PDF « souvenir » joliment mis en page.
 - **Vie privée :** notes et prénoms ne vont ni dans les journaux techniques ni dans l’historique de HA. Les entités ne sont pas exposées aux assistants en ligne.
 
 ## Contrat avec Home Assistant
@@ -167,7 +183,8 @@ Les noms exacts seront figés dans `docs/ENTITIES.md` pendant le développement.
 | **1.0 : l’essentiel** | Remplacer les saisies de tous les jours | Quelques jours d’essai sans perte, et une restauration réussie |
 | **1.1 : le suivi** | Soins, médicaments, mesures, notes, relais, résumé de la nuit, quantité bue | Gouzi suffit pour tout le suivi quotidien |
 | **1.2 : le recul** | Frise, graphiques, semaines et mois, diversification | Chaque chiffre du dashboard ouvre son graphique |
+| **1.3 : le partage** | PDF souvenir, résumé pour la visite médicale, visites, questions, courbes selon l’âge | Les deux PDF se téléchargent depuis les téléphones des deux parents |
 
-**v2, selon les envies :** veilleuse pendant les tétées de nuit, résumé de deux semaines pour le pédiatre, courbes de croissance OMS.
+**v2, selon les envies :** ajout d’un autre bébé, veilleuse pendant les tétées de nuit, import des visites depuis un calendrier.
 
 **Hors périmètre :** photos, contractions, rappels et notifications, IA et prédictions, fournitures, checklist, tire-lait, objectifs, commande vocale, widgets.

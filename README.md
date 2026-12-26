@@ -4,7 +4,7 @@ Intégration [Home Assistant](https://www.home-assistant.io/) pour suivre un nou
 
 *Gouzi* vient de « gouzi-gouzi », ce que disent les parents français pour faire sourire un bébé.
 
-Gouzi suit les tétées, les biberons, les couches, le sommeil, les soins, les médicaments, les mesures et les notes. Chaque chiffre ouvre son graphique.
+Gouzi suit les tétées, les biberons, les couches, le sommeil, les soins, les médicaments, les mesures, les visites chez le médecin et les notes. Chaque chiffre ouvre son graphique. Deux PDF se préparent en un appui : un résumé pour la visite médicale, et un livre souvenir.
 
 - Le dashboard « Bébé » : [`dashboard/README.md`](dashboard/README.md)
 - Les entités et l'événement, pour vos automatisations : [`docs/ENTITIES.md`](docs/ENTITIES.md)

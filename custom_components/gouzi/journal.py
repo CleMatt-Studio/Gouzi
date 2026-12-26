@@ -17,6 +17,8 @@ from .store import Tap
 DOUBLE_TAP = timedelta(seconds=3)
 BOTTLES = 4
 UNDO_LIMIT = timedelta(minutes=10)
+# Au-delà, une visite a sans doute une faute de frappe dans son année.
+PLANNED_LIMIT = timedelta(days=730)
 
 
 class ActionError(Exception):
@@ -83,7 +85,7 @@ class Journal:
         else:
             ended_at = started_at
 
-        self._check_times(started_at, ended_at)
+        self._check_times(started_at, ended_at, rules)
         if kind == "sleep" and values.get("subtype") is None:
             values["subtype"] = self.sleep_kind(started_at, ended_at)
         entry = self._new(kind, started_at, ended_at, **values)
@@ -129,7 +131,11 @@ class Journal:
         if self._just_finished(last):
             return None
 
-        if kind == "breastfeeding" and self.settings.feeding_ends_sleep:
+        ends_sleep = {
+            "breastfeeding": self.settings.feeding_ends_sleep,
+            "tummy_time": self.settings.tummy_ends_sleep,
+        }
+        if ends_sleep.get(kind):
             sleep = self.tap.running(self.baby_id, "sleep")
             if sleep is not None:
                 self._finish(sleep, now)
@@ -187,7 +193,7 @@ class Journal:
                 return entry
             # Une tétée finie pendant une pause s'arrête au début de la pause.
             ended_at = entry.segments[-1].ended_at if entry.is_paused else now
-        self._check_times(entry.started_at, ended_at or now)
+        self._check_times(entry.started_at, ended_at or now, _type(kind))
         return self._finish(entry, ended_at or now)
 
     def abandon(self, kind: str) -> Entry:
@@ -351,7 +357,7 @@ class Journal:
         if entry.ended_at is None:
             if new.keys() != {"started_at"}:
                 raise ActionError("timer_running")
-            self._check_times(start, self.tap.now)
+            self._check_times(start, self.tap.now, rules)
             segments = entry.segments
             if segments:
                 first = replace(segments[0], started_at=start)
@@ -387,7 +393,7 @@ class Journal:
             raise ActionError("no_duration")
         else:
             end = start
-        self._check_times(start, end)
+        self._check_times(start, end, rules)
         return new | {"started_at": start, "ended_at": end, "segments": segments}
 
     def _new_sleep_kind(self, entry: Entry, changes: dict[str, Any]) -> dict[str, str]:
@@ -397,9 +403,10 @@ class Journal:
         end = changes.get("ended_at")
         return {"subtype": self.sleep_kind(changes["started_at"], end)}
 
-    def _check_times(self, start: datetime, end: datetime) -> None:
-        """Refuser le futur et les durées négatives."""
-        if max(start, end) > self.tap.now:
+    def _check_times(self, start: datetime, end: datetime, rules: EntryType) -> None:
+        """Refuser les durées négatives, et le futur sauf pour un rendez-vous."""
+        limit = PLANNED_LIMIT if rules.planned else timedelta()
+        if max(start, end) > self.tap.now + limit:
             raise ActionError("in_future")
         if end < start:
             raise ActionError("end_before_start")

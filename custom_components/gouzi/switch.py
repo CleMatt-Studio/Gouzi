@@ -1,4 +1,4 @@
-"""Interrupteurs : données et vues affichées, tétée pendant un dodo."""
+"""Interrupteurs : données et vues affichées, ce qui termine un dodo."""
 
 from typing import Any, override
 
@@ -12,6 +12,7 @@ from .runtime import Gouzi, GouziConfigEntry
 # Réglage, puis fin de l'identifiant de l'entité.
 SWITCHES = {
     "feeding_ends_sleep": "tetee_termine_dodo",
+    "tummy_ends_sleep": "tummy_time_termine_dodo",
     "show_breastfeeding": "afficher_tetee",
     "show_bottle": "afficher_biberon",
     "show_diaper": "afficher_couches",
@@ -22,6 +23,7 @@ SWITCHES = {
     "show_medicine": "afficher_medicaments",
     "show_measure": "afficher_mesures",
     "show_note": "afficher_notes",
+    "show_visit": "afficher_visites",
     "show_care": "afficher_soins",
     "show_journal": "afficher_journal",
     "show_summary": "afficher_synthese",

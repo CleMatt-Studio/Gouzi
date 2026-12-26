@@ -46,6 +46,8 @@ class EntryType:
     texts: frozenset[str] = frozenset()
     # Texte sans lequel la saisie ne veut rien dire : un de `texts`, ou « note ».
     required: str | None = None
+    # Se note aussi à l'avance, comme un rendez-vous.
+    planned: bool = False
 
 
 CATALOG: Mapping[str, EntryType] = {
@@ -66,7 +68,7 @@ CATALOG: Mapping[str, EntryType] = {
         group="diapers",
         subtypes=frozenset({"pee", "poop", "mixed", "change"}),
         details={
-            "color": frozenset({"yellow", "green", "brown"}),
+            "color": frozenset({"yellow", "green", "brown", "pale"}),
             "consistency": frozenset({"liquid", "soft", "hard"}),
             "pee_amount": frozenset({"little", "normal", "lot"}),
             "irritation": None,
@@ -91,7 +93,11 @@ CATALOG: Mapping[str, EntryType] = {
     "weight": EntryType(unit="kg", limits=(0.3, 30)),
     "height": EntryType(unit="cm", limits=(20, 130)),
     "head": EntryType(unit="cm", limits=(15, 70)),
-    "note": EntryType(required="note"),
+    # Une question attend la prochaine visite chez le médecin.
+    "note": EntryType(details={"question": None}, required="note"),
+    "visit": EntryType(
+        texts=frozenset({"function", "name"}), required="function", planned=True
+    ),
 }
 
 
@@ -105,8 +111,8 @@ def validate(entry: Entry) -> None:
     _validate_times(entry, kind)
     _validate_value(entry, kind)
 
-    needed = entry.note if kind.required == "note" else entry.details.get("name")
-    if kind.required and not needed:
+    needed = {**entry.details, "note": entry.note}
+    if kind.required and not needed.get(kind.required):
         raise InvalidEntryError(f"{kind.required} missing", f"{kind.required}_required")
 
     for name, value in entry.details.items():

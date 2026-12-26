@@ -1,6 +1,8 @@
 """Lectures de la carte des formulaires. Elle écrit par les actions."""
 
 from collections.abc import Callable, Coroutine, Iterable
+from datetime import date
+from pathlib import Path
 from typing import Any
 
 import probatio
@@ -12,6 +14,9 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .curves import read_curves
+from .documents.style import months_between
+from .documents.visit import visit_period
 from .figures import day_limits
 from .models import Entry
 from .runtime import Gouzi, describe, find_gouzi, refusal
@@ -33,6 +38,13 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
         ("trash", {}, _trash),
         ("identity", {}, _identity),
         ("relay", {}, _relay),
+        ("visits", {probatio.Optional("entry_id"): str}, _visits),
+        ("album", {}, _album),
+        (
+            "curve",
+            {probatio.Required("kind"): probatio.In(("weight", "height", "head"))},
+            _curve,
+        ),
     ):
         command = f"{DOMAIN}/{name}"
         websocket_api.async_register_command(
@@ -124,6 +136,7 @@ async def _identity(
     return {
         "baby_name": gouzi.baby.name,
         "birth_date": gouzi.baby.birth_date,
+        "sex": gouzi.baby.sex,
         "dad_user": gouzi.settings.dad_user,
         "mum_user": gouzi.settings.mum_user,
         "accounts": [
@@ -132,6 +145,87 @@ async def _identity(
             if user.is_active and not user.system_generated
         ],
     }
+
+
+async def _visits(
+    hass: HomeAssistant, gouzi: Gouzi, connection: ActiveConnection, msg: Message
+) -> dict[str, Any]:
+    """Lire les médecins favoris, les visites à venir et ce que dira le résumé.
+
+    Le résumé est celui de la visite choisie, ou de maintenant.
+    """
+    now, time_zone = dt_util.utcnow(), dt_util.get_default_time_zone()
+    entries = await hass.async_add_executor_job(gouzi.store.everything, gouzi.baby.id)
+    chosen = next(
+        (
+            entry
+            for entry in entries
+            if entry.id == msg.get("entry_id") and entry.type == "visit"
+        ),
+        None,
+    )
+    today, _ = day_limits(now.astimezone(time_zone).date(), time_zone)
+    period = visit_period(entries, chosen, _born(gouzi), now, time_zone)
+    return {
+        "doctors": [dict(doctor) for doctor in gouzi.settings.doctors],
+        "coming": _rows(
+            gouzi,
+            (
+                entry
+                for entry in entries
+                if entry.type == "visit"
+                and entry.deleted_at is None
+                and entry.started_at >= today
+            ),
+            connection,
+        ),
+        "previous": period.since.isoformat() if period.since else None,
+        "questions": len(period.questions(entries)),
+        "can_prepare": is_parent(connection.user, gouzi.settings),
+    }
+
+
+async def _album(
+    hass: HomeAssistant, gouzi: Gouzi, connection: ActiveConnection, msg: Message
+) -> dict[str, Any]:
+    """Dire si l'album peut être préparé, et ce qu'il contiendra."""
+    _require_parent(gouzi, connection)
+    notes = await hass.async_add_executor_job(gouzi.store.all_of, gouzi.baby.id, "note")
+    born, today = _born(gouzi), dt_util.now().date()
+    return {
+        "born": born is not None and born <= today,
+        "souvenirs": sum(note.starred for note in notes),
+        # Après un an, on choisit entre la première année et toute l'histoire.
+        "year": born is not None and months_between(born, today) >= 12,
+    }
+
+
+async def _curve(
+    hass: HomeAssistant, gouzi: Gouzi, connection: ActiveConnection, msg: Message
+) -> dict[str, Any]:
+    """Lire toutes les valeurs d'une mesure et ses courbes de référence."""
+    baby, kind = gouzi.baby, msg["kind"]
+    entries = await hass.async_add_executor_job(gouzi.store.all_of, baby.id, kind)
+    folder = Path(hass.config.path())
+    return {
+        "birth_date": baby.birth_date,
+        "sex": baby.sex,
+        "points": [
+            {
+                "day": dt_util.as_local(entry.started_at).date().isoformat(),
+                "value": entry.value,
+            }
+            for entry in entries
+        ],
+        "reference": await hass.async_add_executor_job(
+            read_curves, folder, baby.sex, kind
+        ),
+    }
+
+
+def _born(gouzi: Gouzi) -> date | None:
+    """Lire la date de naissance."""
+    return dt_util.parse_date(gouzi.baby.birth_date or "")
 
 
 def _rows(

@@ -102,6 +102,9 @@
       },
       "last_night": {
         "default": "mdi:weather-night"
+      },
+      "next_visit": {
+        "default": "mdi:stethoscope"
       }
     },
     "switch": {
@@ -155,6 +158,12 @@
       },
       "show_solid": {
         "default": "mdi:silverware-fork-knife"
+      },
+      "tummy_ends_sleep": {
+        "default": "mdi:baby"
+      },
+      "show_visit": {
+        "default": "mdi:stethoscope"
       }
     },
     "time": {
@@ -217,6 +226,9 @@
     },
     "medicaments_favoris": {
       "service": "mdi:medication-outline"
+    },
+    "medecins_favoris": {
+      "service": "mdi:stethoscope"
     }
   }
 }
