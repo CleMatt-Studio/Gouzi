@@ -391,7 +391,7 @@ class GouziCard extends HTMLElement {
       h(
         "div",
         { className: "buttons" },
-        ...this._buttons.map((name) =>
+        ...this._buttons.filter((name) => name !== "album" || this._isParent()).map((name) =>
           h(
             "button",
             {
@@ -447,6 +447,11 @@ class GouziCard extends HTMLElement {
     if (this._dialog?.open) this._dialog.close();
   }
 
+  /** Cacher un bouton n'est qu'un confort : Gouzi vérifie les droits à chaque demande. */
+  _isParent() {
+    return this._attribute("sensor.gouzi_age", "parents")?.includes(this._hass.user.name) ?? true;
+  }
+
   _attribute(entityId, name) {
     return this._hass.states[entityId]?.attributes[name];
   }
@@ -494,6 +499,7 @@ class GouziCard extends HTMLElement {
       else if (name === "album") await this._openAlbum(current);
       else if (name === "relais") await this._openRelay(current);
       else if (name === "ancien") await this._openDay(current);
+      else if (name === "a-verifier") await this._openChecks(current);
       else if (name === "corbeille") await this._openTrash(current);
       else if (name === "identite") await this._openIdentity(current);
       else this._show(this._t("nothing"), h("form", {}, h("p", { className: "hint" }, this._t("nothing_here"))));
@@ -1056,6 +1062,27 @@ class GouziCard extends HTMLElement {
     if (!current()) return;
     this._show(this._t("open_older"), h("div", { className: "list" }, date.node, rows));
     this._dialog.scrollTop = scroll;
+  }
+
+  /** Une seule durée douteuse s'ouvre tout de suite. Plusieurs : une liste, jusqu'à la dernière. */
+  async _openChecks(current, back = false) {
+    const entries = await this._read("checks");
+    if (!current()) return;
+    if (back && !entries.length) {
+      this._leave();
+      return;
+    }
+    if (!back && entries.length === 1) {
+      await this._openEntry(entries[0].entry_id, current);
+      return;
+    }
+    const list = h("div", { className: "list" });
+    list.append(h("p", { className: "hint" }, this._t(entries.length ? "checks_hint" : "empty_checks")));
+    const fail = (error) => list.append(this._problem(error));
+    const open = (row) => () =>
+      this._openEntry(row.entry_id, current, () => this._openChecks(current, true).catch(fail)).catch(fail);
+    list.append(...entries.map((row) => this._row({ ...row, author: this._when(row.started_at), when: "" }, open(row))));
+    this._show(this._t("open_checks"), list);
   }
 
   async _openTrash(current) {

@@ -821,6 +821,19 @@ ha-card {{ --bubble-button-main-background-color: var(--gouzi-carte); }}
     )
 
 
+def to_check() -> Card:
+    """Les durées douteuses : ouvre la saisie, ou la liste s'il y en a plusieurs."""
+    count = f"{attr(JOURNAL, 'to_check')}|int(0)"
+    return button(
+        f"{{{{ {count} }}}} à vérifier",
+        "mdi:alert-circle-outline",
+        text="durée trop longue, toucher pour corriger",
+        entity=JOURNAL,
+        tap=go("#gouzi-a-verifier"),
+        visibility=[test(f"{count} > 0")],
+    )
+
+
 def journal() -> list[Card]:
     """Les dernières saisies, puis les jours plus anciens."""
     entries = f"({attr(JOURNAL, 'entries')} or [])"
@@ -881,6 +894,7 @@ ha-card { --bubble-button-main-background-color: transparent; --bubble-button-ic
         )
 
     return [
+        to_check(),
         heading("Dernières saisies"),
         *(line(index) for index in range(count)),
         forms("older", "past"),
@@ -1466,19 +1480,7 @@ def synthese() -> list[Card]:
             "sommeil",
             "sommeil",
         ),
-        button(
-            f"{{{{ {attr('sensor.gouzi_repas_jour', 'to_check')} }}}} à vérifier",
-            "mdi:alert-circle-outline",
-            text="durée trop longue, à corriger dans le journal",
-            entity="sensor.gouzi_repas_jour",
-            tap=go("journal") | {"navigation_replace": True},
-            visibility=[
-                {
-                    "condition": "template",
-                    "value_template": f"{{{{ {attr('sensor.gouzi_repas_jour', 'to_check')}|int(0) > 0 }}}}",
-                }
-            ],
-        ),
+        to_check(),
         heading("La nuit dernière", visibility=logged),
         night(visibility=logged, tap=graph("nuit")),
         total(
@@ -1553,6 +1555,7 @@ def synthese() -> list[Card]:
             tap=go("#mois"),
             columns=6,
         ),
+        forms("album"),
         undo(),
         averages("semaine", "Moyennes, 7 jours", "mdi:calendar-week", "week"),
         averages("mois", "Moyennes, 30 jours", "mdi:calendar-month", "month"),
@@ -1625,7 +1628,6 @@ def reglages() -> list[Card]:
             (f"{SHOW}relais", "Relais"),
             (f"{SHOW}resume_nuit", "Résumé de la nuit"),
         ),
-        forms("album"),
         button(
             "Exporter",
             "mdi:export",

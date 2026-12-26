@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
+from .catalog import needs_check
 from .const import DOMAIN
 from .curves import read_curves
 from .documents.style import months_between
@@ -35,6 +36,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     for name, schema, reader in (
         ("entry", {probatio.Required("entry_id"): str}, _entry),
         ("day", {probatio.Required("day"): cv.date}, _day),
+        ("checks", {}, _checks),
         ("trash", {}, _trash),
         ("identity", {}, _identity),
         ("relay", {}, _relay),
@@ -104,6 +106,21 @@ async def _day(
         gouzi.store.between, gouzi.baby.id, start, end
     )
     return _rows(gouzi, reversed(entries), connection)
+
+
+async def _checks(
+    hass: HomeAssistant, gouzi: Gouzi, connection: ActiveConnection, msg: Message
+) -> list[dict[str, Any]]:
+    """Lire les durées à vérifier, même anciennes, la plus récente d'abord."""
+    now = dt_util.utcnow()
+    entries = await hass.async_add_executor_job(gouzi.store.everything, gouzi.baby.id)
+    doubtful = [
+        entry
+        for entry in entries
+        if entry.deleted_at is None and needs_check(entry, now)
+    ]
+    doubtful.sort(key=lambda entry: entry.started_at, reverse=True)
+    return _rows(gouzi, doubtful, connection)
 
 
 async def _trash(

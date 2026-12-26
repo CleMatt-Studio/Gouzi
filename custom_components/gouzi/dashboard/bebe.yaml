@@ -2262,6 +2262,34 @@ views:
   - type: grid
     cards:
     - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_journal
+      name: '{{ state_attr(''sensor.gouzi_journal'', ''to_check'')|int(0) }} à vérifier'
+      icon: mdi:alert-circle-outline
+      state_content: '{{ "durée trop longue, toucher pour corriger" }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-a-verifier'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-a-verifier'
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: template
+        value_template: '{{ state_attr(''sensor.gouzi_journal'', ''to_check'')|int(0) > 0 }}'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
       card_type: separator
       name: Dernières saisies
       icon: mdi:circle
@@ -2995,26 +3023,24 @@ views:
       card_type: button
       card_layout: large
       button_type: state
-      entity: sensor.gouzi_repas_jour
-      name: '{{ state_attr(''sensor.gouzi_repas_jour'', ''to_check'') }} à vérifier'
+      entity: sensor.gouzi_journal
+      name: '{{ state_attr(''sensor.gouzi_journal'', ''to_check'')|int(0) }} à vérifier'
       icon: mdi:alert-circle-outline
-      state_content: '{{ "durée trop longue, à corriger dans le journal" }}'
+      state_content: '{{ "durée trop longue, toucher pour corriger" }}'
       scrolling_effect: false
       button_action:
         tap_action:
           action: navigate
-          navigation_path: journal
-          navigation_replace: true
+          navigation_path: '#gouzi-a-verifier'
       tap_action:
         action: navigate
-        navigation_path: journal
-        navigation_replace: true
+        navigation_path: '#gouzi-a-verifier'
       grid_options:
         columns: 12
         rows: 1
       visibility:
       - condition: template
-        value_template: '{{ state_attr(''sensor.gouzi_repas_jour'', ''to_check'')|int(0) > 0 }}'
+        value_template: '{{ state_attr(''sensor.gouzi_journal'', ''to_check'')|int(0) > 0 }}'
       styles: |
         ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
         .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
@@ -3528,6 +3554,9 @@ views:
         .bubble-name { font-size: 18px; font-weight: 700; }
         .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
         .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:gouzi-card
+      buttons:
+      - album
     - type: custom:bubble-card
       card_type: sub-buttons
       hide_main_background: false
@@ -5443,9 +5472,6 @@ views:
         name: Résumé de la nuit
       grid_options:
         columns: 12
-    - type: custom:gouzi-card
-      buttons:
-      - album
     - type: custom:bubble-card
       card_type: button
       card_layout: large

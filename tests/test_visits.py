@@ -160,3 +160,37 @@ async def test_curve(
     await hass.services.async_call("gouzi", "identite", name, blocking=True)
     assert (await read("identity"))["result"]["sex"] == "girl"
     assert gouzi.runtime_data.store.babies()[0].sex == "girl"
+
+
+async def test_durations_to_check(
+    hass: HomeAssistant, act: Act, live: GouziStore, read: Read
+) -> None:
+    """Une durée douteuse reste signalée les jours suivants, jusqu'à sa correction."""
+
+    def count() -> int:
+        found: int = _state(hass, "sensor.gouzi_journal").attributes["to_check"]
+        return found
+
+    past = "enregistrer_apres_coup"
+    assert (count(), (await read("checks"))["result"]) == (0, [])
+    nap = {"type": "sleep"}
+    old = {"started_at": "2026-01-03 08:00", "ended_at": "2026-01-03 23:00"}
+    new = {"started_at": "2026-01-14 08:00", "ended_at": "2026-01-14 22:30"}
+    fine = {"started_at": "2026-01-14 23:00", "ended_at": "2026-01-14 23:20"}
+    first = (await act(past, **nap, **old))["entry_id"]
+    second = (await act(past, **nap, **new))["entry_id"]
+    await act(past, **nap, **fine)
+    rows = (await read("checks", "nanny"))["result"]
+    assert [row["entry_id"] for row in rows] == [second, first]
+    assert not rows[0]["can_edit"]
+    assert count() == 2
+
+    await act("modifier", entry_id=first, ended_at="2026-01-03 08:20")
+    await act("modifier", entry_id=second, details={"checked": True})
+    assert (count(), (await read("checks"))["result"]) == (0, [])
+    # Dans la corbeille, il n'y a plus rien à vérifier.
+    other = {"started_at": "2026-01-06 08:00", "ended_at": "2026-01-06 23:00"}
+    third = (await act(past, **nap, **other))["entry_id"]
+    assert count() == 1
+    await act("supprimer", entry_id=third)
+    assert (count(), (await read("checks"))["result"]) == (0, [])
