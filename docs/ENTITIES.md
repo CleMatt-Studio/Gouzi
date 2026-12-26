@@ -20,6 +20,7 @@ Aucune entité n'est exposée aux assistants (Alexa, Google, conversation), sauf
 | `sensor.gouzi_sommeil_jour` | Minutes de sommeil du jour, dodo en cours compris | `yesterday`, `night`, `nap`, moyennes†, `week_night`, `week_nap`, `month_night`, `month_nap` |
 | `sensor.gouzi_dernier_bain` | Heure du dernier bain | saisie* |
 | `sensor.gouzi_medicaments` | Heure de la dernière prise, tous médicaments confondus | `favorites` : pour chaque favori, `name`, `dose` et `last`, sa dernière prise* |
+| `sensor.gouzi_prochaine_visite` | Date de la visite d'aujourd'hui, ou de la prochaine | saisie* |
 | `sensor.gouzi_temperature` | Dernière température, en °C | saisie*, `text`, `fever` à partir de 38 °C |
 | `sensor.gouzi_poids` | Dernier poids, en kg | saisie*, `text` |
 | `sensor.gouzi_taille` | Dernière taille, en cm | saisie*, `text` |
@@ -50,13 +51,15 @@ Ils valent pour tout le monde. Seuls les parents et les administrateurs peuvent 
 | `number.gouzi_biberon_1`, `number.gouzi_biberon_2`, `number.gouzi_biberon_3`, `number.gouzi_biberon_4` | Quantités proposées en un appui, en mL |
 | `time.gouzi_nuit_debut`, `time.gouzi_nuit_fin` | Plage de nuit, pour les prochains sommeils |
 | `switch.gouzi_tetee_termine_dodo` | Une tétée termine le dodo en cours |
+| `switch.gouzi_tummy_time_termine_dodo` | Un tummy time termine le dodo en cours |
 | `switch.gouzi_afficher_tetee`, `switch.gouzi_afficher_biberon`, `switch.gouzi_afficher_couches`, `switch.gouzi_afficher_sommeil`, `switch.gouzi_afficher_vitamine_d` | Données affichées sur le dashboard |
 | `switch.gouzi_diversification` | Bouton « Repas solide » dans Saisir. Désactivé au départ |
-| `switch.gouzi_afficher_bain`, `switch.gouzi_afficher_tummy_time`, `switch.gouzi_afficher_medicaments`, `switch.gouzi_afficher_mesures`, `switch.gouzi_afficher_notes` | Données affichées dans la vue Soins |
+| `switch.gouzi_afficher_bain`, `switch.gouzi_afficher_tummy_time`, `switch.gouzi_afficher_medicaments`, `switch.gouzi_afficher_mesures`, `switch.gouzi_afficher_visites` | Données affichées dans la vue Soins |
+| `switch.gouzi_afficher_notes` | Bouton « Note » dans Saisir |
 | `switch.gouzi_afficher_soins`, `switch.gouzi_afficher_journal`, `switch.gouzi_afficher_synthese` | Vues affichées |
 | `switch.gouzi_afficher_relais`, `switch.gouzi_afficher_resume_nuit` | Cartes affichées |
 
-Le nom du bébé, sa date de naissance et les comptes des parents se changent avec l'action `gouzi.identite`, et les médicaments favoris avec `gouzi.medicaments_favoris`. Ce ne sont pas des entités, car leur état irait dans l'historique de Home Assistant.
+Le nom du bébé, sa date de naissance, fille ou garçon et les comptes des parents se changent avec l'action `gouzi.identite`, les médicaments favoris avec `gouzi.medicaments_favoris` et les médecins favoris avec `gouzi.medecins_favoris`. Ce ne sont pas des entités, car leur état irait dans l'historique de Home Assistant.
 
 ## Calendrier
 
@@ -79,12 +82,29 @@ Les graphiques lisent ces courbes, une valeur par jour. Gouzi les calcule depuis
 | `gouzi:temperature` | La plus haute du jour, en °C |
 | `gouzi:poids`, `gouzi:taille`, `gouzi:perimetre_cranien` | La dernière mesure connue |
 
+## Courbes de référence
+
+Gouzi ne livre aucune courbe de référence, car leurs valeurs appartiennent à leurs auteurs. Il lit celles que vous rangez dans le dossier de configuration de Home Assistant, sans jamais les envoyer ailleurs : `gouzi-courbes-filles.json` et `gouzi-courbes-garcons.json`. Sans fichier, ou sans « Fille ou garçon », la courbe du bébé s'affiche seule.
+
+Le fichier contient `ages_mois`, une liste d'âges en mois, puis une valeur par âge pour chaque ligne :
+
+| Clé | Lignes |
+| --- | --- |
+| `poids_kg` | `3`, `50` et `97` : les percentiles |
+| `taille_cm`, `perimetre_cranien_cm` | `-2`, `M` et `+2` : la moyenne et les écarts-types |
+
+Une mesure absente ou incomplète est laissée de côté.
+
+## PDF
+
+`/api/gouzi/pdf/visit`, `/api/gouzi/pdf/visit/<entry_id>`, `/api/gouzi/pdf/album` et `/api/gouzi/pdf/album/year` préparent les PDF, pour les parents et les administrateurs seulement. Rien n'est gardé sur le disque.
+
 ## Saisie*
 
 `entry_id`, `type`, `title`, `summary`, `author`, `icon`, `started_at`, `ended_at`, `needs_check`, `value`.
 
-Le nom du bébé, la date de naissance, les auteurs, les médicaments et les textes restent hors de l'historique de Home Assistant. Le texte des notes n'est dans aucune entité ; on le lit dans le calendrier.
+Le nom du bébé, la date de naissance, les auteurs, les médicaments, les médecins et les textes restent hors de l'historique de Home Assistant. Le texte des notes n'est dans aucune entité ; on le lit dans le calendrier.
 
 ## Événement `gouzi_change`
 
-Émis à chaque changement : `action` (`created`, `updated`, `deleted`, `restored`), `tap_id`, `entry_id`, `type`, `subtype`, `started_at`, `ended_at`, `left_seconds`, `right_seconds`, `value`, `unit`, `details`, `starred`, `author_id`, `source`. Le texte des notes, le nom des médicaments et celui des aliments n'y sont jamais.
+Émis à chaque changement : `action` (`created`, `updated`, `deleted`, `restored`), `tap_id`, `entry_id`, `type`, `subtype`, `started_at`, `ended_at`, `left_seconds`, `right_seconds`, `value`, `unit`, `details`, `starred`, `author_id`, `source`. Le texte des notes, le nom des médicaments, celui des aliments et celui des médecins n'y sont jamais.

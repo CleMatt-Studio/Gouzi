@@ -131,11 +131,12 @@ class GouziStore:
         with self._transaction() as db:
             db.execute(
                 """
-                INSERT INTO babies (id, name, birth_date) VALUES (?, ?, ?)
+                INSERT INTO babies (id, name, birth_date, sex) VALUES (?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE
-                SET name = excluded.name, birth_date = excluded.birth_date
+                SET name = excluded.name, birth_date = excluded.birth_date,
+                    sex = excluded.sex
                 """,
-                (baby.id, baby.name, baby.birth_date),
+                (baby.id, baby.name, baby.birth_date, baby.sex),
             )
 
     def babies(self) -> list[Baby]:
@@ -218,14 +219,26 @@ class GouziStore:
                 (baby_id, _to_text(since)),
             )
 
-    def newest(self, baby_id: str, limit: int, kind: str | None = None) -> list[Entry]:
-        """Lister les dernières saisies, la plus récente d'abord."""
+    def newest(
+        self, baby_id: str, until: datetime, limit: int, kind: str | None = None
+    ) -> list[Entry]:
+        """Lister les dernières saisies, la plus récente d'abord, sans les futures."""
         with self._lock:
             return _select(
                 self._db,
-                "baby_id = ? AND type = coalesce(?, type) AND deleted_at IS NULL",
-                (baby_id, kind),
+                "baby_id = ? AND started_at <= ? AND type = coalesce(?, type) "
+                "AND deleted_at IS NULL",
+                (baby_id, _to_text(until), kind),
                 f"started_at DESC, rowid DESC LIMIT {limit:d}",
+            )
+
+    def all_of(self, baby_id: str, kind: str) -> list[Entry]:
+        """Lister toutes les saisies d'un type, dans l'ordre, à venir comprises."""
+        with self._lock:
+            return _select(
+                self._db,
+                "baby_id = ? AND type = ? AND deleted_at IS NULL",
+                (baby_id, kind),
             )
 
     def everything(self, baby_id: str) -> list[Entry]:

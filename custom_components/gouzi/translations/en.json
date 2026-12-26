@@ -787,7 +787,8 @@
           "weight": "Weight",
           "height": "Height",
           "head": "Head size",
-          "note": "Note"
+          "note": "Note",
+          "visit": "Doctor's visit"
         },
         "state_attributes": {
           "summary": {
@@ -822,7 +823,9 @@
               "started": "timer started",
               "timer_updated": "timer changed",
               "finished": "timer finished",
-              "fever": "fever"
+              "fever": "fever",
+              "pale": "white or grey",
+              "question": "question"
             }
           },
           "started_at": {
@@ -859,12 +862,15 @@
             "name": "Unit"
           },
           "starred": {
-            "name": "Special moment"
+            "name": "Memory"
           },
           "timeline": {
             "name": "Timeline"
           }
         }
+      },
+      "next_visit": {
+        "name": "Next visit"
       }
     },
     "switch": {
@@ -918,6 +924,12 @@
       },
       "show_solid": {
         "name": "Solid food"
+      },
+      "tummy_ends_sleep": {
+        "name": "Tummy time ends sleep"
+      },
+      "show_visit": {
+        "name": "Show visits"
       }
     },
     "time": {
@@ -1028,6 +1040,9 @@
     },
     "nothing_drunk": {
       "message": "The amount drunk cannot go down to zero. Delete the entry instead."
+    },
+    "function_required": {
+      "message": "Enter the doctor's role, for example paediatrician."
     }
   },
   "selector": {
@@ -1086,7 +1101,7 @@
         "nobody": "Nobody",
         "open_measure": "Add a measurement",
         "open_medicine": "Other medicine or vaccine",
-        "open_note": "Write a note",
+        "open_note": "Add a note",
         "open_favorites": "Favourite medicines",
         "open_relay": "Handover",
         "cord": "Umbilical cord",
@@ -1096,13 +1111,51 @@
         "weight": "Weight (kg)",
         "height": "Height (cm)",
         "head": "Head size (cm)",
-        "starred": "Special moment ⭐",
+        "starred": "Memory",
         "less": "10 ml less",
         "more": "10 ml more",
         "favorites_hint": "Up to six. Clear a name to remove it. Doses already logged do not change.",
         "to_read": "to read",
         "relay_hint": "Logged by others since your latest entry, over 24 hours at most.",
-        "empty_relay": "Nothing new since your latest entry."
+        "empty_relay": "Nothing new since your latest entry.",
+        "starred_hint": "for the PDF album",
+        "question": "Question",
+        "question_hint": "for the next doctor's visit",
+        "pale": "White or grey",
+        "open_visit": "Doctor's visit",
+        "open_doctors": "Favourite doctors",
+        "open_album": "Memory album as a PDF",
+        "doctor": "Doctor",
+        "other": "Other",
+        "function": "Role",
+        "date": "Date",
+        "doctors_hint": "Six at most. Clear a role to remove the line. Past visits do not change.",
+        "other_visit": "Add another visit",
+        "coming": "Other upcoming visits",
+        "summary": "Summary for the medical visit",
+        "previous_visit": "Last visit: {date}. Questions to ask: {questions}.",
+        "no_previous_visit": "Since the first entry. Questions to ask: {questions}.",
+        "prepare": "Prepare the PDF",
+        "preparing": "Preparing…",
+        "prepared": "The PDF is in your phone's downloads.",
+        "save_first": "Save the visit before preparing the summary.",
+        "album_hint": "Your memories, with each month's charts. Memories ticked: {count}.",
+        "album_first_year": "The first year",
+        "album_everything": "Since birth",
+        "album_what": "Period",
+        "album_no_birth": "First enter the birth date, in “Baby and parents”.",
+        "sex": "Girl or boy",
+        "girl": "Girl",
+        "boy": "Boy",
+        "unknown": "Not specified",
+        "sex_hint": "Optional. Only used to choose the growth curves.",
+        "previous_day": "Previous day",
+        "next_day": "Next day",
+        "age_months": "age in months",
+        "reference_girl": "Guide: French health record curves, girls, from 1 month. This is not medical advice.",
+        "reference_boy": "Guide: French health record curves, boys, from 1 month. This is not medical advice.",
+        "median": "med.",
+        "time": "Time"
       }
     },
     "trends": {
@@ -1125,6 +1178,153 @@
         "poids": "weight",
         "taille": "height",
         "perimetre_cranien": "head circumference"
+      }
+    },
+    "pdf": {
+      "options": {
+        "file_visit": "visit",
+        "file_album": "album",
+        "title": "Summary for the medical visit",
+        "footer": "Noted day by day by the parents with Gouzi, without interpretation. Some entries may be missing.",
+        "last_visit": "Last visit on {date}, {days} ago.",
+        "last_visit_today": "Last visit today.",
+        "questions": "Our questions",
+        "last_days_one": "Today",
+        "last_days": "The last {count} days",
+        "one_line_per_day": "one line per day, midnight to midnight",
+        "meals": "Meals",
+        "bottle": "Bottle",
+        "pees": "Pees",
+        "poops": "Stools",
+        "sleep": "Sleep",
+        "average": "Average",
+        "since_visit": "Since the visit",
+        "since_start": "Since the start",
+        "averages_hint": "Averages leave out today and days with no entry.",
+        "legend_sleep": "sleep",
+        "legend_breastfeeding": "feed",
+        "legend_bottle": "bottle",
+        "legend_solid": "solid food",
+        "legend_meals": "meals",
+        "more": "Also",
+        "since_the_visit": "since the visit of {date}",
+        "since_the_start": "since the first entry",
+        "at_breast": "Breastfeeding",
+        "per_day": "{value} a day on average",
+        "longest_sleep": "Longest sleep",
+        "color_yellow_one": "{count} yellow",
+        "color_yellow": "{count} yellow",
+        "color_green_one": "{count} green",
+        "color_green": "{count} green",
+        "color_brown_one": "{count} brown",
+        "color_brown": "{count} brown",
+        "color_pale_one": "{count} white or grey",
+        "color_pale": "{count} white or grey",
+        "vitamin_d": "Vitamin D",
+        "days_out_of": "given {given} days out of {total}",
+        "temperature": "Temperature",
+        "highest": "{value} at the highest, on {when}",
+        "at": "{date} at {time}",
+        "fevers": "{count} readings from {limit} up",
+        "medicine": "Medicine",
+        "times_one": "{name}, once",
+        "times": "{name}, {count} times",
+        "on": "{text}, on {date}",
+        "last_on": "{text}, last on {date}",
+        "days_one": "{count} day",
+        "days": "{count} days",
+        "months_one": "{count} month",
+        "months": "{count} months",
+        "and": "{first} and {second}",
+        "first_day": "1",
+        "first_year": "The first year",
+        "first_months_one": "The first month",
+        "first_months": "The first {count} months",
+        "hello": "Hello, {name}.",
+        "head_1": "Head size,",
+        "head_2": "for real",
+        "head_hint": "printed at 100 %, this circle is life-size",
+        "weight_at_birth": "at birth",
+        "height_at_birth": "from head to toe",
+        "month": "month",
+        "ordinal_1": "st",
+        "ordinal_2": "nd",
+        "ordinal_3": "rd",
+        "ordinal": "th",
+        "longest_of_month": "the longest sleep of the month",
+        "meals_per_day": "meals a day",
+        "diapers_per_day": "nappies a day",
+        "sleeps_per_day": "of sleep a day",
+        "nights_and_naps": "Nights and naps",
+        "noon": "noon",
+        "midnight": "midnight",
+        "longest_sleep_is": "longest sleep: {value}",
+        "weight": "weight",
+        "height": "height",
+        "head": "head",
+        "on_date": "on {date}",
+        "gained": "since the first weighing.",
+        "grown_too": "And {value} taller.",
+        "grown": "taller.",
+        "at_breast_total": "of breastfeeding.",
+        "meals_total": "meals",
+        "weight_curve": "Weight",
+        "height_curve": "Height",
+        "age": "Age: {age}.",
+        "growing": "Growing",
+        "growing_hint": "Each dot is a measurement.",
+        "birth": "birth",
+        "and_liters": "And {value} litres of milk from the bottle.",
+        "from_bottle": "of milk from the bottle.",
+        "eating": "At the table",
+        "eating_hint": "Meals a day, month after month.",
+        "longest_night": "the longest sleep, from {first} to {second}.",
+        "all_nights_one": "{count} night",
+        "all_nights": "{count} nights",
+        "all_nights_hint": "One line per night, noon to noon. The first is at the top.",
+        "moments": "The big moments",
+        "moments_hint": "A few memories, in order.",
+        "diapers": "nappies changed",
+        "hours_of_sleep": "hours of sleep, in {count} sleeps",
+        "one_baby": "baby",
+        "month_1": "January",
+        "month_2": "February",
+        "month_3": "March",
+        "month_4": "April",
+        "month_5": "May",
+        "month_6": "June",
+        "month_7": "July",
+        "month_8": "August",
+        "month_9": "September",
+        "month_10": "October",
+        "month_11": "November",
+        "month_12": "December",
+        "month_short_1": "Jan",
+        "month_short_2": "Feb",
+        "month_short_3": "Mar",
+        "month_short_4": "Apr",
+        "month_short_5": "May",
+        "month_short_6": "Jun",
+        "month_short_7": "Jul",
+        "month_short_8": "Aug",
+        "month_short_9": "Sep",
+        "month_short_10": "Oct",
+        "month_short_11": "Nov",
+        "month_short_12": "Dec",
+        "weekday_0": "Mon",
+        "weekday_1": "Tue",
+        "weekday_2": "Wed",
+        "weekday_3": "Thu",
+        "weekday_4": "Fri",
+        "weekday_5": "Sat",
+        "weekday_6": "Sun",
+        "weekday_long_0": "Monday",
+        "weekday_long_1": "Tuesday",
+        "weekday_long_2": "Wednesday",
+        "weekday_long_3": "Thursday",
+        "weekday_long_4": "Friday",
+        "weekday_long_5": "Saturday",
+        "weekday_long_6": "Sunday"
       }
     }
   },
@@ -1151,15 +1351,15 @@
         },
         "details": {
           "name": "Details",
-          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name. Solid meal: food, first_taste, reaction."
+          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name. Solid meal: food, first_taste, reaction. Note: question. Visit: function, name."
         },
         "note": {
           "name": "Note",
           "description": "Free text."
         },
         "starred": {
-          "name": "Special moment",
-          "description": "Mark with a star."
+          "name": "Memory",
+          "description": "Puts the note in the memory album."
         },
         "source": {
           "name": "Source",
@@ -1205,15 +1405,15 @@
         },
         "details": {
           "name": "Details",
-          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name. Solid meal: food, first_taste, reaction."
+          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name. Solid meal: food, first_taste, reaction. Note: question. Visit: function, name."
         },
         "note": {
           "name": "Note",
           "description": "Free text."
         },
         "starred": {
-          "name": "Special moment",
-          "description": "Mark with a star."
+          "name": "Memory",
+          "description": "Puts the note in the memory album."
         },
         "source": {
           "name": "Source",
@@ -1335,15 +1535,15 @@
         },
         "details": {
           "name": "Details",
-          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name. Solid meal: food, first_taste, reaction."
+          "description": "Details. Diaper: color, consistency, pee_amount, irritation. Medicine: name, dose. Vaccine: name. Solid meal: food, first_taste, reaction. Note: question. Visit: function, name."
         },
         "note": {
           "name": "Note",
           "description": "Free text."
         },
         "starred": {
-          "name": "Special moment",
-          "description": "Mark with a star."
+          "name": "Memory",
+          "description": "Puts the note in the memory album."
         }
       }
     },
@@ -1400,6 +1600,10 @@
         "mum_user": {
           "name": "Mum's account",
           "description": "Home Assistant account identifier."
+        },
+        "sex": {
+          "name": "Girl or boy",
+          "description": "Optional: girl or boy. Chooses the growth curves."
         }
       }
     },
@@ -1430,6 +1634,16 @@
     "retablir_dashboard": {
       "name": "Restore the dashboard",
       "description": "Puts back the \"Bébé\" dashboard shipped with Gouzi. Your changes are replaced, after a copy is saved in the gouzi_exports folder."
+    },
+    "medecins_favoris": {
+      "name": "Favourite doctors",
+      "description": "Sets the doctors offered for a visit.",
+      "fields": {
+        "favorites": {
+          "name": "Favourites",
+          "description": "Up to six doctors, with function and name. The list replaces the previous one."
+        }
+      }
     }
   },
   "issues": {

@@ -158,8 +158,8 @@ async def test_cord(hass: HomeAssistant, act: Act) -> None:
 async def test_tummy_time(
     hass: HomeAssistant, act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
 ) -> None:
-    """Le tummy time a son chrono, sans terminer le dodo ni la tétée."""
-    await act("demarrer", type="sleep")
+    """Le tummy time a son chrono, et ne termine pas la tétée."""
+    await act("demarrer", type="breastfeeding")
     await act("demarrer", type="tummy_time")
     assert len(live.running("baby")) == 2
     freezer.tick(300)
@@ -167,6 +167,33 @@ async def test_tummy_time(
     tummy = _state(hass, "binary_sensor.gouzi_tummy_time")
     assert (tummy.state, tummy.attributes["today"]) == ("off", 5)
     assert tummy.attributes["summary"] == "5 min"
+
+
+async def test_tummy_time_ends_sleep(
+    hass: HomeAssistant, act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
+) -> None:
+    """Un tummy time termine le dodo. « Annuler » rétablit les deux."""
+    await act("demarrer", type="sleep")
+    freezer.tick(3600)
+    await act("demarrer", type="tummy_time")
+    [tummy] = live.running("baby")
+    assert tummy.type == "tummy_time"
+    slept = live.latest("baby", "sleep")
+    assert slept is not None and slept.ended_at == tummy.started_at
+    await act("annuler")
+    [sleep] = live.running("baby")
+    assert (sleep.type, sleep.id) == ("sleep", slept.id)
+
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": "switch.gouzi_tummy_time_termine_dodo"},
+        blocking=True,
+        context=Context(user_id="dad"),
+    )
+    freezer.tick(60)
+    await act("demarrer", type="tummy_time")
+    assert len(live.running("baby")) == 2
 
 
 async def test_notes(hass: HomeAssistant, act: Act, live: GouziStore) -> None:

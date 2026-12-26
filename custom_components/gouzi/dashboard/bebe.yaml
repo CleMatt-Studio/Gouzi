@@ -580,6 +580,34 @@ views:
     - type: custom:bubble-card
       card_type: button
       card_layout: large
+      button_type: name
+      name: Note
+      icon: mdi:note-text-outline
+      state_content: '{{ "un souvenir, une question" }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-note'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-note'
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_notes
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
       button_type: state
       entity: binary_sensor.gouzi_vitamine_d
       name: Vitamine D
@@ -1129,6 +1157,35 @@ views:
         .bubble-icon { display: none !important; }
         .bubble-line { background: transparent; }
         .bubble-name { font-size: 22px; font-weight: 800; }
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
+      entity: sensor.gouzi_prochaine_visite
+      name: Visite chez le médecin
+      icon: mdi:stethoscope
+      state_content: '{% set t = states(''sensor.gouzi_prochaine_visite'')|as_datetime(none) %}{% if t %}{% set t = t|as_local %}{% set n = (t.date() - now().date()).days %}prochaine : {{ "aujourd''hui" if n == 0 else "demain" if n == 1 else t.strftime(''le %d/%m'') }} à {{ t.strftime(''%H:%M'') }}{% else %}noter une visite, préparer le résumé{% endif %}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#gouzi-visite'
+      tap_action:
+        action: navigate
+        navigation_path: '#gouzi-visite'
+      grid_options:
+        columns: 12
+        rows: 1
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_visites
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
     - type: custom:bubble-card
       card_type: button
       card_layout: large
@@ -1689,24 +1746,8 @@ views:
       - condition: state
         entity: switch.gouzi_afficher_mesures
         state: 'on'
-    - type: custom:bubble-card
-      card_type: separator
-      name: Notes
-      icon: mdi:circle
-      grid_options:
-        columns: 12
-        rows: 0.8
-      visibility:
-      - condition: state
-        entity: switch.gouzi_afficher_notes
-        state: 'on'
-      styles: |
-        .bubble-icon { display: none !important; }
-        .bubble-line { background: transparent; }
-        .bubble-name { font-size: 22px; font-weight: 800; }
     - type: custom:gouzi-card
       buttons:
-      - note
       - past
     - type: custom:bubble-card
       card_type: sub-buttons
@@ -1873,6 +1914,11 @@ views:
           .bubble-name { font-size: 18px; font-weight: 700; }
           .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
           .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+      - type: custom:gouzi-card
+        curve: weight
+        visibility:
+        - condition: template
+          value_template: '{{ state_attr(''sensor.gouzi_age'', ''birth_date'') is not none }}'
       - type: custom:statistics-graph-chart-card
         height: 220
         show_interval_picker: true
@@ -1912,6 +1958,8 @@ views:
         visibility:
         - condition: template
           value_template: '{{ state_attr(''sensor.gouzi_poids'', ''started_at'') is not none }}'
+        - condition: template
+          value_template: '{{ not (state_attr(''sensor.gouzi_age'', ''birth_date'') is not none) }}'
       - type: custom:bubble-card
         card_type: button
         card_layout: large
@@ -1968,6 +2016,11 @@ views:
           .bubble-name { font-size: 18px; font-weight: 700; }
           .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
           .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+      - type: custom:gouzi-card
+        curve: height
+        visibility:
+        - condition: template
+          value_template: '{{ state_attr(''sensor.gouzi_age'', ''birth_date'') is not none }}'
       - type: custom:statistics-graph-chart-card
         height: 220
         show_interval_picker: true
@@ -2007,6 +2060,8 @@ views:
         visibility:
         - condition: template
           value_template: '{{ state_attr(''sensor.gouzi_taille'', ''started_at'') is not none }}'
+        - condition: template
+          value_template: '{{ not (state_attr(''sensor.gouzi_age'', ''birth_date'') is not none) }}'
       - type: custom:bubble-card
         card_type: button
         card_layout: large
@@ -2063,6 +2118,11 @@ views:
           .bubble-name { font-size: 18px; font-weight: 700; }
           .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
           .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+      - type: custom:gouzi-card
+        curve: head
+        visibility:
+        - condition: template
+          value_template: '{{ state_attr(''sensor.gouzi_age'', ''birth_date'') is not none }}'
       - type: custom:statistics-graph-chart-card
         height: 220
         show_interval_picker: true
@@ -2102,6 +2162,8 @@ views:
         visibility:
         - condition: template
           value_template: '{{ state_attr(''sensor.gouzi_perimetre_cranien'', ''started_at'') is not none }}'
+        - condition: template
+          value_template: '{{ not (state_attr(''sensor.gouzi_age'', ''birth_date'') is not none) }}'
       - type: custom:bubble-card
         card_type: button
         card_layout: large
@@ -5269,6 +5331,7 @@ views:
     - type: custom:gouzi-card
       buttons:
       - identity
+      - doctors
       - favorites
       - trash
     - type: custom:bubble-card
@@ -5324,6 +5387,8 @@ views:
         name: Fin de la nuit
       - entity: switch.gouzi_tetee_termine_dodo
         name: Une tétée termine le dodo
+      - entity: switch.gouzi_tummy_time_termine_dodo
+        name: Un tummy time termine le dodo
       grid_options:
         columns: 12
     - type: entities
@@ -5358,6 +5423,8 @@ views:
         name: Mesures
       - entity: switch.gouzi_afficher_notes
         name: Notes
+      - entity: switch.gouzi_afficher_visites
+        name: Visites chez le médecin
       grid_options:
         columns: 12
     - type: entities
@@ -5376,6 +5443,9 @@ views:
         name: Résumé de la nuit
       grid_options:
         columns: 12
+    - type: custom:gouzi-card
+      buttons:
+      - album
     - type: custom:bubble-card
       card_type: button
       card_layout: large

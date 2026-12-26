@@ -149,6 +149,11 @@ def _medicine_attributes(gouzi: Gouzi) -> Attributes:
     }
 
 
+def _visit_attributes(gouzi: Gouzi) -> Attributes:
+    """Décrire la prochaine visite. Le nom du médecin reste hors de l'historique."""
+    return gouzi.row(gouzi.data.next_visit)
+
+
 def _measure(kind: str) -> Callable[[Gouzi], float | None]:
     """Donner la dernière valeur d'une mesure."""
 
@@ -342,6 +347,16 @@ SENSORS = (
             (entry.started_at for entry in gouzi.data.medicines), None
         ),
         attributes=_medicine_attributes,
+    ),
+    GouziSensorDescription(
+        key="next_visit",
+        translation_key="next_visit",
+        object_id="prochaine_visite",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value=lambda gouzi: (
+            gouzi.data.next_visit.started_at if gouzi.data.next_visit else None
+        ),
+        attributes=_visit_attributes,
     ),
     *(
         GouziSensorDescription(

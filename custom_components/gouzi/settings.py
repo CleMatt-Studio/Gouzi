@@ -17,12 +17,15 @@ class Settings:
     night_start: time = time(19)
     night_end: time = time(7)
     feeding_ends_sleep: bool = True
+    tummy_ends_sleep: bool = True
     bottle_1: float = 60
     bottle_2: float = 90
     bottle_3: float = 120
     bottle_4: float = 150
     # Médicaments proposés en un appui : nom et dose.
     medicines: Sequence[Mapping[str, str]] = ()
+    # Médecins proposés pour une visite : fonction et nom.
+    doctors: Sequence[Mapping[str, str]] = ()
     # Masquer retire les boutons et les chiffres, jamais les saisies.
     show_breastfeeding: bool = True
     show_bottle: bool = True
@@ -34,6 +37,7 @@ class Settings:
     show_medicine: bool = True
     show_measure: bool = True
     show_note: bool = True
+    show_visit: bool = True
     show_care: bool = True
     show_journal: bool = True
     show_summary: bool = True

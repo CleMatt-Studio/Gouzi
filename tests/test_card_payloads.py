@@ -33,6 +33,15 @@ async def test_late_entries_are_accepted(live: GouziStore, act: Act, name: str) 
         assert getattr(entry, field) == sent[field]
 
 
+@pytest.mark.parametrize("name", PAYLOADS["visites"])
+async def test_visits_are_accepted(live: GouziStore, act: Act, name: str) -> None:
+    """Une visite se note à l'avance, telle que la carte l'envoie."""
+    sent = PAYLOADS["visites"][name]
+    await act("enregistrer_apres_coup", **sent)
+    [visit] = everything(live)
+    assert (visit.details, visit.note) == (sent["details"], sent.get("note"))
+
+
 @pytest.mark.parametrize("name", PAYLOADS["corrections"])
 async def test_corrections_are_accepted(
     live: GouziStore, act: Act, read: Read, name: str

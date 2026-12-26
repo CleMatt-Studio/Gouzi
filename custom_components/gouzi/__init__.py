@@ -28,6 +28,7 @@ from .const import (
     DOMAIN,
     SETTING_INSTALLATION,
 )
+from .http import GouziPdfView
 from .install import async_check_chart_card, async_install_dashboard
 from .migrations import (
     DatabaseDamagedError,
@@ -59,6 +60,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Déclarer les actions, même si la base ne s'ouvre pas."""
     async_setup_services(hass)
     async_setup_websocket(hass)
+    hass.http.register_view(GouziPdfView())
     folder = Path(__file__).parent / "frontend"
     await hass.http.async_register_static_paths(
         [StaticPathConfig("/gouzi", str(folder))]
@@ -159,6 +161,7 @@ def _save_answers(store: GouziStore, entry: GouziConfigEntry) -> None:
             birth_date=entry.data.get(
                 CONF_BIRTH_DATE, known.birth_date if known else None
             ),
+            sex=known.sex if known else None,
         )
     )
     store.save_settings(

@@ -38,6 +38,7 @@ _ICONS = {
     "height": "mdi:human-male-height",
     "head": "mdi:tape-measure",
     "note": "mdi:note-text-outline",
+    "visit": "mdi:stethoscope",
 }
 
 
@@ -97,6 +98,7 @@ class Display:
         if is_fever(entry):
             parts.append(self._word("fever"))
         # Le nom d'un médicament est déjà dans le titre.
+        shown: Collection[str]
         shown = {"dose"} if entry.type == "medicine" else entry.details.keys()
         if details := self.details(entry, shown):
             parts.append(details)

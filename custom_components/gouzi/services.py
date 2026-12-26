@@ -22,6 +22,7 @@ from .const import (
     CONF_BIRTH_DATE,
     CONF_DAD_USER,
     CONF_MUM_USER,
+    CONF_SEX,
     DOMAIN,
 )
 from .install import async_reset_dashboard
@@ -29,8 +30,9 @@ from .journal import Journal
 from .models import Entry, Side, Source
 from .runtime import find_gouzi
 
-# Nombre de médicaments favoris.
+# Nombre de médicaments et de médecins favoris.
 MEDICINES = 6
+DOCTORS = 6
 
 _MINUTES = probatio.All(probatio.Coerce(float), probatio.Range(min=0, max=1440))
 _DETAILS = probatio.Schema({cv.string: probatio.Any(bool, str)})
@@ -48,6 +50,12 @@ _MEDICINES = {
     probatio.Required("favorites"): probatio.All(
         [{probatio.Required("name"): _TEXT, probatio.Optional("dose"): _TEXT}],
         probatio.Length(max=MEDICINES),
+    )
+}
+_DOCTORS = {
+    probatio.Required("favorites"): probatio.All(
+        [{probatio.Required("function"): _TEXT, probatio.Optional("name"): _TEXT}],
+        probatio.Length(max=DOCTORS),
     )
 }
 _ENTRY_ID = {probatio.Required("entry_id"): cv.string}
@@ -69,6 +77,7 @@ _IDENTITY = {
         cv.string, str.strip, probatio.Length(min=1)
     ),
     probatio.Optional(CONF_BIRTH_DATE): probatio.Any(None, cv.date),
+    probatio.Optional(CONF_SEX): probatio.Any(None, "girl", "boy"),
     probatio.Optional(CONF_DAD_USER): probatio.Any(None, cv.string),
     probatio.Optional(CONF_MUM_USER): probatio.Any(None, cv.string),
 }
@@ -169,18 +178,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN, "identite", change_identity, schema=probatio.Schema(_IDENTITY)
     )
 
-    async def change_medicines(call: ServiceCall) -> None:
-        """Changer les médicaments favoris."""
-        await find_gouzi(hass).async_change_settings(
-            call.context, medicines=call.data["favorites"]
+    def register_favorites(name: str, setting: str, schema: dict[Any, Any]) -> None:
+        """Déclarer une action qui remplace une liste de favoris."""
+
+        async def change(call: ServiceCall) -> None:
+            await find_gouzi(hass).async_change_settings(
+                call.context, **{setting: call.data["favorites"]}
+            )
+
+        hass.services.async_register(
+            DOMAIN, name, change, schema=probatio.Schema(schema)
         )
 
-    hass.services.async_register(
-        DOMAIN,
-        "medicaments_favoris",
-        change_medicines,
-        schema=probatio.Schema(_MEDICINES),
-    )
+    register_favorites("medicaments_favoris", "medicines", _MEDICINES)
+    register_favorites("medecins_favoris", "doctors", _DOCTORS)
 
     async def export(call: ServiceCall) -> ServiceResponse:
         """Exporter toutes les saisies."""

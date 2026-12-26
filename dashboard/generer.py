@@ -39,6 +39,7 @@ CORD = "binary_sensor.gouzi_cordon"
 TUMMY = "binary_sensor.gouzi_tummy_time"
 MEDICINES = "sensor.gouzi_medicaments"
 NIGHT = "sensor.gouzi_resume_nuit"
+VISIT = "sensor.gouzi_prochaine_visite"
 SHOW = "switch.gouzi_afficher_"
 
 DIVERSIFICATION = "switch.gouzi_diversification"
@@ -543,6 +544,13 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-
 .bubble-name, .bubble-state { color: var(--gouzi-on-sommeil); }
 """,
     )
+    note = button(
+        "Note",
+        "mdi:note-text-outline",
+        text="un souvenir, une question",
+        tap=go("#gouzi-note"),
+        visibility=[shown("notes")],
+    )
     given = f"is_state('{VITAMIN}', 'on')"
     vitamin = button(
         "Vitamine D",
@@ -609,6 +617,7 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-
         bottle,
         solid,
         diapers,
+        note,
         vitamin,
         forms("past"),
         undo(),
@@ -645,7 +654,7 @@ def night(**more: Any) -> Card:
 
 
 def soins() -> list[Card]:
-    """Soins, médicaments, mesures et notes."""
+    """Visites, soins, médicaments et mesures."""
 
     def last(entity: str, nothing: str) -> str:
         return (
@@ -704,6 +713,21 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bu
     return [
         heading("Soins"),
         button(
+            "Visite chez le médecin",
+            "mdi:stethoscope",
+            entity=VISIT,
+            text=(
+                f"{{% set t = states('{VISIT}')|as_datetime(none) %}}"
+                "{% if t %}{% set t = t|as_local %}"
+                "{% set n = (t.date() - now().date()).days %}"
+                'prochaine : {{ "aujourd\'hui" if n == 0 else "demain" if n == 1'
+                " else t.strftime('le %d/%m') }} à {{ t.strftime('%H:%M') }}"
+                "{% else %}noter une visite, préparer le résumé{% endif %}"
+            ),
+            tap=go("#gouzi-visite"),
+            visibility=[shown("visites")],
+        ),
+        button(
             "Bain",
             "mdi:bathtub-outline",
             entity=BATH,
@@ -761,9 +785,8 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-prune); --bubble-bu
         measure("taille", "mdi:human-male-height", "taille"),
         measure("crâne", "mdi:tape-measure", "perimetre_cranien"),
         forms("measure", visibility=[shown("mesures")]),
-        heading("Notes", visibility=[shown("notes")]),
-        # Cette carte ouvre aussi les mesures et les détails : toujours présente.
-        forms("note", "past"),
+        # Cette carte ouvre aussi les visites et les détails : toujours présente.
+        forms("past"),
         undo(),
         *(CHARTS[name]() for name in MEASURES),
         navigation("Soins"),
@@ -1024,6 +1047,22 @@ def night_chart(
 def measure_chart(name: str, title: str, icon: str, kind: str, unit: str) -> Card:
     """Fenêtre d'une mesure : la dernière, le graphique et un bouton pour ajouter."""
     entity = f"sensor.gouzi_{name}"
+    noted = test(f"{attr(entity, 'started_at')} is not none")
+    lines = plot(
+        (name, title, "prune"),
+        unit=unit,
+        line=True,
+        decimals=2 if kind == "weight" else 1,
+    )
+    if kind == "temperature":
+        charts = [lines | {"visibility": [noted]}]
+    else:
+        # Selon l'âge dès que la date de naissance est connue, sinon par date.
+        born = f"{attr(AGE, 'birth_date')} is not none"
+        charts = [
+            forms(curve=kind, visibility=[test(born)]),
+            lines | {"visibility": [noted, test(f"not ({born})")]},
+        ]
     return popup(
         f"graphique-{name}",
         title,
@@ -1036,13 +1075,7 @@ def measure_chart(name: str, title: str, icon: str, kind: str, unit: str) -> Car
             + hour(attr(entity, "started_at"))
             + f", {{{{ {attr(entity, 'author')} }}}}{{% else %}}pas encore noté{{% endif %}}",
         ),
-        plot(
-            (name, title, "prune"),
-            unit=unit,
-            line=True,
-            decimals=2 if kind == "weight" else 1,
-        )
-        | {"visibility": [test(f"{attr(entity, 'started_at')} is not none")]},
+        *charts,
         button("Ajouter", "mdi:plus", tap=go(f"#gouzi-mesure-{kind}")),
     )
 
@@ -1541,7 +1574,7 @@ def reglages() -> list[Card]:
         }
 
     return [
-        forms("identity", "favorites", "trash"),
+        forms("identity", "doctors", "favorites", "trash"),
         button(
             "Le cordon est tombé",
             "mdi:bandage",
@@ -1564,6 +1597,10 @@ def reglages() -> list[Card]:
             ("time.gouzi_nuit_debut", "Début de la nuit"),
             ("time.gouzi_nuit_fin", "Fin de la nuit"),
             ("switch.gouzi_tetee_termine_dodo", "Une tétée termine le dodo"),
+            (
+                "switch.gouzi_tummy_time_termine_dodo",
+                "Un tummy time termine le dodo",
+            ),
         ),
         rows("Diversification", (DIVERSIFICATION, "Bouton « Repas solide »")),
         rows(
@@ -1578,6 +1615,7 @@ def reglages() -> list[Card]:
             (f"{SHOW}medicaments", "Médicaments et vaccins"),
             (f"{SHOW}mesures", "Mesures"),
             (f"{SHOW}notes", "Notes"),
+            (f"{SHOW}visites", "Visites chez le médecin"),
         ),
         rows(
             "Vues affichées",
@@ -1587,6 +1625,7 @@ def reglages() -> list[Card]:
             (f"{SHOW}relais", "Relais"),
             (f"{SHOW}resume_nuit", "Résumé de la nuit"),
         ),
+        forms("album"),
         button(
             "Exporter",
             "mdi:export",

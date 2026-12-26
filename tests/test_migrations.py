@@ -100,7 +100,9 @@ def test_real_database_loses_nothing(released: Path) -> None:
     entries = store.everything("baby")
     store.close()
 
-    assert _rows(released) == before
+    # Une seule nouveauté : « fille ou garçon », vide.
+    babies = [(*baby, None) for baby in before["babies"]]
+    assert _rows(released) == before | {"babies": babies}
     assert _version(released) == len(MIGRATIONS)
     assert len(entries) == len(before["entries"])
     assert sum(entry.deleted_at is not None for entry in entries) == 1

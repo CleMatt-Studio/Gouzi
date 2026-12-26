@@ -92,7 +92,13 @@ _V3: Migration = (
     "CREATE INDEX entries_by_type ON entries (baby_id, type, started_at)",
 )
 
-MIGRATIONS: tuple[Migration, ...] = (_V1, _V2, _V3)
+# Fille ou garçon, facultatif, pour les courbes de référence. Cette évolution empêche
+# aussi un Gouzi 1.2 d'ouvrir une base qui contient des visites.
+_V4: Migration = (
+    "ALTER TABLE babies ADD COLUMN sex TEXT CHECK (sex IN ('girl', 'boy'))",
+)
+
+MIGRATIONS: tuple[Migration, ...] = (_V1, _V2, _V3, _V4)
 
 # Ce qu'une évolution n'a jamais le droit de perdre, et de quoi le reconnaître.
 _KEPT = {

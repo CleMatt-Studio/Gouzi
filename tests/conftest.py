@@ -42,6 +42,7 @@ def make_entry(kind: str = "diaper", **changes: Any) -> Entry:
         "height": {"value": 50, "unit": "cm"},
         "head": {"value": 35, "unit": "cm"},
         "note": {"note": "Une note"},
+        "visit": {"details": {"function": "Pédiatre"}},
     }
     number = next(_ids)
     start = changes.get("started_at", NOW)

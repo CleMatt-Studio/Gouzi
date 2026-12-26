@@ -21,6 +21,7 @@ enregistrer:
             - height
             - head
             - note
+            - visit
     preset:
       selector:
         number:
@@ -77,6 +78,7 @@ enregistrer_apres_coup:
             - height
             - head
             - note
+            - visit
     started_at:
       required: true
       selector:
@@ -152,6 +154,7 @@ demarrer:
             - height
             - head
             - note
+            - visit
     side:
       selector:
         select:
@@ -183,6 +186,7 @@ pause:
             - height
             - head
             - note
+            - visit
 
 reprendre:
   fields:
@@ -206,6 +210,7 @@ reprendre:
             - height
             - head
             - note
+            - visit
 
 changer_cote:
   fields:
@@ -229,6 +234,7 @@ changer_cote:
             - height
             - head
             - note
+            - visit
     side:
       selector:
         select:
@@ -257,6 +263,7 @@ terminer:
             - height
             - head
             - note
+            - visit
     ended_at:
       selector:
         datetime:
@@ -284,6 +291,7 @@ abandonner:
             - height
             - head
             - note
+            - visit
 
 modifier:
   fields:
@@ -373,6 +381,10 @@ identite:
     birth_date:
       selector:
         date:
+    sex:
+      selector:
+        select:
+          options: [girl, boy]
     dad_user:
       selector:
         text:
@@ -385,6 +397,14 @@ medicaments_favoris:
     favorites:
       required: true
       example: "[{\"name\": \"Parac\u00e9tamol\", \"dose\": \"1 dose\"}]"
+      selector:
+        object:
+
+medecins_favoris:
+  fields:
+    favorites:
+      required: true
+      example: "[{\"function\": \"P\u00e9diatre\", \"name\": \"Dr Exemple\"}]"
       selector:
         object:
 
