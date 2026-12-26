@@ -5,6 +5,7 @@
 - « À vérifier » ouvre la saisie dont la durée paraît trop longue. S'il y en a plusieurs, il ouvre leur liste, et y revient après chaque correction. Le bouton est dans « Synthèse » et dans « Journal ».
 - Correction : une durée à vérifier d'un jour passé restait hors des moyennes sans être signalée. Le bouton compte maintenant tous les jours.
 - « Album souvenir en PDF » est en bas de « Synthèse », et non plus dans les réglages. Seuls les parents voient le bouton.
+- Correction : le bas des pages restait parfois caché derrière la barre du bas. Une petite marge laisse toujours voir la dernière carte.
 
 ## 1.3.0
 

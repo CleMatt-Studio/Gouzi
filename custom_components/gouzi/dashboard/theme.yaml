@@ -15,6 +15,8 @@ Gouzi:
   ha-section-grid-row-gap: '16px'
   ha-section-grid-column-gap: '12px'
   ha-view-sections-row-gap: '8px'
+  # Bubble Card réserve parfois trop peu de place sous la page pour sa barre.
+  view-container-padding-bottom: '52px'
   modes:
     light:
       # Couleurs des calendriers du journal : repas, couches, sommeil, suivi.
