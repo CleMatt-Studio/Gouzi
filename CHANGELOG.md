@@ -2,6 +2,7 @@
 
 ## 1.3.1
 
+- Démarrer un dodo termine la tétée, le tummy time ou tout autre chrono en cours. « Annuler » les rétablit.
 - « À vérifier » ouvre la saisie dont la durée paraît trop longue. S'il y en a plusieurs, il ouvre leur liste, et y revient après chaque correction. Le bouton est dans « Synthèse » et dans « Journal ».
 - Correction : une durée à vérifier d'un jour passé restait hors des moyennes sans être signalée. Le bouton compte maintenant tous les jours.
 - « Album souvenir en PDF » est en bas de « Synthèse », et non plus dans les réglages. Seuls les parents voient le bouton.

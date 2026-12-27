@@ -131,14 +131,15 @@ class Journal:
         if self._just_finished(last):
             return None
 
-        ends_sleep = {
-            "breastfeeding": self.settings.feeding_ends_sleep,
-            "tummy_time": self.settings.tummy_ends_sleep,
+        # Bébé qui s'endort ne fait plus rien d'autre.
+        ends = {
+            "breastfeeding": ["sleep"] if self.settings.feeding_ends_sleep else [],
+            "tummy_time": ["sleep"] if self.settings.tummy_ends_sleep else [],
+            "sleep": [name for name, other in CATALOG.items() if other.timed],
         }
-        if ends_sleep.get(kind):
-            sleep = self.tap.running(self.baby_id, "sleep")
-            if sleep is not None:
-                self._finish(sleep, now)
+        for other in ends.get(kind, []):
+            if timer := self.tap.running(self.baby_id, other):
+                self._finish(timer, self._stopped_at(timer))
 
         values: dict[str, Any] = {}
         if rules.sided:
@@ -191,10 +192,9 @@ class Journal:
         if ended_at is None:
             if now - entry.created_at < DOUBLE_TAP:
                 return entry
-            # Une tétée finie pendant une pause s'arrête au début de la pause.
-            ended_at = entry.segments[-1].ended_at if entry.is_paused else now
-        self._check_times(entry.started_at, ended_at or now, _type(kind))
-        return self._finish(entry, ended_at or now)
+            ended_at = self._stopped_at(entry)
+        self._check_times(entry.started_at, ended_at, _type(kind))
+        return self._finish(entry, ended_at)
 
     def abandon(self, kind: str) -> Entry:
         """Mettre à la corbeille un chrono lancé par erreur."""
@@ -234,6 +234,11 @@ class Journal:
         """Ouvrir une nouvelle tranche."""
         segment = Segment(started_at=self.tap.now, ended_at=None, side=side)
         return self.tap.update(entry.id, segments=(*self._closed(entry), segment))
+
+    def _stopped_at(self, entry: Entry) -> datetime:
+        """Une tétée finie pendant une pause s'arrête au début de la pause."""
+        paused_at = entry.segments[-1].ended_at if entry.is_paused else None
+        return paused_at or self.tap.now
 
     def _finish(self, entry: Entry, end: datetime) -> Entry:
         """Arrêter un chrono et calculer ce qu'il a mesuré."""

@@ -57,6 +57,7 @@ Le côté proposé est l’inverse du côté de fin de la dernière tétée. La 
 | Double appui involontaire | La même saisie, par la même personne, en moins de 3 secondes, est ignorée. |
 | Chrono oublié | Après 1 h 30 de tétée ou 14 h de sommeil : « à vérifier », hors des moyennes. Rien n’est effacé. Un bouton, dans Synthèse et Journal, ouvre la saisie, ou la liste s’il y en a plusieurs. |
 | Tétée démarrée pendant un dodo | Le dodo se termine. « Annuler » rétablit les deux. Désactivable dans les réglages. |
+| Dodo démarré pendant une tétée ou un tummy time | Le dodo termine tout autre chrono. Une tétée en pause s’arrête au début de la pause. « Annuler » les rétablit. |
 | Tummy time démarré pendant un dodo | Même règle : le dodo se termine, « Annuler » rétablit les deux. Désactivable dans les réglages. |
 | Visite à venir | Seul type de saisie accepté dans le futur, deux ans au plus. Elle n’apparaît dans le journal qu’une fois passée. |
 | Nuit ou sieste | Nuit si la plus grande partie du sommeil tombe dans la plage de nuit (19 h à 7 h par défaut). |

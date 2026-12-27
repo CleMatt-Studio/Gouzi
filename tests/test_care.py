@@ -196,6 +196,41 @@ async def test_tummy_time_ends_sleep(
     assert len(live.running("baby")) == 2
 
 
+async def test_sleep_ends_other_timers(
+    act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
+) -> None:
+    """Un dodo termine tout autre chrono. « Annuler » les rétablit."""
+    await act("demarrer", type="breastfeeding", side="left")
+    await act("demarrer", type="tummy_time")
+    freezer.tick(600)
+    await act("demarrer", type="sleep")
+    [sleep] = live.running("baby")
+    assert sleep.type == "sleep"
+    feeding, tummy = (
+        live.latest("baby", kind) for kind in ("breastfeeding", "tummy_time")
+    )
+    assert feeding is not None and tummy is not None
+    assert (feeding.ended_at, feeding.left_seconds) == (sleep.started_at, 600)
+    assert tummy.ended_at == sleep.started_at
+    await act("annuler")
+    running = {entry.type for entry in live.running("baby")}
+    assert running == {"breastfeeding", "tummy_time"}
+
+
+async def test_sleep_after_a_paused_feeding(
+    act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
+) -> None:
+    """Une tétée en pause s'arrête au début de la pause, pas au dodo."""
+    await act("demarrer", type="breastfeeding", side="left")
+    freezer.tick(300)
+    await act("pause", type="breastfeeding")
+    freezer.tick(900)
+    await act("demarrer", type="sleep")
+    feeding = live.latest("baby", "breastfeeding")
+    assert feeding is not None and feeding.ended_at is not None
+    assert (feeding.ended_at - feeding.started_at).total_seconds() == 300
+
+
 async def test_notes(hass: HomeAssistant, act: Act, live: GouziStore) -> None:
     """Deux notes de suite sont gardées, et une note vide est refusée."""
     await act("enregistrer", type="note", note="Premier sourire", starred=True)
