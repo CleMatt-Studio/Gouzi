@@ -102,6 +102,8 @@ class Snapshot:
     vitamin_today: bool
     next_side: Side
     journal: tuple[Entry, ...]
+    # Durées à vérifier, tous jours confondus.
+    to_check: int
     last_bath: Entry | None
     last_cord: Entry | None
     cord_fallen: Entry | None
@@ -311,6 +313,7 @@ def take_snapshot(
         vitamin_today=vitamin is not None and vitamin.started_at >= start,
         next_side=proposed_side(feeding),
         journal=tuple(store.newest(baby_id, now, JOURNAL_LENGTH)),
+        to_check=int(sum(known.figures.to_check for known in days.values())),
         last_bath=store.latest(baby_id, "bath"),
         last_cord=store.latest(baby_id, "cord", "cord_care"),
         cord_fallen=store.latest(baby_id, "cord", "cord_fallen"),

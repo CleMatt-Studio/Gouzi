@@ -1049,6 +1049,9 @@
     "form": {
       "options": {
         "open_past": "Add a past entry",
+        "open_checks": "To check",
+        "checks_hint": "These durations look too long, and are left out of the figures. Tap one to correct the time, or to say it is right.",
+        "empty_checks": "There is nothing left to check.",
         "open_older": "Earlier days",
         "open_trash": "Trash",
         "open_identity": "Baby and parents",
@@ -1470,6 +1473,20 @@
         "side": {
           "name": "Side",
           "description": "Left or right. Without it, Gouzi picks the other side."
+        }
+      }
+    },
+    "avancer_debut": {
+      "name": "Start earlier",
+      "description": "Moves back the start of a timer that was started late. The sleep or feed it ended stops earlier too.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type of entry."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How many minutes earlier it began."
         }
       }
     },

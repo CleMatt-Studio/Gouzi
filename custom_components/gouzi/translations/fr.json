@@ -1049,6 +1049,9 @@
     "form": {
       "options": {
         "open_past": "Saisie après coup",
+        "open_checks": "À vérifier",
+        "checks_hint": "Ces durées paraissent trop longues, et ne comptent pas dans les chiffres. Touchez-en une pour corriger l'heure, ou pour dire qu'elle est juste.",
+        "empty_checks": "Il n'y a plus rien à vérifier.",
         "open_older": "Jours précédents",
         "open_trash": "Corbeille",
         "open_identity": "Bébé et parents",
@@ -1470,6 +1473,20 @@
         "side": {
           "name": "Côté",
           "description": "Côté gauche (left) ou droit (right). Sans lui, Gouzi choisit l'autre côté."
+        }
+      }
+    },
+    "avancer_debut": {
+      "name": "Avancer le début",
+      "description": "Recule le début d'un chrono lancé en retard. Le dodo ou la tétée qu'il a terminés s'arrêtent plus tôt eux aussi.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "De combien de minutes il a commencé plus tôt."
         }
       }
     },

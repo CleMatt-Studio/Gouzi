@@ -1,8 +1,17 @@
 # Journal des versions
 
+## 1.3.1
+
+- Un chrono lancé en retard se rattrape en un appui : « +5 min », sur la tétée, le dodo et le tummy time, pendant la première demi-heure. Ce qu'il avait terminé en démarrant s'arrête plus tôt lui aussi.
+- Démarrer un dodo termine la tétée, le tummy time ou tout autre chrono en cours. « Annuler » les rétablit.
+- « À vérifier » ouvre la saisie dont la durée paraît trop longue. S'il y en a plusieurs, il ouvre leur liste, et y revient après chaque correction. Le bouton est dans « Synthèse » et dans « Journal ».
+- Correction : une durée à vérifier d'un jour passé restait hors des moyennes sans être signalée. Le bouton compte maintenant tous les jours.
+- « Album souvenir en PDF » est en bas de « Synthèse », et non plus dans les réglages. Seuls les parents voient le bouton.
+- Correction : le bas des pages restait parfois caché derrière la barre du bas. Une petite marge laisse toujours voir la dernière carte.
+
 ## 1.3.0
 
-- **PDF souvenir** : un petit livre des premiers mois, avec les notes cochées « Souvenir » en face des chiffres de chaque mois. Il se prépare dans les réglages, dès que la date de naissance est connue.
+- **PDF souvenir** : un petit livre des premiers mois, avec les notes cochées « Souvenir » en face des chiffres de chaque mois. Il se prépare dès que la date de naissance est connue.
 - **PDF « Résumé pour la visite médicale »** : les questions des parents, les 15 derniers jours en une page, les moyennes depuis la dernière visite, la fièvre et les médicaments donnés. Il ne contient ni le poids ni la taille, déjà dans le carnet de santé, et ne donne aucune interprétation.
 - Les deux PDF sont dessinés par Gouzi, sans rien envoyer sur Internet et sans en garder de copie. Ils sont réservés aux parents.
 - « Visite chez le médecin » dans « Soins », passée ou à venir. Jusqu'à six médecins favoris, avec leur fonction et leur nom, dans les réglages.

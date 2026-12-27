@@ -216,6 +216,23 @@ def bottom(*items: Card) -> Card:
     return {"main": [], "bottom": [{"group": list(items)}]}
 
 
+def earlier(kind: str) -> list[Card]:
+    """Rattraper un chrono lancé en retard : ajoute 5 minutes à chaque appui."""
+    return [sub("+5 min", None, act("avancer_debut", type=kind), css_class="rattraper")]
+
+
+def early(moment: str, ink: str) -> str:
+    """Le style de « +5 min », montré la première demi-heure seulement."""
+    return (
+        ".rattraper { height: 48px; padding: 0 14px; background: transparent !important;"
+        f" color: var(--gouzi-{ink}) !important; opacity: 1 !important; border: 2px solid var(--gouzi-{ink});"
+        " font-size: 16px; font-weight: 700; }\n"
+        f"{{% set t = ({moment})|as_datetime(none) %}}"
+        "{% if not t or now() - t >= timedelta(minutes=30) %}"
+        ".rattraper { display: none !important; }{% endif %}\n"
+    )
+
+
 def row(items: list[Card], styles: str, **more: Any) -> Card:
     """Une rangée de petits boutons."""
     return {
@@ -422,7 +439,8 @@ def saisir() -> list[Card]:
                 act("terminer", type="breastfeeding"),
                 css_class="fin",
             ),
-        ),
+        )
+        | {"main": earlier("breastfeeding")},
         styles="""\
 ha-card { --bubble-button-main-background-color: var(--gouzi-repas); --bubble-button-icon-background-color: var(--gouzi-on-repas); --bubble-sub-button-background-color: transparent; }
 .bubble-icon { color: var(--gouzi-repas) !important; }
@@ -432,7 +450,8 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-repas); --bubble-bu
 .bubble-wrapper .bubble-content-container { margin-top: 8px; min-height: 80px; }
 .bubble-sub-button { color: var(--gouzi-on-repas); font-size: 18px; font-weight: 700; border: 2px solid var(--gouzi-on-repas); }
 .fin { background: var(--gouzi-on-repas) !important; color: var(--gouzi-repas) !important; }
-""",
+"""
+        + early(attr(TIMER, "started_at"), "on-repas"),
     )
     start = button(
         "Tétée " + side % SIDE,
@@ -538,11 +557,13 @@ ha-card { --bubble-sub-button-background-color: var(--gouzi-couches-voile); --bu
         tap=act("terminer", type="sleep"),
         hold_action=go("#gouzi-dodo"),
         visibility=[shown("sommeil"), when(ASLEEP, "on")],
+        sub_button=earlier("sleep"),
         styles="""\
 ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-button-icon-background-color: var(--gouzi-on-sommeil); }
 .bubble-icon { color: var(--gouzi-sommeil) !important; }
 .bubble-name, .bubble-state { color: var(--gouzi-on-sommeil); }
-""",
+"""
+        + early(attr(ASLEEP, "since"), "on-sommeil"),
     )
     note = button(
         "Note",
@@ -770,11 +791,13 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bu
             tap=act("terminer", type="tummy_time"),
             hold_action=go("#gouzi-tummy"),
             visibility=[shown("tummy_time"), when(TUMMY, "on")],
+            sub_button=earlier("tummy_time"),
             styles="""\
 ha-card { --bubble-button-main-background-color: var(--gouzi-prune); --bubble-button-icon-background-color: var(--gouzi-on-prune); }
 .bubble-icon { color: var(--gouzi-prune) !important; }
 .bubble-name, .bubble-state { color: var(--gouzi-on-prune); }
-""",
+"""
+            + early(attr(TUMMY, "started_at"), "on-prune"),
         ),
         heading("Médicaments", visibility=[shown("medicaments")]),
         *(favorite(index) for index in range(6)),
@@ -818,6 +841,19 @@ def total(
 ha-card {{ --bubble-button-main-background-color: var(--gouzi-carte); }}
 .bubble-name {{ font-size: 24px; line-height: 28px; color: var(--gouzi-{domain}-encre); }}
 """,
+    )
+
+
+def to_check() -> Card:
+    """Les durées douteuses : ouvre la saisie, ou la liste s'il y en a plusieurs."""
+    count = f"{attr(JOURNAL, 'to_check')}|int(0)"
+    return button(
+        f"{{{{ {count} }}}} à vérifier",
+        "mdi:alert-circle-outline",
+        text="durée trop longue, toucher pour corriger",
+        entity=JOURNAL,
+        tap=go("#gouzi-a-verifier"),
+        visibility=[test(f"{count} > 0")],
     )
 
 
@@ -881,6 +917,7 @@ ha-card { --bubble-button-main-background-color: transparent; --bubble-button-ic
         )
 
     return [
+        to_check(),
         heading("Dernières saisies"),
         *(line(index) for index in range(count)),
         forms("older", "past"),
@@ -1466,19 +1503,7 @@ def synthese() -> list[Card]:
             "sommeil",
             "sommeil",
         ),
-        button(
-            f"{{{{ {attr('sensor.gouzi_repas_jour', 'to_check')} }}}} à vérifier",
-            "mdi:alert-circle-outline",
-            text="durée trop longue, à corriger dans le journal",
-            entity="sensor.gouzi_repas_jour",
-            tap=go("journal") | {"navigation_replace": True},
-            visibility=[
-                {
-                    "condition": "template",
-                    "value_template": f"{{{{ {attr('sensor.gouzi_repas_jour', 'to_check')}|int(0) > 0 }}}}",
-                }
-            ],
-        ),
+        to_check(),
         heading("La nuit dernière", visibility=logged),
         night(visibility=logged, tap=graph("nuit")),
         total(
@@ -1553,6 +1578,7 @@ def synthese() -> list[Card]:
             tap=go("#mois"),
             columns=6,
         ),
+        forms("album"),
         undo(),
         averages("semaine", "Moyennes, 7 jours", "mdi:calendar-week", "week"),
         averages("mois", "Moyennes, 30 jours", "mdi:calendar-month", "month"),
@@ -1625,7 +1651,6 @@ def reglages() -> list[Card]:
             (f"{SHOW}relais", "Relais"),
             (f"{SHOW}resume_nuit", "Résumé de la nuit"),
         ),
-        forms("album"),
         button(
             "Exporter",
             "mdi:export",

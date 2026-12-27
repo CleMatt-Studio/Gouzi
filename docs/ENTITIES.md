@@ -26,7 +26,7 @@ Aucune entité n'est exposée aux assistants (Alexa, Google, conversation), sauf
 | `sensor.gouzi_taille` | Dernière taille, en cm | saisie*, `text` |
 | `sensor.gouzi_perimetre_cranien` | Dernier périmètre crânien, en cm | saisie*, `text` |
 | `sensor.gouzi_resume_nuit` | Minutes de sommeil de la dernière nuit finie | `started_at`, `ended_at`, `breastfeedings`, `breast_minutes`, `bottles`, `bottle_ml`, `diapers`, `longest_sleep`, `wakings`, `empty`, `morning` ; moyennes des 7 dernières nuits : `week_sleep`, `week_longest_sleep`, `week_wakings`, `week_breast_minutes`, `week_bottle_ml` |
-| `sensor.gouzi_journal` | Type de la dernière saisie | `entries` : les 20 dernières saisies* ; `relay` : pour chaque compte, `count` et `text`, ce que les autres ont noté depuis sa dernière saisie ; `timeline` : la frise des dernières 24 heures, début et fin en secondes pour `meals`, `sleep` et `diapers` |
+| `sensor.gouzi_journal` | Type de la dernière saisie | `entries` : les 20 dernières saisies* ; `relay` : pour chaque compte, `count` et `text`, ce que les autres ont noté depuis sa dernière saisie ; `timeline` : la frise des dernières 24 heures, début et fin en secondes pour `meals`, `sleep` et `diapers` ; `to_check` : nombre de durées à vérifier, tous jours confondus |
 
 Moyennes† : `week_days`, `week_total`, `week_average`, puis `month_days`, `month_total`, `month_average`. Elles portent sur les 7 et les 30 derniers jours, sans aujourd'hui, qui n'est pas fini. Les jours où rien n'a été noté ne comptent pas : `week_days` et `month_days` disent combien de jours ont servi. Les autres attributs `week_…` et `month_…` sont des moyennes par jour.
 

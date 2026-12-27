@@ -404,6 +404,7 @@ SENSORS = (
             "entries": [gouzi.row(entry) for entry in gouzi.data.journal],
             "relay": _relay(gouzi),
             "timeline": _timeline(gouzi),
+            "to_check": gouzi.data.to_check,
         },
     ),
 )

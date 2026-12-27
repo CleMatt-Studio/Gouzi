@@ -393,6 +393,52 @@ test.describe("Jours précédents", () => {
   }
 });
 
+test.describe("À vérifier", () => {
+  const row = { type: "breastfeeding", icon: "mdi:mother-nurse", title: "Tétée", summary: "à vérifier", author: "Dad" };
+  const rows = ["couche", "autre"].map((entry_id) => ({ ...row, entry_id, started_at: "2026-01-13T09:00:00Z" }));
+  const entry = { couche: entries.couche, autre: entries.couche };
+  const answer = (page, checks) => page.evaluate((checks) => (window.answers.checks = checks), checks);
+
+  test("une seule durée douteuse s'ouvre directement", async ({ page }) => {
+    await openCard(page, { reads: { checks: rows.slice(0, 1), entry } });
+    await openForm(page, "a-verifier");
+    await expect(field(page, "Début")).toBeVisible();
+    await page.getByRole("button", { name: "Fermer" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
+  test("plusieurs s'ouvrent en liste, jusqu'à la dernière", async ({ page }) => {
+    await openCard(page, { reads: { checks: rows, entry } });
+    await openForm(page, "a-verifier");
+    const lines = page.getByRole("button", { name: /à vérifier/ });
+    await expect(lines).toHaveCount(2);
+    await lines.first().click();
+    await expect(field(page, "Début")).toBeVisible();
+    await answer(page, rows.slice(1));
+    await save(page);
+    await expect(lines).toHaveCount(1);
+    await lines.first().click();
+    await expect(field(page, "Début")).toBeVisible();
+    await answer(page, []);
+    await save(page);
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
+  test("sans rien à vérifier, la fenêtre le dit", async ({ page }) => {
+    await openCard(page, { reads: { checks: [] } });
+    await openForm(page, "a-verifier");
+    await expect(page.getByText("Il n'y a plus rien à vérifier.")).toBeVisible();
+  });
+});
+
+test("seuls les parents voient le bouton de l'album", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Album souvenir en PDF" });
+  for (const [parents, count] of [[["Dad"], 1], [["Mum"], 0]]) {
+    await openCard(page, { config: { buttons: ["album"] }, states: { "sensor.gouzi_age": { attributes: { parents } } } });
+    await expect(button).toHaveCount(count);
+  }
+});
+
 test.describe("Visites", () => {
   const doctors = [{ function: "Pédiatre", name: "Dr Exemple" }, { function: "Sage-femme" }];
   const none = { doctors, coming: [], previous: null, questions: 0, can_prepare: true };

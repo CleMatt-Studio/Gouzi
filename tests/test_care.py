@@ -196,6 +196,73 @@ async def test_tummy_time_ends_sleep(
     assert len(live.running("baby")) == 2
 
 
+async def test_sleep_ends_other_timers(
+    act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
+) -> None:
+    """Un dodo termine tout autre chrono. « Annuler » les rétablit."""
+    await act("demarrer", type="breastfeeding", side="left")
+    await act("demarrer", type="tummy_time")
+    freezer.tick(600)
+    await act("demarrer", type="sleep")
+    [sleep] = live.running("baby")
+    assert sleep.type == "sleep"
+    feeding, tummy = (
+        live.latest("baby", kind) for kind in ("breastfeeding", "tummy_time")
+    )
+    assert feeding is not None and tummy is not None
+    assert (feeding.ended_at, feeding.left_seconds) == (sleep.started_at, 600)
+    assert tummy.ended_at == sleep.started_at
+    await act("annuler")
+    running = {entry.type for entry in live.running("baby")}
+    assert running == {"breastfeeding", "tummy_time"}
+
+
+async def test_sleep_after_a_paused_feeding(
+    act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
+) -> None:
+    """Une tétée en pause s'arrête au début de la pause, pas au dodo."""
+    await act("demarrer", type="breastfeeding", side="left")
+    freezer.tick(300)
+    await act("pause", type="breastfeeding")
+    freezer.tick(900)
+    await act("demarrer", type="sleep")
+    feeding = live.latest("baby", "breastfeeding")
+    assert feeding is not None and feeding.ended_at is not None
+    assert (feeding.ended_at - feeding.started_at).total_seconds() == 300
+
+
+async def test_timer_started_late(
+    act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
+) -> None:
+    """Chaque appui recule le début de 5 minutes, et la fin du dodo avec."""
+    await act("demarrer", type="sleep")
+    freezer.tick(3600)
+    await act("demarrer", type="breastfeeding", side="left")
+    begun = NOW + timedelta(hours=1)
+    freezer.tick(60)
+    # Comme les autres boutons du chrono, tout le monde peut s'en servir.
+    await act("avancer_debut", "nanny", type="breastfeeding")
+    await act("avancer_debut", type="breastfeeding")
+    feeding, slept = (live.latest("baby", kind) for kind in ("breastfeeding", "sleep"))
+    assert feeding is not None and slept is not None
+    assert feeding.started_at == begun - timedelta(minutes=10)
+    assert slept.ended_at == feeding.started_at
+    await act("annuler")
+    feeding, slept = (live.latest("baby", kind) for kind in ("breastfeeding", "sleep"))
+    assert feeding is not None and slept is not None
+    assert feeding.started_at == slept.ended_at == begun - timedelta(minutes=5)
+
+    freezer.tick(240)
+    await act("terminer", type="breastfeeding")
+    feeding = live.latest("baby", "breastfeeding")
+    assert feeding is not None and feeding.left_seconds == 600
+    await refused("no_timer_running", act("avancer_debut", type="breastfeeding"))
+    # Pas plus tôt que la fin de la tétée d'avant.
+    freezer.tick(120)
+    await act("demarrer", type="breastfeeding")
+    await refused("overlap", act("avancer_debut", type="breastfeeding"))
+
+
 async def test_notes(hass: HomeAssistant, act: Act, live: GouziStore) -> None:
     """Deux notes de suite sont gardées, et une note vide est refusée."""
     await act("enregistrer", type="note", note="Premier sourire", starred=True)

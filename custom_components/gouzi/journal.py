@@ -131,14 +131,15 @@ class Journal:
         if self._just_finished(last):
             return None
 
-        ends_sleep = {
-            "breastfeeding": self.settings.feeding_ends_sleep,
-            "tummy_time": self.settings.tummy_ends_sleep,
+        # Bébé qui s'endort ne fait plus rien d'autre.
+        ends = {
+            "breastfeeding": ["sleep"] if self.settings.feeding_ends_sleep else [],
+            "tummy_time": ["sleep"] if self.settings.tummy_ends_sleep else [],
+            "sleep": [name for name, other in CATALOG.items() if other.timed],
         }
-        if ends_sleep.get(kind):
-            sleep = self.tap.running(self.baby_id, "sleep")
-            if sleep is not None:
-                self._finish(sleep, now)
+        for other in ends.get(kind, []):
+            if timer := self.tap.running(self.baby_id, other):
+                self._finish(timer, self._stopped_at(timer))
 
         values: dict[str, Any] = {}
         if rules.sided:
@@ -149,6 +150,20 @@ class Journal:
         if kind == "sleep":
             values["subtype"] = self.sleep_kind(now, None)
         return self.tap.add(self._new(kind, now, None, **values))
+
+    def start_earlier(self, kind: str, minutes: float) -> Entry:
+        """Reculer le début d'un chrono lancé en retard.
+
+        L'écart est relatif : deux appuis rapides comptent tous les deux.
+        """
+        entry = self._timer(kind)
+        start = entry.started_at - timedelta(minutes=minutes)
+        # Ce que ce chrono a terminé en démarrant s'est arrêté plus tôt aussi.
+        for name, rules in CATALOG.items():
+            last = self.tap.latest(self.baby_id, name) if rules.timed else None
+            if last and name != kind and last.ended_at == entry.started_at:
+                self._finish(last, max(last.started_at, start))
+        return self._correct(entry, {"started_at": start})
 
     def pause(self, kind: str) -> Entry:
         """Mettre un chrono en pause."""
@@ -191,10 +206,9 @@ class Journal:
         if ended_at is None:
             if now - entry.created_at < DOUBLE_TAP:
                 return entry
-            # Une tétée finie pendant une pause s'arrête au début de la pause.
-            ended_at = entry.segments[-1].ended_at if entry.is_paused else now
-        self._check_times(entry.started_at, ended_at or now, _type(kind))
-        return self._finish(entry, ended_at or now)
+            ended_at = self._stopped_at(entry)
+        self._check_times(entry.started_at, ended_at, _type(kind))
+        return self._finish(entry, ended_at)
 
     def abandon(self, kind: str) -> Entry:
         """Mettre à la corbeille un chrono lancé par erreur."""
@@ -235,6 +249,11 @@ class Journal:
         segment = Segment(started_at=self.tap.now, ended_at=None, side=side)
         return self.tap.update(entry.id, segments=(*self._closed(entry), segment))
 
+    def _stopped_at(self, entry: Entry) -> datetime:
+        """Une tétée finie pendant une pause s'arrête au début de la pause."""
+        paused_at = entry.segments[-1].ended_at if entry.is_paused else None
+        return paused_at or self.tap.now
+
     def _finish(self, entry: Entry, end: datetime) -> Entry:
         """Arrêter un chrono et calculer ce qu'il a mesuré."""
         changes: dict[str, Any] = {"ended_at": end}
@@ -263,7 +282,10 @@ class Journal:
 
     def edit(self, entry_id: str, **changes: Any) -> Entry:
         """Corriger une saisie."""
-        entry = self._mine(entry_id)
+        return self._correct(self._mine(entry_id), changes)
+
+    def _correct(self, entry: Entry, changes: dict[str, Any]) -> Entry:
+        """Corriger une saisie, sans redemander à qui elle est."""
         times = {"started_at", "ended_at", "left_seconds", "right_seconds"}
         if times & changes.keys():
             changes |= self._new_times(
@@ -272,7 +294,7 @@ class Journal:
             self._check_overlap(replace(entry, **changes))
             if entry.type == "sleep" and "subtype" not in changes:
                 changes |= self._new_sleep_kind(entry, changes)
-        return self.tap.update(entry_id, **changes)
+        return self.tap.update(entry.id, **changes)
 
     def delete(self, entry_id: str) -> Entry:
         """Mettre une saisie à la corbeille."""

@@ -240,6 +240,38 @@ changer_cote:
         select:
           options: [left, right]
 
+avancer_debut:
+  fields:
+    type:
+      required: true
+      selector:
+        select:
+          options:
+            - breastfeeding
+            - bottle
+            - solid
+            - diaper
+            - sleep
+            - vitamin_d
+            - medicine
+            - vaccine
+            - bath
+            - cord
+            - tummy_time
+            - temperature
+            - weight
+            - height
+            - head
+            - note
+            - visit
+    minutes:
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+
 terminer:
   fields:
     type:
