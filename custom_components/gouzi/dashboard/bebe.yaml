@@ -215,7 +215,16 @@ views:
         entity: sensor.gouzi_chrono
         state_not: none
       sub_button:
-        main: []
+        main:
+        - name: +5 min
+          show_name: true
+          show_icon: false
+          css_class: rattraper
+          tap_action:
+            action: perform-action
+            perform_action: gouzi.avancer_debut
+            data:
+              type: breastfeeding
         bottom:
         - group:
           - name: '{{ ''Gauche'' if state_attr(''sensor.gouzi_chrono'', ''side'') == ''right'' else ''Droit'' }}'
@@ -270,6 +279,8 @@ views:
         .bubble-wrapper .bubble-content-container { margin-top: 8px; min-height: 80px; }
         .bubble-sub-button { color: var(--gouzi-on-repas); font-size: 18px; font-weight: 700; border: 2px solid var(--gouzi-on-repas); }
         .fin { background: var(--gouzi-on-repas) !important; color: var(--gouzi-repas) !important; }
+        .rattraper { height: 48px; padding: 0 14px; background: transparent !important; color: var(--gouzi-on-repas) !important; opacity: 1 !important; border: 2px solid var(--gouzi-on-repas); font-size: 16px; font-weight: 700; }
+        {% set t = (state_attr('sensor.gouzi_chrono', 'started_at'))|as_datetime(none) %}{% if not t or now() - t >= timedelta(minutes=30) %}.rattraper { display: none !important; }{% endif %}
     - type: custom:bubble-card
       card_type: button
       card_layout: large
@@ -375,6 +386,16 @@ views:
       - condition: state
         entity: binary_sensor.gouzi_dort
         state: 'on'
+      sub_button:
+      - name: +5 min
+        show_name: true
+        show_icon: false
+        css_class: rattraper
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.avancer_debut
+          data:
+            type: sleep
       styles: |
         ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil-voile); --bubble-button-icon-background-color: var(--gouzi-sommeil); }
         .bubble-icon { color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; }
@@ -384,6 +405,8 @@ views:
         ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-button-icon-background-color: var(--gouzi-on-sommeil); }
         .bubble-icon { color: var(--gouzi-sommeil) !important; }
         .bubble-name, .bubble-state { color: var(--gouzi-on-sommeil); }
+        .rattraper { height: 48px; padding: 0 14px; background: transparent !important; color: var(--gouzi-on-sommeil) !important; opacity: 1 !important; border: 2px solid var(--gouzi-on-sommeil); font-size: 16px; font-weight: 700; }
+        {% set t = (state_attr('binary_sensor.gouzi_dort', 'since'))|as_datetime(none) %}{% if not t or now() - t >= timedelta(minutes=30) %}.rattraper { display: none !important; }{% endif %}
     - type: custom:bubble-card
       card_type: button
       card_layout: large
@@ -1339,6 +1362,16 @@ views:
       - condition: state
         entity: binary_sensor.gouzi_tummy_time
         state: 'on'
+      sub_button:
+      - name: +5 min
+        show_name: true
+        show_icon: false
+        css_class: rattraper
+        tap_action:
+          action: perform-action
+          perform_action: gouzi.avancer_debut
+          data:
+            type: tummy_time
       styles: |
         ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
         .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
@@ -1348,6 +1381,8 @@ views:
         ha-card { --bubble-button-main-background-color: var(--gouzi-prune); --bubble-button-icon-background-color: var(--gouzi-on-prune); }
         .bubble-icon { color: var(--gouzi-prune) !important; }
         .bubble-name, .bubble-state { color: var(--gouzi-on-prune); }
+        .rattraper { height: 48px; padding: 0 14px; background: transparent !important; color: var(--gouzi-on-prune) !important; opacity: 1 !important; border: 2px solid var(--gouzi-on-prune); font-size: 16px; font-weight: 700; }
+        {% set t = (state_attr('binary_sensor.gouzi_tummy_time', 'started_at'))|as_datetime(none) %}{% if not t or now() - t >= timedelta(minutes=30) %}.rattraper { display: none !important; }{% endif %}
     - type: custom:bubble-card
       card_type: separator
       name: Médicaments

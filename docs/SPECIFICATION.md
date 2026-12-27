@@ -58,6 +58,7 @@ Le côté proposé est l’inverse du côté de fin de la dernière tétée. La 
 | Chrono oublié | Après 1 h 30 de tétée ou 14 h de sommeil : « à vérifier », hors des moyennes. Rien n’est effacé. Un bouton, dans Synthèse et Journal, ouvre la saisie, ou la liste s’il y en a plusieurs. |
 | Tétée démarrée pendant un dodo | Le dodo se termine. « Annuler » rétablit les deux. Désactivable dans les réglages. |
 | Dodo démarré pendant une tétée ou un tummy time | Le dodo termine tout autre chrono. Une tétée en pause s’arrête au début de la pause. « Annuler » les rétablit. |
+| Chrono démarré en retard | « +5 min » recule son début à chaque appui, pendant la première demi-heure. Ce qu’il a terminé en démarrant s’arrête plus tôt aussi. |
 | Tummy time démarré pendant un dodo | Même règle : le dodo se termine, « Annuler » rétablit les deux. Désactivable dans les réglages. |
 | Visite à venir | Seul type de saisie accepté dans le futur, deux ans au plus. Elle n’apparaît dans le journal qu’une fois passée. |
 | Nuit ou sieste | Nuit si la plus grande partie du sommeil tombe dans la plage de nuit (19 h à 7 h par défaut). |
@@ -165,7 +166,7 @@ Un catalogue unique décrit chaque type : nom, icône, champs, chrono ou non. Aj
 Les noms exacts seront figés dans `docs/ENTITIES.md` pendant le développement. Ensuite, ils ne changent plus.
 
 - **Entités :** peu nombreuses, seulement ce que le dashboard ou une automatisation utilise. Préfixe `gouzi_`.
-- **Actions :** `enregistrer`, `enregistrer_apres_coup`, `modifier`, `ajuster`, `supprimer`, `restaurer`, `annuler`, `exporter`, `retablir_dashboard`, et pour les chronos `demarrer`, `pause`, `reprendre`, `changer_cote`, `terminer`, `abandonner`.
+- **Actions :** `enregistrer`, `enregistrer_apres_coup`, `modifier`, `ajuster`, `supprimer`, `restaurer`, `annuler`, `exporter`, `retablir_dashboard`, et pour les chronos `demarrer`, `pause`, `reprendre`, `changer_cote`, `avancer_debut`, `terminer`, `abandonner`.
 - **Événement :** `gouzi_change` à chaque création, modification ou suppression, sans le texte des notes.
 - **Bouton physique :** une automatisation HA, dans une version ultérieure.
 

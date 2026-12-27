@@ -1476,6 +1476,20 @@
         }
       }
     },
+    "avancer_debut": {
+      "name": "Avancer le début",
+      "description": "Recule le début d'un chrono lancé en retard. Le dodo ou la tétée qu'il a terminés s'arrêtent plus tôt eux aussi.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type de saisie."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "De combien de minutes il a commencé plus tôt."
+        }
+      }
+    },
     "terminer": {
       "name": "Terminer",
       "description": "Termine un chrono, maintenant ou à l'heure donnée.",

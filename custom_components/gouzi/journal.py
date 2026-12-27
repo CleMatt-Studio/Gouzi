@@ -151,6 +151,20 @@ class Journal:
             values["subtype"] = self.sleep_kind(now, None)
         return self.tap.add(self._new(kind, now, None, **values))
 
+    def start_earlier(self, kind: str, minutes: float) -> Entry:
+        """Reculer le début d'un chrono lancé en retard.
+
+        L'écart est relatif : deux appuis rapides comptent tous les deux.
+        """
+        entry = self._timer(kind)
+        start = entry.started_at - timedelta(minutes=minutes)
+        # Ce que ce chrono a terminé en démarrant s'est arrêté plus tôt aussi.
+        for name, rules in CATALOG.items():
+            last = self.tap.latest(self.baby_id, name) if rules.timed else None
+            if last and name != kind and last.ended_at == entry.started_at:
+                self._finish(last, max(last.started_at, start))
+        return self._correct(entry, {"started_at": start})
+
     def pause(self, kind: str) -> Entry:
         """Mettre un chrono en pause."""
         entry = self._sided_timer(kind)
@@ -268,7 +282,10 @@ class Journal:
 
     def edit(self, entry_id: str, **changes: Any) -> Entry:
         """Corriger une saisie."""
-        entry = self._mine(entry_id)
+        return self._correct(self._mine(entry_id), changes)
+
+    def _correct(self, entry: Entry, changes: dict[str, Any]) -> Entry:
+        """Corriger une saisie, sans redemander à qui elle est."""
         times = {"started_at", "ended_at", "left_seconds", "right_seconds"}
         if times & changes.keys():
             changes |= self._new_times(
@@ -277,7 +294,7 @@ class Journal:
             self._check_overlap(replace(entry, **changes))
             if entry.type == "sleep" and "subtype" not in changes:
                 changes |= self._new_sleep_kind(entry, changes)
-        return self.tap.update(entry_id, **changes)
+        return self.tap.update(entry.id, **changes)
 
     def delete(self, entry_id: str) -> Entry:
         """Mettre une saisie à la corbeille."""

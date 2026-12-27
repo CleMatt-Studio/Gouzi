@@ -231,6 +231,38 @@ async def test_sleep_after_a_paused_feeding(
     assert (feeding.ended_at - feeding.started_at).total_seconds() == 300
 
 
+async def test_timer_started_late(
+    act: Act, live: GouziStore, freezer: FrozenDateTimeFactory
+) -> None:
+    """Chaque appui recule le début de 5 minutes, et la fin du dodo avec."""
+    await act("demarrer", type="sleep")
+    freezer.tick(3600)
+    await act("demarrer", type="breastfeeding", side="left")
+    begun = NOW + timedelta(hours=1)
+    freezer.tick(60)
+    # Comme les autres boutons du chrono, tout le monde peut s'en servir.
+    await act("avancer_debut", "nanny", type="breastfeeding")
+    await act("avancer_debut", type="breastfeeding")
+    feeding, slept = (live.latest("baby", kind) for kind in ("breastfeeding", "sleep"))
+    assert feeding is not None and slept is not None
+    assert feeding.started_at == begun - timedelta(minutes=10)
+    assert slept.ended_at == feeding.started_at
+    await act("annuler")
+    feeding, slept = (live.latest("baby", kind) for kind in ("breastfeeding", "sleep"))
+    assert feeding is not None and slept is not None
+    assert feeding.started_at == slept.ended_at == begun - timedelta(minutes=5)
+
+    freezer.tick(240)
+    await act("terminer", type="breastfeeding")
+    feeding = live.latest("baby", "breastfeeding")
+    assert feeding is not None and feeding.left_seconds == 600
+    await refused("no_timer_running", act("avancer_debut", type="breastfeeding"))
+    # Pas plus tôt que la fin de la tétée d'avant.
+    freezer.tick(120)
+    await act("demarrer", type="breastfeeding")
+    await refused("overlap", act("avancer_debut", type="breastfeeding"))
+
+
 async def test_notes(hass: HomeAssistant, act: Act, live: GouziStore) -> None:
     """Deux notes de suite sont gardées, et une note vide est refusée."""
     await act("enregistrer", type="note", note="Premier sourire", starred=True)

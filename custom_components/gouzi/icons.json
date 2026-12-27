@@ -206,6 +206,9 @@
     "changer_cote": {
       "service": "mdi:swap-horizontal"
     },
+    "avancer_debut": {
+      "service": "mdi:history"
+    },
     "terminer": {
       "service": "mdi:stop"
     },

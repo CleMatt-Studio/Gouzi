@@ -1476,6 +1476,20 @@
         }
       }
     },
+    "avancer_debut": {
+      "name": "Start earlier",
+      "description": "Moves back the start of a timer that was started late. The sleep or feed it ended stops earlier too.",
+      "fields": {
+        "type": {
+          "name": "Type",
+          "description": "Type of entry."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How many minutes earlier it began."
+        }
+      }
+    },
     "terminer": {
       "name": "Finish",
       "description": "Finishes a timer, now or at the given time.",

@@ -216,6 +216,23 @@ def bottom(*items: Card) -> Card:
     return {"main": [], "bottom": [{"group": list(items)}]}
 
 
+def earlier(kind: str) -> list[Card]:
+    """Rattraper un chrono lancé en retard : ajoute 5 minutes à chaque appui."""
+    return [sub("+5 min", None, act("avancer_debut", type=kind), css_class="rattraper")]
+
+
+def early(moment: str, ink: str) -> str:
+    """Le style de « +5 min », montré la première demi-heure seulement."""
+    return (
+        ".rattraper { height: 48px; padding: 0 14px; background: transparent !important;"
+        f" color: var(--gouzi-{ink}) !important; opacity: 1 !important; border: 2px solid var(--gouzi-{ink});"
+        " font-size: 16px; font-weight: 700; }\n"
+        f"{{% set t = ({moment})|as_datetime(none) %}}"
+        "{% if not t or now() - t >= timedelta(minutes=30) %}"
+        ".rattraper { display: none !important; }{% endif %}\n"
+    )
+
+
 def row(items: list[Card], styles: str, **more: Any) -> Card:
     """Une rangée de petits boutons."""
     return {
@@ -422,7 +439,8 @@ def saisir() -> list[Card]:
                 act("terminer", type="breastfeeding"),
                 css_class="fin",
             ),
-        ),
+        )
+        | {"main": earlier("breastfeeding")},
         styles="""\
 ha-card { --bubble-button-main-background-color: var(--gouzi-repas); --bubble-button-icon-background-color: var(--gouzi-on-repas); --bubble-sub-button-background-color: transparent; }
 .bubble-icon { color: var(--gouzi-repas) !important; }
@@ -432,7 +450,8 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-repas); --bubble-bu
 .bubble-wrapper .bubble-content-container { margin-top: 8px; min-height: 80px; }
 .bubble-sub-button { color: var(--gouzi-on-repas); font-size: 18px; font-weight: 700; border: 2px solid var(--gouzi-on-repas); }
 .fin { background: var(--gouzi-on-repas) !important; color: var(--gouzi-repas) !important; }
-""",
+"""
+        + early(attr(TIMER, "started_at"), "on-repas"),
     )
     start = button(
         "Tétée " + side % SIDE,
@@ -538,11 +557,13 @@ ha-card { --bubble-sub-button-background-color: var(--gouzi-couches-voile); --bu
         tap=act("terminer", type="sleep"),
         hold_action=go("#gouzi-dodo"),
         visibility=[shown("sommeil"), when(ASLEEP, "on")],
+        sub_button=earlier("sleep"),
         styles="""\
 ha-card { --bubble-button-main-background-color: var(--gouzi-sommeil); --bubble-button-icon-background-color: var(--gouzi-on-sommeil); }
 .bubble-icon { color: var(--gouzi-sommeil) !important; }
 .bubble-name, .bubble-state { color: var(--gouzi-on-sommeil); }
-""",
+"""
+        + early(attr(ASLEEP, "since"), "on-sommeil"),
     )
     note = button(
         "Note",
@@ -770,11 +791,13 @@ ha-card { --bubble-button-main-background-color: var(--gouzi-alerte-voile); --bu
             tap=act("terminer", type="tummy_time"),
             hold_action=go("#gouzi-tummy"),
             visibility=[shown("tummy_time"), when(TUMMY, "on")],
+            sub_button=earlier("tummy_time"),
             styles="""\
 ha-card { --bubble-button-main-background-color: var(--gouzi-prune); --bubble-button-icon-background-color: var(--gouzi-on-prune); }
 .bubble-icon { color: var(--gouzi-prune) !important; }
 .bubble-name, .bubble-state { color: var(--gouzi-on-prune); }
-""",
+"""
+            + early(attr(TUMMY, "started_at"), "on-prune"),
         ),
         heading("Médicaments", visibility=[shown("medicaments")]),
         *(favorite(index) for index in range(6)),

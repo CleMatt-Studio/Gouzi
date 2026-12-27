@@ -139,6 +139,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
         },
         lambda journal, data: journal.adjust(data["amount"], data.get("entry_id")),
     )
+    register(
+        "avancer_debut",
+        kind
+        | {
+            probatio.Optional("minutes", default=5): probatio.All(
+                probatio.Coerce(float), probatio.Range(min=1, max=120)
+            )
+        },
+        lambda journal, data: journal.start_earlier(data["type"], data["minutes"]),
+    )
     register("pause", _FEEDING, lambda journal, data: journal.pause(data["type"]))
     register("reprendre", _FEEDING, lambda journal, data: journal.resume(data["type"]))
     register(

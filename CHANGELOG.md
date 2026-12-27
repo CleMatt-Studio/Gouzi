@@ -2,6 +2,7 @@
 
 ## 1.3.1
 
+- Un chrono lancé en retard se rattrape en un appui : « +5 min », sur la tétée, le dodo et le tummy time, pendant la première demi-heure. Ce qu'il avait terminé en démarrant s'arrête plus tôt lui aussi.
 - Démarrer un dodo termine la tétée, le tummy time ou tout autre chrono en cours. « Annuler » les rétablit.
 - « À vérifier » ouvre la saisie dont la durée paraît trop longue. S'il y en a plusieurs, il ouvre leur liste, et y revient après chaque correction. Le bouton est dans « Synthèse » et dans « Journal ».
 - Correction : une durée à vérifier d'un jour passé restait hors des moyennes sans être signalée. Le bouton compte maintenant tous les jours.
