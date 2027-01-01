@@ -102,6 +102,7 @@ Le dashboard « Bébé » est en Bubble Card.
 | Graphiques | Au toucher de chaque donnée chiffrée, avec la carte Statistics Graph Chart Card du Marketplace | 1.2 |
 | Semaine et mois | Totaux et moyennes par jour, sans aujourd’hui ni les jours où rien n’a été noté | 1.2 |
 | Nuit et siestes, gauche et droit | Répartitions | 1.2 |
+| Repères de sommeil | Sommeil total et siestes à l’âge du bébé, sous le sommeil du jour. Le toucher ouvre le tableau de la naissance à 5 ans. À titre indicatif : ni alerte, ni jauge, ni jugement | 1.3.2 |
 
 Tout est calculé depuis `gouzi.db`, jamais depuis l’historique de HA. Une correction met donc à jour les chiffres passés. Les graphiques couvrent aussi les saisies faites depuis le premier jour.
 

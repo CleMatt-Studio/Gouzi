@@ -368,18 +368,22 @@ def view(title: str, path: str, cards: list[Card], **more: Any) -> Card:
     }
 
 
-def saisir() -> list[Card]:
-    """Tout ce qui se note en un appui."""
-    age = (
+def age() -> str:
+    """Écrire l'âge du bébé, ou rien sans date de naissance."""
+    return (
         f"{{% set d = states('{AGE}')|int(-1) %}}"
         "{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14"
         " else d // 7 ~ ' sem.' if d < 61"
         " else (d / 30.44)|int ~ ' mois' }}{% endif %}"
     )
+
+
+def saisir() -> list[Card]:
+    """Tout ce qui se note en un appui."""
     header = heading(f"{{{{ {attr(AGE, 'baby_name')} or 'Gouzi' }}}}") | {
         "icon": "mdi:baby-face-outline",
         "sub_button": [
-            sub(age, show_background=False),
+            sub(age(), show_background=False),
             sub(
                 "Réglages",
                 "mdi:cog-outline",
@@ -1407,6 +1411,106 @@ def averages(name: str, title: str, icon: str, period: str) -> Card:
     )
 
 
+# Mêmes tranches d'âge, dans le même ordre, que `sleep_guide.py`.
+SLEEP_AGES = (
+    "0 à 2 mois",
+    "2 à 4 mois",
+    "4 à 8 mois",
+    "8 à 12 mois",
+    "12 à 15 mois",
+    "15 mois à 3 ans",
+    "3 à 5 ans",
+    "5 ans",
+)
+GUIDE_INDEX = attr(AGE, "sleep_guide_index")
+
+
+def sleep_guide(index: str) -> str:
+    """Préparer `total` et `nap`, les repères d'une tranche d'âge, en toutes lettres."""
+    return (
+        "{% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}"
+        f"{{% set i = {index} %}}"
+        f"{{% set guides = {attr(AGE, 'sleep_guide')} or [] %}}"
+        "{% set g = guides[i] if i is not none and i < guides|length else none %}"
+        "{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}"
+        "{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}"
+    )
+
+
+def sleep_line() -> Card:
+    """Le repère de sommeil à l'âge du bébé. Le toucher ouvre le tableau."""
+    guide = sleep_guide(GUIDE_INDEX)
+    return button(
+        guide
+        + "{{ 'Repère indicatif à cet âge :' if g else 'Repères de sommeil par âge' }}",
+        "mdi:chevron-right",
+        text=guide + "{{ total ~ ' par 24 h' if g else 'à titre indicatif' }}",
+        entity=AGE,
+        tap=go("#reperes-sommeil"),
+        rows=1.2,
+        visibility=[shown("sommeil")],
+        styles=guide
+        + """
+ha-card { --bubble-button-main-background-color: transparent; --bubble-button-icon-background-color: transparent; }
+.bubble-icon-container { order: 2; margin: 0 !important; }
+.bubble-icon { color: var(--gouzi-encre-douce) !important; }
+.bubble-name-container { margin: 0 0 0 60px !important; }
+.bubble-name { font-size: 15px; line-height: 20px; font-weight: 400; color: var(--gouzi-encre-douce); }
+.bubble-state { font-size: 15px; line-height: 20px; {% if g %}font-weight: 700; color: var(--gouzi-encre);{% endif %} }
+{% if g %}.bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else 'dont ' ~ nap ~ (' si sieste' if i == 6 else ' de sieste') }}"; display: block; font-weight: 400; color: var(--gouzi-encre-douce); }{% endif %}
+""",
+    )
+
+
+def sleep_table() -> Card:
+    """Le tableau des repères de sommeil, avec l'âge du bébé en couleur."""
+
+    def line(index: int, name: str) -> Card:
+        guide = sleep_guide(str(index))
+        return button(
+            name,
+            "mdi:circle",
+            text=guide + "{{ total }}",
+            entity=AGE,
+            rows=0.8,
+            styles=guide
+            + f"{{% set mine = {GUIDE_INDEX} == {index} %}}"
+            + """
+ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+.bubble-icon-container { display: none !important; }
+.bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+.bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+.bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+.bubble-state { font-weight: 700; text-align: right; }
+.bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+{% if mine %}.bubble-name::after { content: \""""
+            + age()
+            + """\"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+""",
+        )
+
+    def text(content: str) -> Card:
+        return {
+            "type": "markdown",
+            "text_only": True,
+            "content": content,
+            "grid_options": {"columns": 12, "rows": "auto"},
+        }
+
+    return popup(
+        "reperes-sommeil",
+        "Repères de sommeil",
+        "mdi:sleep",
+        text("Sommeil total par 24 h, dont les siestes."),
+        *(line(index, name) for index, name in enumerate(SLEEP_AGES)),
+        text(
+            "Repères indicatifs : les besoins varient beaucoup d'un bébé à l'autre."
+            " Total : moyenne entre « Le Grand guide du sommeil de mon bébé » et le"
+            " ministère de la Santé. Siestes : moyenne entre ce livre et des études."
+        ),
+    )
+
+
 def synthese() -> list[Card]:
     """Les chiffres du jour, comparés à la veille."""
 
@@ -1485,6 +1589,7 @@ def synthese() -> list[Card]:
             "sommeil",
             columns=12,
         ),
+        sleep_line(),
         total(
             sleep,
             span(attr(sleep, "night")),
@@ -1580,6 +1685,7 @@ def synthese() -> list[Card]:
         ),
         forms("album"),
         undo(),
+        sleep_table(),
         averages("semaine", "Moyennes, 7 jours", "mdi:calendar-week", "week"),
         averages("mois", "Moyennes, 30 jours", "mdi:calendar-month", "month"),
         *(chart() for name, chart in CHARTS.items() if name not in MEASURES),

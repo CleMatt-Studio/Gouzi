@@ -2996,6 +2996,43 @@ views:
       card_type: button
       card_layout: large
       button_type: state
+      entity: sensor.gouzi_age
+      name: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = state_attr(''sensor.gouzi_age'', ''sleep_guide_index'') %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ ''Repère indicatif à cet âge :'' if g else ''Repères de sommeil par âge'' }}'
+      icon: mdi:chevron-right
+      state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = state_attr(''sensor.gouzi_age'', ''sleep_guide_index'') %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total ~ '' par 24 h'' if g else ''à titre indicatif'' }}'
+      scrolling_effect: false
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: '#reperes-sommeil'
+      tap_action:
+        action: navigate
+        navigation_path: '#reperes-sommeil'
+      grid_options:
+        columns: 12
+        rows: 1.2
+      visibility:
+      - condition: state
+        entity: switch.gouzi_afficher_sommeil
+        state: 'on'
+      styles: |
+        ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+        .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+        .bubble-name { font-size: 18px; font-weight: 700; }
+        .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+        .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+        {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = state_attr('sensor.gouzi_age', 'sleep_guide_index') %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}
+        ha-card { --bubble-button-main-background-color: transparent; --bubble-button-icon-background-color: transparent; }
+        .bubble-icon-container { order: 2; margin: 0 !important; }
+        .bubble-icon { color: var(--gouzi-encre-douce) !important; }
+        .bubble-name-container { margin: 0 0 0 60px !important; }
+        .bubble-name { font-size: 15px; line-height: 20px; font-weight: 400; color: var(--gouzi-encre-douce); }
+        .bubble-state { font-size: 15px; line-height: 20px; {% if g %}font-weight: 700; color: var(--gouzi-encre);{% endif %} }
+        {% if g %}.bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else 'dont ' ~ nap ~ (' si sieste' if i == 6 else ' de sieste') }}"; display: block; font-weight: 400; color: var(--gouzi-encre-douce); }{% endif %}
+    - type: custom:bubble-card
+      card_type: button
+      card_layout: large
+      button_type: state
       entity: sensor.gouzi_sommeil_jour
       name: '{% set m = (state_attr(''sensor.gouzi_sommeil_jour'', ''night''))|int(0) %}{{ m ~ '' min'' if m < 60 else m // 60 ~ '' h '' ~ ''%02d'' % (m % 60) }}'
       icon: mdi:weather-night
@@ -3630,6 +3667,285 @@ views:
         .bubble-sub-button { color: var(--gouzi-carte); font-size: 16px; }
         .annuler { background: var(--gouzi-carte) !important; color: var(--gouzi-encre) !important; font-size: 18px; font-weight: 700; }
         {% set tap = (state_attr('binary_sensor.gouzi_annulation_possible', 'taps') or {}).get(user) %}{% if not tap %}ha-card { display: none !important; }{% endif %}
+    - type: custom:bubble-card
+      card_type: pop-up
+      hash: '#reperes-sommeil'
+      popup_mode: fit-content
+      with_bottom_offset: true
+      button_type: name
+      name: Repères de sommeil
+      icon: mdi:sleep
+      cards:
+      - type: markdown
+        text_only: true
+        content: Sommeil total par 24 h, dont les siestes.
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 0 à 2 mois
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 0 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 0 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 0 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 2 à 4 mois
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 1 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 1 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 1 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 4 à 8 mois
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 2 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 2 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 2 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 8 à 12 mois
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 3 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 3 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 3 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 12 à 15 mois
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 4 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 4 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 4 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 15 mois à 3 ans
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 5 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 5 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 5 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 3 à 5 ans
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 6 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 6 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 6 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: custom:bubble-card
+        card_type: button
+        card_layout: large
+        button_type: state
+        entity: sensor.gouzi_age
+        name: 5 ans
+        icon: mdi:circle
+        state_content: '{% macro h(m) %}{{ m // 60 }} h{{ '' %02d'' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 7 %}{% set guides = state_attr(''sensor.gouzi_age'', ''sleep_guide'') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ '' à '' ~ h(g.total[1]) if g else '''' %}{% set nap = h(g.nap[0]) ~ '' à '' ~ h(g.nap[1]) if g and g.nap else '''' %}{{ total }}'
+        scrolling_effect: false
+        button_action:
+          tap_action:
+            action: none
+        tap_action:
+          action: none
+        grid_options:
+          columns: 12
+          rows: 0.8
+        styles: |
+          ha-card { --bubble-button-main-background-color: var(--gouzi-carte); --bubble-button-icon-background-color: var(--gouzi-prune); }
+          .bubble-icon { color: var(--gouzi-on-prune) !important; opacity: 1 !important; }
+          .bubble-name { font-size: 18px; font-weight: 700; }
+          .bubble-state { font-size: 14px; font-weight: 500; opacity: 1; color: var(--gouzi-encre-douce); }
+          .bubble-sub-button-group, .bubble-sub-button-bottom-container { gap: 12px !important; }
+          {% macro h(m) %}{{ m // 60 }} h{{ ' %02d' % (m % 60) if m % 60 }}{% endmacro %}{% set i = 7 %}{% set guides = state_attr('sensor.gouzi_age', 'sleep_guide') or [] %}{% set g = guides[i] if i is not none and i < guides|length else none %}{% set total = h(g.total[0]) ~ ' à ' ~ h(g.total[1]) if g else '' %}{% set nap = h(g.nap[0]) ~ ' à ' ~ h(g.nap[1]) if g and g.nap else '' %}{% set mine = state_attr('sensor.gouzi_age', 'sleep_guide_index') == 7 %}
+          ha-card { --bubble-button-main-background-color: {{ 'var(--gouzi-sommeil-voile)' if mine else 'transparent' }}; }
+          .bubble-icon-container { display: none !important; }
+          .bubble-name-container { margin: 0 14px !important; flex-direction: row !important; justify-content: space-between !important; align-items: center !important; width: 100%; }
+          .bubble-name, .bubble-state { flex: none; width: auto; font-size: 17px; line-height: 20px; color: var(--gouzi-{{ 'sommeil-encre' if mine else 'encre' }}); }
+          .bubble-name { font-weight: {{ 700 if mine else 500 }}; }
+          .bubble-state { font-weight: 700; text-align: right; }
+          .bubble-state::after { content: "{{ 'souvent sans sieste' if not nap else ('si sieste : ' if i == 6 else 'siestes : ') ~ nap }}"; display: block; font-size: 14px; font-weight: 400; }
+          {% if mine %}.bubble-name::after { content: "{% set d = states('sensor.gouzi_age')|int(-1) %}{% if d >= 0 %}{{ d ~ (' jour' if d < 2 else ' jours') if d < 14 else d // 7 ~ ' sem.' if d < 61 else (d / 30.44)|int ~ ' mois' }}{% endif %}"; display: block; font-size: 14px; font-weight: 500; }{% endif %}
+      - type: markdown
+        text_only: true
+        content: 'Repères indicatifs : les besoins varient beaucoup d''un bébé à l''autre. Total : moyenne entre « Le Grand guide du sommeil de mon bébé » et le ministère de la Santé. Siestes : moyenne entre ce livre et des études.'
+        grid_options:
+          columns: 12
+          rows: auto
+      styles: |
+        .bubble-name { font-size: 20px; font-weight: 800; }
     - type: custom:bubble-card
       card_type: pop-up
       hash: '#semaine'

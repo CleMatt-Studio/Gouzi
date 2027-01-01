@@ -21,6 +21,7 @@ from .entity import GouziEntity
 from .figures import DayFigures
 from .models import Entry
 from .runtime import Gouzi, GouziConfigEntry
+from .sleep_guide import SLEEP_GUIDES, current_guide
 
 type Attributes = dict[str, Any]
 
@@ -38,6 +39,21 @@ def _age(gouzi: Gouzi) -> int | None:
     """Compter les jours depuis la naissance."""
     born = dt_util.parse_date(gouzi.baby.birth_date or "")
     return max((gouzi.data.day - born).days, 0) if born else None
+
+
+def _age_attributes(gouzi: Gouzi) -> Attributes:
+    """Décrire le bébé, avec les repères de sommeil de chaque âge."""
+    born = dt_util.parse_date(gouzi.baby.birth_date or "")
+    return {
+        "baby_name": gouzi.baby.name,
+        "birth_date": gouzi.baby.birth_date,
+        # Comptes qui voient les réglages.
+        "parents": gouzi.display.parents,
+        "sleep_guide": [
+            {"total": guide.total, "nap": guide.nap} for guide in SLEEP_GUIDES
+        ],
+        "sleep_guide_index": current_guide(born, gouzi.data.day),
+    }
 
 
 def _timer(gouzi: Gouzi) -> str:
@@ -241,12 +257,7 @@ SENSORS = (
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.DAYS,
         value=_age,
-        attributes=lambda gouzi: {
-            "baby_name": gouzi.baby.name,
-            "birth_date": gouzi.baby.birth_date,
-            # Comptes qui voient les réglages.
-            "parents": gouzi.display.parents,
-        },
+        attributes=_age_attributes,
     ),
     GouziSensorDescription(
         key="feeding_timer",
@@ -435,6 +446,8 @@ class GouziSensor(GouziEntity, SensorEntity):
             "favorites",
             "parents",
             "relay",
+            "sleep_guide",
+            "sleep_guide_index",
             "summary",
             "timeline",
             "title",
