@@ -106,7 +106,20 @@ async def test_templates_work(hass: HomeAssistant, act: Any) -> None:
             for text in templates
         )
 
-    render()
+    # Sans date de naissance, le tableau des repères reste là.
+    text = render()
+    assert "Repères de sommeil par âge" in text
+    assert "15 h à 18 h 30" in text
+    assert "par 24 h" not in text
+    await hass.services.async_call(
+        "gouzi", "identite", {"birth_date": "2025-12-15"}, blocking=True
+    )
+    await hass.async_block_till_done()
+    text = render()
+    assert "Repère indicatif à cet âge" in text
+    assert "15 h à 18 h 30 par 24 h" in text
+    assert "dont 7 h à 8 h de sieste" in text
+
     await act("demarrer", type="breastfeeding")
     await act("enregistrer", type="vitamin_d")
     await act("enregistrer", type="diaper", subtype="mixed")

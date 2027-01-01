@@ -8,7 +8,7 @@ Aucune entité n'est exposée aux assistants (Alexa, Google, conversation), sauf
 
 | Entité | État | Attributs |
 | --- | --- | --- |
-| `sensor.gouzi_age` | Âge en jours | `baby_name`, `birth_date`, `parents` |
+| `sensor.gouzi_age` | Âge en jours | `baby_name`, `birth_date`, `parents` ; `sleep_guide` : les repères de sommeil de chaque tranche d'âge, `total` et `nap`, minimum et maximum en minutes par 24 heures ; `sleep_guide_index` : la tranche d'âge du bébé, à partir de 0 |
 | `sensor.gouzi_chrono` | `none`, `left`, `right` ou `paused` | saisie*, `side`, `elapsed_seconds`, `running_since` |
 | `sensor.gouzi_cote_propose` | `left` ou `right` | |
 | `sensor.gouzi_dernier_repas` | Heure de début du dernier repas | saisie* |

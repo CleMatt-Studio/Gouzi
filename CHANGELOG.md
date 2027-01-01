@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.3.2
+
+- Repères de sommeil, à titre indicatif : sous le sommeil du jour, « Synthèse » montre le sommeil total et le temps de sieste habituels à l'âge du bébé, par 24 heures.
+- Toucher ce repère ouvre le tableau complet, de la naissance à 5 ans. L'âge du bébé y est en couleur. Sans date de naissance, le tableau reste consultable.
+- Gouzi ne compare pas et n'alerte jamais : les besoins varient beaucoup d'un bébé à l'autre. Les sources sont citées sous le tableau.
+
 ## 1.3.1
 
 - Un chrono lancé en retard se rattrape en un appui : « +5 min », sur la tétée, le dodo et le tummy time, pendant la première demi-heure. Ce qu'il avait terminé en démarrant s'arrête plus tôt lui aussi.

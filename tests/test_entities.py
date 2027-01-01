@@ -3,6 +3,7 @@
 import re
 import sqlite3
 from datetime import UTC, date, datetime, timedelta
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -20,6 +21,7 @@ from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from custom_components.gouzi.const import CONF_BIRTH_DATE, DOMAIN
 from custom_components.gouzi.figures import day_figures, day_limits
 from custom_components.gouzi.models import Entry
+from custom_components.gouzi.sleep_guide import SLEEP_GUIDES
 from custom_components.gouzi.store import GouziStore
 
 from .conftest import NOW, Act, install, make_entry
@@ -146,6 +148,46 @@ async def test_age(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert _state(hass, "sensor.gouzi_age").state == "6"
+
+
+@pytest.mark.parametrize(
+    ("birth_date", "index"),
+    [
+        (None, None),
+        ("2026-01-16", None),
+        ("2026-01-15", 0),
+        ("2025-11-16", 0),
+        ("2025-11-15", 1),
+        ("2025-09-15", 2),
+        ("2025-01-15", 4),
+        ("2023-01-15", 6),
+        ("2020-01-16", 7),
+        ("2020-01-15", None),
+    ],
+)
+async def test_sleep_guide_follows_age(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    birth_date: str | None,
+    index: int | None,
+) -> None:
+    """Le repère de sommeil suit l'âge. Aucun sans naissance, ni après 6 ans."""
+    await hass.config.async_set_time_zone("Europe/Paris")
+    freezer.move_to("2026-01-15 12:00:00+00:00")
+    await install(hass, **({CONF_BIRTH_DATE: birth_date} if birth_date else {}))
+    attributes = _state(hass, "sensor.gouzi_age").attributes
+    assert attributes["sleep_guide_index"] == index
+    assert len(attributes["sleep_guide"]) == 8
+
+
+def test_sleep_guides_cover_every_age() -> None:
+    """Les tranches d'âge se suivent, et chaque minimum est sous son maximum."""
+    assert SLEEP_GUIDES[0].start == 0
+    for guide, following in pairwise(SLEEP_GUIDES):
+        assert guide.end == following.start
+    for guide in SLEEP_GUIDES:
+        assert guide.total[0] < guide.total[1]
+        assert guide.nap is None or guide.nap[0] < guide.nap[1] < guide.total[0]
 
 
 async def test_feeding_on_dashboard(
